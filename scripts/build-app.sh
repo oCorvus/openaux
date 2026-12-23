@@ -15,6 +15,8 @@ if [ "${1:-}" = "--demo" ]; then
   FLAGS+=(-Xswiftc -DAUXBAY_DEMO --build-path .build-demo)
   APP="build/demo/$NAME.app"
 fi
+# UNIVERSAL=1 builds for Apple silicon and Intel (used for releases; needs full Xcode).
+[ -n "${UNIVERSAL:-}" ] && FLAGS+=(--arch arm64 --arch x86_64)
 swift build "${FLAGS[@]}"
 BIN="$(swift build "${FLAGS[@]}" --show-bin-path)/$NAME"
 

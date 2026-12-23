@@ -62,11 +62,9 @@ The manual is also built into the app under **More › User Manual**.
 
 ## Requirements
 
-macOS 14.2 or later. Developed and tested on macOS 26.
+macOS 14.2 or later. Developed and tested on macOS 26 with Apple silicon. The download also includes an Intel version, which hasn't been tested.
 
 ## Install
-
-> No release has been published yet. Until then, [build it from source](#build-from-source).
 
 1. Download `OpenAux.zip` from the latest [release](../../releases/latest) and unzip it.
 2. Move `OpenAux.app` to your Applications folder and open it.

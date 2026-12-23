@@ -36,7 +36,12 @@ jobs:
       - name: Check translations
         run: python3 scripts/check-strings.py
       - name: Build app
-        run: scripts/build-app.sh
+        env:
+          UNIVERSAL: 1
+        run: |
+          scripts/build-app.sh
+          lipo "build/$NAME.app/Contents/MacOS/$NAME" -verify_arch arm64 x86_64
+          codesign --verify --deep --strict "build/$NAME.app"
       - name: Compile screenshot (demo) build
         run: swift build -c release -Xswiftc -DAUXBAY_DEMO --build-path .build-demo
       - name: Check app icon
