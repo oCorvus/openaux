@@ -1,7 +1,8 @@
 #!/bin/bash
-# Regenerates the README screenshots (docs/images/panel-{light,dark}[-collapsed].png), and one per
-# language for the translated manuals (panel-light-<language>.png), from a demo build:
-# the real menu UI filled with sample devices and apps, on a plain backdrop. Demo mode is compiled
+# Regenerates the README screenshots (docs/images/panel-{light,dark}[-collapsed].jpg), and one per
+# language for the translated manuals (panel-light-<language>.jpg), from a demo build:
+# the real menu UI filled with sample devices and apps, under a sample menu bar on the macOS Tahoe wallpaper
+# (WALLPAPER_LIGHT and WALLPAPER_DARK override the files; without one it's a plain backdrop). Demo mode is compiled
 # only into this build (own bundle ID), so release builds never include it. Touches no audio.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +22,12 @@ done
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button.
 [ $# -gt 0 ] && shots=("$@")
 
+# The wallpaper stays out of the repo; it's read from this Mac (macOS 26 keeps Tahoe's in a system extension).
+find_wallpaper() { find /System/Library/ExtensionKit/Extensions/*Wallpaper*.appex "/System/Library/Desktop Pictures" "$HOME/Library/Application Support/com.apple.mobileAssetDesktop" \
+  -iname "*Tahoe*$1*.heic" -not -path "*/.thumbnails/*" 2>/dev/null | head -1 || true; }  # missing folders are fine
+LIGHT="${WALLPAPER_LIGHT:-$(find_wallpaper Light)}"
+DARK="${WALLPAPER_DARK:-$(find_wallpaper Dark)}"
+
 front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | sed 's/[^0-9]//g'; }
 
 for shot in "${shots[@]}"; do
@@ -33,6 +40,9 @@ for shot in "${shots[@]}"; do
   case "$shot" in stuck) mkdir -p build/check; out="build/check/stuck.png"; args+=(--light --collapsed --stuck) ;; esac
   case "$shot" in check-*) mkdir -p build/check; out="build/check/$lang.png"
     args+=(--light --expanded -outputPriority "(demo.90002, demo.90005)") ;; esac
+  wallpaper="$DARK"
+  for a in "${args[@]}"; do [ "$a" = --light ] && wallpaper="$LIGHT"; done
+  [ -n "$wallpaper" ] && args+=(-wallpaper "$wallpaper")
   ok=""
   for _try in 1 2 3; do  # again if another app took the focus (it would draw grey sliders)
     open -n "$APP" --args "${args[@]}"
@@ -54,10 +64,14 @@ for shot in "${shots[@]}"; do
     screencapture -o -l "$wid" "$out"
     front="$(front_pid)"; shot_pid="$pid"
     kill "$pid" 2>/dev/null || true; pid=""
-    # The demo window is 400 points wide (the menu's 320 plus margins); any other width means it was caught mid-animation or in Stage Manager.
+    # The demo window is 440 points wide (SampleDesktop in Demo.swift); any other width means it was caught mid-animation or in Stage Manager.
     width="$(sips -g pixelWidth "$out" | awk '/pixelWidth/ {print $2}')"
-    [ "$front" = "$shot_pid" ] && [ $((width % 400)) = 0 ] && { ok=1; break; }
+    [ "$front" = "$shot_pid" ] && [ $((width % 440)) = 0 ] && { ok=1; break; }
   done
   [ -n "$ok" ] || { echo "$out: the demo kept losing focus or changing size"; exit 1; }
+  case "$out" in docs/images/*)  # the wallpaper makes PNGs large; JPEG at this quality looks the same
+    sips -s format jpeg -s formatOptions 90 "$out" --out "${out%.png}.jpg" >/dev/null
+    rm "$out"; out="${out%.png}.jpg" ;;
+  esac
   echo "$out"
 done

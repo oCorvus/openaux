@@ -85,7 +85,8 @@ enum Demo {
         override var canBecomeMain: Bool { true }
     }
 
-    /// The demo window: the panel on a plain backdrop (so the glass looks the same every time),
+    /// The demo window: the panel under a sample menu bar, on the wallpaper given with `-wallpaper <file>`
+    /// (a plain backdrop without one),
     /// or the regular window with `--window`.
     static func showWindow() -> NSWindow? {
         let light = CommandLine.arguments.contains("--light")
@@ -99,10 +100,7 @@ enum Demo {
             w = NSWindow(contentViewController: NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false)))
             w.styleMask = [.titled, .closable]
         } else {
-            let backdrop = light ? Color(white: 0.93) : Color(white: 0.11)
-            let view = MenuView(audio: AudioManager.shared, isPanel: true)
-                .padding(24)
-                .background(backdrop)
+            let view = SampleDesktop(light: light, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
             w = DemoWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
             w.contentViewController = NSHostingController(rootView: view)
             w.hasShadow = false
@@ -120,6 +118,75 @@ enum Demo {
         return w
     }
 }
+/// A piece of desktop for the screenshots: wallpaper, a menu bar with the usual system icons, and the panel
+/// open below its icon, spaced as in the real app. Nothing in it is read from the Mac.
+private struct SampleDesktop: View {
+    let light: Bool
+    let wallpaper: NSImage?
+    static let width: CGFloat = 440
+    private let barHeight: CGFloat = 30
+
+    var body: some View {
+        MenuView(audio: AudioManager.shared, isPanel: true)
+            .padding(.top, barHeight + 6 - PanelBackground.margins.top)
+            .padding(.bottom, 28 - PanelBackground.margins.bottom)
+            .frame(width: Self.width)
+            .overlay(alignment: .top) { menuBar }
+            .background(alignment: .topTrailing) {
+                if let wallpaper {
+                    // As large as on a real display, whatever the height of the panel. Moved up so the menu bar
+                    // is over the sky and the crest of Tahoe's wave runs behind the panel.
+                    Image(nsImage: wallpaper).resizable().scaledToFill().frame(width: 1760, height: 1760)
+                        .offset(y: -200)
+                }
+            }
+            .background(light ? Color(white: 0.93) : Color(white: 0.11))
+            .clipped()
+    }
+
+    /// White over the wallpaper in both modes, as macOS picks it by what's behind the menu bar.
+    private var barColor: Color { wallpaper == nil ? .primary : .white }
+
+    /// The app's icon sits in the middle, right above the panel, highlighted as when the menu is open.
+    private var menuBar: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 18) {
+                Spacer(minLength: 0)
+                Image(systemName: "battery.100percent").font(.system(size: 17))
+                Image(systemName: "wifi")
+                Image(systemName: "magnifyingglass")
+            }
+            .padding(.trailing, 8)
+            .frame(maxWidth: .infinity)
+            Image(systemName: StatusItemController.iconName)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(Capsule().fill(barColor.opacity(0.22)))
+            HStack(spacing: 18) {
+                Image(systemName: "switch.2")
+                Text(clock).font(.system(size: 13, weight: .medium)).fixedSize()
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 8)
+            .frame(maxWidth: .infinity)
+        }
+        .font(.system(size: 14, weight: .medium))
+        .foregroundStyle(barColor)
+        .frame(height: barHeight)
+        .padding(.horizontal, 12)
+    }
+
+    /// A fixed sample time, written the way the shot's language does.
+    private var clock: String {
+        let date = Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 6, hour: 9, minute: 41)) ?? Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: Locale.preferredLanguages.first ?? "en")
+        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
+        let day = formatter.string(from: date).replacingOccurrences(of: ",", with: "") // like the real clock
+        formatter.setLocalizedDateFormatFromTemplate("jmm")
+        return day + "  " + formatter.string(from: date).replacingOccurrences(of: "\u{202F}", with: " ")
+    }
+}
+
 #else
 
 /// Release builds: demo mode compiled out.

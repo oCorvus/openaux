@@ -8,16 +8,16 @@
 <p align="center"><sub>macOS 14.2 or later · <a href="#install">How to open it the first time</a></sub></p>
 
 <p align="center">
-  <img src="docs/images/panel-light.png" width="330" alt="OpenAux in Light Mode">
+  <img src="docs/images/panel-light.jpg" width="380" alt="OpenAux in Light Mode">
   &nbsp;&nbsp;
-  <img src="docs/images/panel-dark.png" width="330" alt="OpenAux in Dark Mode">
+  <img src="docs/images/panel-dark.jpg" width="380" alt="OpenAux in Dark Mode">
 </p>
 <p align="center"><sub>Every output and input with its connection type and sample rate (click a rate to change it), and per-app volume, mute and output: here a DAW is sent to AirPods Max and Safari is muted. Sample devices shown.</sub></p>
 
 <p align="center">
-  <img src="docs/images/panel-light-collapsed.png" width="330" alt="OpenAux with every section collapsed, Light Mode">
+  <img src="docs/images/panel-light-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Light Mode">
   &nbsp;&nbsp;
-  <img src="docs/images/panel-dark-collapsed.png" width="330" alt="OpenAux with every section collapsed, Dark Mode">
+  <img src="docs/images/panel-dark-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Dark Mode">
 </p>
 <p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
 

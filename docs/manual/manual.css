@@ -23,7 +23,7 @@ ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
 .warn b:first-child { color: #c93400; }
 .row { display: flex; gap: 22pt; align-items: flex-start; }
 .row .text { flex: 1; }
-.shot { width: 2.55in; border-radius: 12pt; box-shadow: 0 2pt 10pt rgba(0,0,0,.12); }
+.shot { width: 2.8in; border-radius: 12pt; box-shadow: 0 2pt 10pt rgba(0,0,0,.12); }
 .shot.small { width: 2.3in; }
 .caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: 4pt; }
 table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; break-inside: avoid; }

@@ -9,6 +9,7 @@ final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let panel: MenuPanel
     private var clickMonitor: Any?
+    private var shadowMonitor: Any?
     private var scrollMonitor: Any?
     private var cancellables: Set<AnyCancellable> = []
 
@@ -65,8 +66,10 @@ final class StatusItemController: NSObject {
         let buttonFrame = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
         let screen = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
         var x = buttonFrame.midX - size.width / 2
-        x = min(max(x, screen.minX - 10), screen.maxX - size.width + 10)
-        let y = buttonFrame.minY - size.height + 10 // content is inset 16pt for its shadow
+        // The visible panel sits inside its shadow margins, 6 pt from the menu bar and the screen edges.
+        let margins = PanelBackground.margins
+        x = min(max(x, screen.minX - margins.leading + 6), screen.maxX - size.width + margins.trailing - 6)
+        let y = buttonFrame.minY - size.height + margins.top - 6
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
         BatteryMonitor.shared.refresh()
@@ -76,6 +79,17 @@ final class StatusItemController: NSObject {
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             self?.close()
         }
+        // Clicks on the shadow land in our own window, which the global monitor doesn't see.
+        shadowMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+            guard let self, event.window === self.panel else { return event }
+            let size = self.panel.frame.size
+            let visible = NSRect(x: margins.leading, y: margins.bottom,
+                                 width: size.width - margins.leading - margins.trailing,
+                                 height: size.height - margins.top - margins.bottom)
+            if visible.contains(event.locationInWindow) { return event }
+            self.close()
+            return nil
+        }
     }
 
     private func close() {
@@ -83,6 +97,8 @@ final class StatusItemController: NSObject {
         statusItem.button?.highlight(false)
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = nil
+        if let shadowMonitor { NSEvent.removeMonitor(shadowMonitor) }
+        shadowMonitor = nil
     }
 }
 

@@ -513,9 +513,13 @@ private struct WindowFitter: NSViewRepresentable {
 }
 
 /// Rounded panel like macOS 26's Control Center: Liquid Glass where available, otherwise a material.
-private struct PanelBackground: ViewModifier {
+struct PanelBackground: ViewModifier {
     let enabled: Bool
     private let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+    /// Room for the shadow inside the transparent window. It has to fade out completely before the window
+    /// ends, or its cut-off edge shows as a faint grey rectangle. Less at the top, where the window
+    /// reaches over the menu bar and the shadow is weakest.
+    static let margins = EdgeInsets(top: 24, leading: 44, bottom: 44, trailing: 44)
 
     func body(content: Content) -> some View {
         if !enabled {
@@ -523,11 +527,11 @@ private struct PanelBackground: ViewModifier {
         } else if #available(macOS 26.0, *) {
             content.glassEffect(.regular, in: shape)
                 .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
-                .padding(16) // room for the shadow inside the transparent window
+                .padding(Self.margins)
         } else {
             content.background(.regularMaterial, in: shape)
                 .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
-                .padding(16)
+                .padding(Self.margins)
         }
     }
 }
