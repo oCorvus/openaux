@@ -1,4 +1,4 @@
-# OpenAux (working name)
+# OpenAux
 
 A free, open source menu bar app for controlling your Mac's audio. A lightweight alternative to SoundSource.
 
