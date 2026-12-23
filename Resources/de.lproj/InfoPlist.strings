@@ -1,0 +1,3 @@
+/* Shown when macOS asks for permission. */
+"NSMicrophoneUsageDescription" = "OpenAux öffnet dein Mikrofon nur, wenn du es aktiv hältst, damit das Diktat sofort startet. Der Ton wird nie aufgezeichnet oder gesendet.";
+"NSAudioCaptureUsageDescription" = "OpenAux braucht Zugriff auf das Systemaudio, um Lautstärke und Ausgabe einzelner Apps zu steuern.";

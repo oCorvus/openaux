@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="190" viewBox="100 100 824 824">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdcac2"/><stop offset="1" stop-color="#8c8a85"/></linearGradient>
+    </defs>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <!-- strips: x 156..868, width 166, gutter 16; y (top-down) 156..868; outer corners r=129, inner r=24 -->
+    <g fill="#a39f99">
+      <path d="M156 285 A129 129 0 0 1 285 156 L298 156 A24 24 0 0 1 322 180 L322 844 A24 24 0 0 1 298 868 L285 868 A129 129 0 0 1 156 739 Z"/>
+      <rect x="338" y="156" width="166" height="712" rx="24"/>
+      <rect x="520" y="156" width="166" height="712" rx="24"/>
+      <path d="M868 285 A129 129 0 0 0 739 156 L726 156 A24 24 0 0 0 702 180 L702 844 A24 24 0 0 0 726 868 L739 868 A129 129 0 0 0 868 739 Z"/>
+    </g>
+    <!-- knob section (top 156..382) lighter -->
+    <clipPath id="top"><rect x="156" y="156" width="712" height="226"/></clipPath>
+    <g fill="#b8b5ad" clip-path="url(#top)">
+      <path d="M156 285 A129 129 0 0 1 285 156 L298 156 A24 24 0 0 1 322 180 L322 868 L156 868 Z"/>
+      <rect x="338" y="156" width="166" height="712" rx="24"/>
+      <rect x="520" y="156" width="166" height="712" rx="24"/>
+      <path d="M868 285 A129 129 0 0 0 739 156 L726 156 A24 24 0 0 0 702 180 L702 868 L868 868 Z"/>
+    </g>
+    <g fill="rgba(0,0,0,.4)">
+      <rect x="231" y="438" width="16" height="374" rx="8"/><rect x="413" y="438" width="16" height="374" rx="8"/>
+      <rect x="595" y="438" width="16" height="374" rx="8"/><rect x="777" y="438" width="16" height="374" rx="8"/>
+    </g>
+    <g>
+      <circle cx="239" cy="269" r="36" fill="#db3333"/><circle cx="421" cy="269" r="36" fill="#339e52"/>
+      <circle cx="603" cy="269" r="36" fill="#386bcc"/><circle cx="785" cy="269" r="36" fill="#8c613d"/>
+    </g>
+    <g stroke="rgba(255,255,255,.85)" stroke-width="6" stroke-linecap="round">
+      <line x1="239" y1="269" x2="219" y2="246"/><line x1="421" y1="269" x2="414" y2="242"/>
+      <line x1="603" y1="269" x2="610" y2="242"/><line x1="785" y1="269" x2="805" y2="246"/>
+    </g>
+    <g>
+      <rect x="191" y="560" width="96" height="56" rx="16" fill="#f7f7f7"/>
+      <rect x="373" y="491" width="96" height="56" rx="16" fill="#ed4238"/>
+      <rect x="555" y="625" width="96" height="56" rx="16" fill="#ffcc2e"/>
+      <rect x="737" y="527" width="96" height="56" rx="16" fill="#575757"/>
+    </g>
+  </svg>

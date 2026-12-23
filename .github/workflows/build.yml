@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # lets a version tag (e.g. v1.0.0) publish a GitHub Release
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so the privacy check can read every commit message
+      - name: Show toolchain
+        run: swift --version && sw_vers
+      - name: Read app name
+        run: echo "NAME=$(plutil -extract CFBundleExecutable raw Resources/Info.plist)" >> "$GITHUB_ENV"
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          plutil -replace CFBundleShortVersionString -string "$V" Resources/Info.plist
+          plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" Resources/Info.plist
+      - name: Check for private info
+        env:
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+        run: |
+          git log --format=%B > "$RUNNER_TEMP/messages.txt"
+          scripts/check-private.sh "$RUNNER_TEMP/messages.txt"
+      - name: Check translations
+        run: python3 scripts/check-strings.py
+      - name: Build app
+        run: scripts/build-app.sh
+      - name: Compile screenshot (demo) build
+        run: swift build -c release -Xswiftc -DAUXBAY_DEMO --build-path .build-demo
+      - name: Check app icon
+        run: ls -la "build/$NAME.app/Contents/Resources/" && test -f "build/$NAME.app/Contents/Resources/AppIcon.icns"
+      - name: Show icon appearances
+        run: xcrun assetutil --info "build/$NAME.app/Contents/Resources/Assets.car" | grep -iE '"(Name|Appearance|AssetType)"' | sort | uniq -c || true
+      - name: Zip app
+        run: cd build && ditto -c -k --keepParent "$NAME.app" "$NAME.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: build/${{ env.NAME }}.zip
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "build/$NAME.zip" --title "$NAME ${GITHUB_REF_NAME#v}" \
+            --notes "Unzip, move $NAME.app to Applications and open it. The first time, macOS blocks it because it isn't notarized: open System Settings › Privacy & Security and click Open Anyway. Requires macOS 14.2 or later."

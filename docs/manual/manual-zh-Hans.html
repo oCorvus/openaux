@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>OpenAux – 使用手册</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<div class="cover">
+  <img src="img/icon.svg" width="190" height="190" alt="">
+  <h1>OpenAux</h1>
+  <div class="sub">使用手册</div>
+  <div class="foot">免费开源的 macOS 音频控制工具</div>
+</div>
+
+<section>
+  <h2>目录</h2>
+  <ol class="toc">
+    <li><span>1</span><a href="#s1">欢迎使用</a></li>
+    <li><span>2</span><a href="#s2">安装 OpenAux</a></li>
+    <li><span>3</span><a href="#s3">菜单一览</a></li>
+    <li><span>4</span><a href="#s4">输出设备</a></li>
+    <li><span>5</span><a href="#s5">输入设备</a></li>
+    <li><span>6</span><a href="#s6">App：音量、静音和输出</a></li>
+    <li><span>7</span><a href="#s7">配合 DAW 使用</a></li>
+    <li><span>8</span><a href="#s8">设置和设备优先级</a></li>
+    <li><span>9</span><a href="#s9">更多：工具和更新</a></li>
+    <li><span>10</span><a href="#s10">疑难解答</a></li>
+    <li><span>11</span><a href="#s11">隐私、卸载和许可证</a></li>
+  </ol>
+
+  <h2 id="s1" style="margin-top:22pt"><span class="num">1</span>欢迎使用</h2>
+  <p class="lede">OpenAux 位于菜单栏中，把 Mac 的声音集中在一个小面板里：用哪个设备播放、用哪个麦克风录音、每个 App 的音量，以及每个 App 的声音从哪里播放。</p>
+  <p>它使用 macOS 自带的音频功能，<b>不安装任何音频驱动程序</b>，因此 macOS 更新后不会多出容易出问题的东西。退出 OpenAux 后，声音会照常由 macOS 管理。</p>
+  <h3>你可以做什么</h3>
+  <ul>
+    <li>切换输出和输入，查看每个设备的连接方式，并更改采样率。</li>
+    <li>为设备排序，让 OpenAux 在设备连接或断开时选择合适的设备。</li>
+    <li>调节每个 App 的音量（最高 200%）、将其静音，或发送到其他设备。</li>
+    <li>用任何设备监听你的 DAW（音乐制作和录音 App），包括 AirPods，并可在工作时随时切换。</li>
+    <li>无需重新启动 Mac，即可解决大多数“没有声音”的问题。</li>
+  </ul>
+  <p class="ai-note">本手册和 App 中的文字由 AI 翻译，可能存在错误。如有疑问，请参阅英文版。</p>
+</section>
+
+<section>
+  <h2 id="s2"><span class="num">2</span>安装 OpenAux</h2>
+  <p class="lede">OpenAux 需要 macOS 14.2 或更高版本。</p>
+  <ol>
+    <li>从 GitHub 上的项目 Releases 页面下载 <b>OpenAux.zip</b>，然后连按将其解压缩。</li>
+    <li>将 <b>OpenAux</b> 拖到<b>“应用程序”</b>文件夹，然后打开。</li>
+    <li>由于 OpenAux 没有加入 Apple 的付费开发者计划，macOS 首次会阻止它打开。点按<b>“完成”</b>，然后打开<b>“系统设置”›“隐私与安全性”</b>，向下滚动，点按<b>“仍要打开”</b>并输入密码。只需操作一次。</li>
+    <li>首次更改某个 App 的音量或输出时，macOS 会询问是否允许 OpenAux 录制系统音频。点按<b>“允许”</b>。OpenAux 需要此权限来调节或转移 App 的声音，绝不会保存你的音频，也不会将其发送到任何地方。</li>
+  </ol>
+  <div class="tip"><b>提示：</b>在 OpenAux 的“设置”部分打开<b>“登录时打开”</b>，即可随时使用。</div>
+  <div class="tip"><b>看不到图标？</b>菜单栏已满时，macOS 会隐藏部分图标。从“应用程序”文件夹再次打开 OpenAux，相同的控制项会显示在一个窗口中。</div>
+</section>
+
+<section>
+  <h2 id="s3"><span class="num">3</span>菜单一览</h2>
+  <div class="row">
+    <div>
+      <img class="shot" src="../images/panel-light-zh-Hans.png" alt="">
+      <div class="caption">图中为示例设备</div>
+    </div>
+    <div class="text">
+      <p>点按菜单栏中的<b>推子图标</b>打开 OpenAux。从上到下依次为：</p>
+      <ul>
+        <li><b>音量</b>：当前输出的音量。点按扬声器图标可静音。</li>
+        <li><b>输出</b>：Mac 的声音从哪里播放。</li>
+        <li><b>输入</b>：Mac 使用哪个麦克风。</li>
+        <li><b>App</b>：正在播放声音的 App。</li>
+        <li><b>设置</b>和<b>更多</b>：需要时再展开。</li>
+        <li><b>退出 OpenAux</b>：始终位于底部。</li>
+      </ul>
+      <h3>展开和收起各个部分</h3>
+      <p>点按某个部分的标题即可展开或收起。OpenAux 会记住每个部分的状态。收起“输出”或“输入”后，标题旁仍会显示正在使用的设备。收起“App”后，标题旁会显示列表中各个 App 的图标。</p>
+      <h3>快捷操作</h3>
+      <ul>
+        <li>在菜单栏图标上<b>滚动</b>，无需打开菜单即可调节音量。</li>
+        <li>将指针停在按钮或名称上，可查看更多信息。</li>
+        <li>按下 <span class="key">esc</span> 或点按其他位置可关闭菜单。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 id="s4"><span class="num">4</span>输出设备</h2>
+  <p class="lede">点按某个设备，Mac 的声音就会从该设备播放。正在使用的设备带有蓝色圆圈 <span class="dot" style="background:var(--accent)"></span>，名称以粗体显示。</p>
+  <h3>连接标记</h3>
+  <p>名称后面的小标记表示设备的连接方式。</p>
+  <table>
+    <tr><th class="badge">标记</th><th>连接方式</th><th>示例</th></tr>
+    <tr><td class="badge"><img src="img/bluetooth.svg" alt=""></td><td>蓝牙</td><td>AirPods、无线扬声器</td></tr>
+    <tr><td class="badge"><img src="img/usb.svg" alt=""></td><td>USB（任意类型）</td><td>音频接口、使用 USB-C 连接线的 AirPods Max</td></tr>
+    <tr><td class="badge"><img src="img/hdmi.svg" alt=""></td><td>HDMI</td><td>电视、带扬声器的显示器</td></tr>
+    <tr><td class="badge"><img src="img/displayport.svg" alt=""></td><td>DisplayPort</td><td>带扬声器的显示器</td></tr>
+    <tr><td class="badge"><img src="img/jack.svg" alt=""></td><td>3.5 毫米耳机插孔</td><td>有线耳机</td></tr>
+    <tr><td class="badge"><img src="img/thunderbolt.svg" alt=""></td><td>雷雳</td><td>录音室音频接口</td></tr>
+    <tr><td class="badge"><img src="img/airplay.svg" alt=""></td><td>AirPlay</td><td>HomePod、Apple TV</td></tr>
+  </table>
+  <h3>电池</h3>
+  <p>AirPods 等会报告电量的蓝牙耳机会在所在行显示电量百分比。电量为 20% 或更低时，图标变为红色。如果是左右分开的耳机，则显示较低的电量。将指针停在上面，可查看左耳、右耳和充电盒的电量。</p>
+  <h3>采样率</h3>
+  <p>右侧的数字（如 <b>48 kHz</b>）是设备的采样率。如果设备支持其他采样率，点按该数字即可选择。录音或混音时，请与你的项目保持一致。</p>
+  <h3>隐藏设备</h3>
+  <p>要隐藏从不使用的设备，请将指针停在该设备上，然后点按眼睛图标。要恢复显示，请点按列表底部的<b>“显示隐藏的设备”</b>，再点按该设备的眼睛图标。正在使用的设备始终会显示。</p>
+</section>
+
+<section>
+  <h2 id="s5"><span class="num">5</span>输入设备</h2>
+  <p class="lede">点按某个麦克风即可使用。连接标记和采样率的用法与输出相同。</p>
+  <h3>保持麦克风开启</h3>
+  <p>AirPods 等设备的蓝牙麦克风需要几秒钟才能唤醒，听写时可能会漏掉开头的几个字。选择该麦克风，然后打开列表下方的<b>“让 … 的麦克风保持开启”</b>，麦克风便可随时使用。</p>
+  <div class="tip warn"><b>请注意：</b>蓝牙麦克风开启时，对应的耳机会以较低的通话音质播放所有声音。听音乐和混音时请关闭此选项。</div>
+</section>
+
+<section class="cont">
+  <h2 id="s6"><span class="num">6</span>App：音量、静音和输出</h2>
+  <p class="lede">每个正在播放声音的 App 占一行，包含图标、音量滑块和输出按钮。网页浏览器和聊天 App（如 Chrome、Safari 和 Discord）也包括在内。只要 DAW 正在使用音频，即使没有声音也会列出。</p>
+  <h3>音量</h3>
+  <p>滑块只影响该 App，最右端为 App 的正常音量（100%）。要让声音较小的 App 更响，请在“设置”中打开<b>“允许音量增强”</b>。此时滑块最高可达 200%，中间位置为 100%，超过 100% 时变为橙色。如果增强后的声音过响，OpenAux 会压低最响的部分，以避免失真。</p>
+  <h3>静音</h3>
+  <p>点按 App 的图标可将其静音，再次点按可取消静音。红色小标记表示已静音。</p>
+  <h3>选择 App 的播放位置</h3>
+  <p>右侧的按钮显示 App 的声音发送到哪里。点按它可选择：</p>
+  <ul>
+    <li><b>App 自身的输出</b>：OpenAux 不做任何干预，按钮为灰色。</li>
+    <li><b>Mac 输出</b>：App 跟随你在“输出”中选择的设备，按钮为蓝色。</li>
+    <li><b>特定设备</b>：无论 Mac 输出是什么，App 都从该设备播放，按钮为蓝色。如果该设备断开连接，App 会使用 Mac 输出，直到设备重新连接。</li>
+  </ul>
+  <p>OpenAux 会记住这些选择，下次打开该 App 时继续使用。</p>
+  <h3>全部统一</h3>
+  <p>当各个 App 使用不同的设备播放时，“App”标题旁会出现 <span class="pill">全部统一</span> 按钮。点按它可将所有 App 发送到 Mac 输出，同时也会清除你为未打开的 App 所选的设备。</p>
+</section>
+
+<section>
+  <h2 id="s7"><span class="num">7</span>配合 DAW 使用</h2>
+  <p class="lede">音频设备断开连接时，DAW（音乐制作和录音 App）可能会停止或崩溃，因此使用无线耳机有风险。OpenAux 可以避免这个问题。</p>
+  <ol>
+    <li>在 DAW 的音频设置中，选择 Mac 的内置扬声器或任何始终连接的设备。</li>
+    <li>在 OpenAux 中，点按 DAW 旁边的输出按钮，选择监听设备，例如你的 AirPods。</li>
+    <li>你可以随时切换，即使正在处理工程。DAW 自身的设备从未改变，因此会继续运行。</li>
+  </ol>
+  <p>如果 DAW 使用的设备可能会断开连接，OpenAux 会在其下方显示提醒。</p>
+  <div class="tip"><b>提示：</b>为 DAW 选择<b>“Mac 输出”</b>，它就会跟随你在“输出”中选择的设备。</div>
+</section>
+
+<section>
+  <h2 id="s8"><span class="num">8</span>设置和设备优先级</h2>
+  <h3>隐藏虚拟设备</h3>
+  <p>隐藏 BlackHole 和 Teams Audio 等软件设备。</p>
+  <h3>允许音量增强</h3>
+  <p>允许“App”下的滑块最高调到 200%。此选项最初处于关闭状态，以免误将 App 增强。关闭后，已增强的 App 会恢复到 100%。</p>
+  <h3>保持我选择的设备</h3>
+  <p>打开后，OpenAux 会根据<b>“输出优先级”</b>列表为你选择输出。选择过至少两个输出后，列表会显示在这里。</p>
+  <ul>
+    <li>你选择的设备会移到列表顶部。Mac 的内置扬声器会排在其他设备之后，以便耳机能够接替播放。</li>
+    <li>当列表中排名更高的设备连接时，OpenAux 会切换到该设备。</li>
+    <li>当正在使用的设备断开连接时，OpenAux 会切换到下一个已连接的设备。</li>
+    <li>如果 macOS 自行更改了输出或麦克风，OpenAux 会将其改回。</li>
+  </ul>
+  <p>要更改顺序，请将指针停在列表中的设备上，然后使用箭头。点按 × 可将其移除。未连接的设备会变暗显示。</p>
+  <h3>登录时打开</h3>
+  <p>登录 Mac 时打开 OpenAux。为此，请将 OpenAux 保留在“应用程序”文件夹中。</p>
+  <h3>小知识</h3>
+  <ul>
+    <li><b>音量</b>：每个输出都会恢复到你上次使用时的音量。</li>
+    <li><b>语言</b>：OpenAux 使用 Mac 的语言。若要仅为 OpenAux 选择其他语言，请打开<b>“系统设置”›“通用”›“语言与地区”›“应用程序”</b>。</li>
+  </ul>
+</section>
+
+<section class="cont">
+  <h2 id="s9"><span class="num">9</span>更多：工具和更新</h2>
+  <ul>
+    <li><b>重置音频…</b>：声音卡住时，重新启动 macOS 的音频系统。macOS 会要求输入密码。</li>
+    <li><b>声音设置…</b>：打开“系统设置”中的“声音”。</li>
+    <li><b>检查更新…</b>：查找新版本。OpenAux 每天也会检查一次，如有新版本，会在“退出”上方显示<b>“有可用更新”</b>。</li>
+    <li><b>使用手册</b>：打开本手册。</li>
+    <li><b>GitHub 上的 OpenAux</b>：打开项目页面，你可以在那里报告问题和提出建议。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="s10"><span class="num">10</span>疑难解答</h2>
+  <h3>已选择正确的设备，但没有声音</h3>
+  <p>OpenAux 会检测到这种情况，并尝试重新连接设备。如果看到<b>“声音似乎卡住了”</b>，或者仍然没有声音，请点按<b>“更多”›“重置音频…”</b>。</p>
+  <h3>顶部的音量滑块是灰色的</h3>
+  <p>有些设备（包括许多显示器）不允许 Mac 更改其音量。请使用设备自身的控制方式，或使用“App”下的滑块。</p>
+  <h3>App 的音量或输出没有变化</h3>
+  <p>打开<b>“系统设置”›“隐私与安全性”›“录屏与系统录音”</b>，确认已允许 OpenAux。</p>
+  <h3>耳机听起来像在打电话</h3>
+  <p>关闭<b>“让 … 的麦克风保持开启”</b>，或选择耳机以外的麦克风。</p>
+  <h3>OpenAux 在你不希望时切换设备</h3>
+  <p>更改“输出优先级”列表的顺序，或关闭<b>“保持我选择的设备”</b>。</p>
+  <h3>没有声音，OpenAux 也打不开</h3>
+  <p>打开“终端” App，键入 <code>sudo killall coreaudiod</code>，按下 Return 键并输入密码。其作用与“重置音频”相同。</p>
+</section>
+
+<section class="cont">
+  <h2 id="s11"><span class="num">11</span>隐私、卸载和许可证</h2>
+  <h3>隐私</h3>
+  <p>OpenAux 没有帐户、广告或跟踪。它只会在检查 GitHub 上的更新时自行联网。你的音频始终留在 Mac 上，绝不会被保存。</p>
+  <h3>卸载</h3>
+  <p>退出 OpenAux，然后将其从“应用程序”拖到废纸篓。只会留下一个很小的设置文件，它本身不起任何作用。</p>
+  <h3>许可证</h3>
+  <p>OpenAux 是免费的开源软件，采用 GNU 通用公共许可证 v3.0。你可以使用、研究、分享和修改它。如果分享修改后的版本，则必须以相同的许可证保持开源。</p>
+</section>
+
+</body>
+</html>

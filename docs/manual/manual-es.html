@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>OpenAux – Manual de usuario</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<div class="cover">
+  <img src="img/icon.svg" width="190" height="190" alt="">
+  <h1>OpenAux</h1>
+  <div class="sub">Manual de usuario</div>
+  <div class="foot">Control de audio gratuito y de código abierto para macOS</div>
+</div>
+
+<section>
+  <h2>Índice</h2>
+  <ol class="toc">
+    <li><span>1</span><a href="#s1">Te damos la bienvenida</a></li>
+    <li><span>2</span><a href="#s2">Instalar OpenAux</a></li>
+    <li><span>3</span><a href="#s3">El menú de un vistazo</a></li>
+    <li><span>4</span><a href="#s4">Dispositivos de salida</a></li>
+    <li><span>5</span><a href="#s5">Dispositivos de entrada</a></li>
+    <li><span>6</span><a href="#s6">Apps: volumen, silencio y salida</a></li>
+    <li><span>7</span><a href="#s7">Trabajar con una DAW</a></li>
+    <li><span>8</span><a href="#s8">Ajustes y prioridad de dispositivos</a></li>
+    <li><span>9</span><a href="#s9">Más: herramientas y actualizaciones</a></li>
+    <li><span>10</span><a href="#s10">Solución de problemas</a></li>
+    <li><span>11</span><a href="#s11">Privacidad, desinstalación y licencia</a></li>
+  </ol>
+
+  <h2 id="s1" style="margin-top:22pt"><span class="num">1</span>Te damos la bienvenida</h2>
+  <p class="lede">OpenAux vive en la barra de menús y reúne el sonido del Mac en un pequeño panel: qué dispositivo suena, qué micrófono graba, el volumen de cada app y adónde va su sonido.</p>
+  <p>Se basa en las funciones de audio que ya incluye macOS. OpenAux <b>no instala ningún controlador de audio</b>, así que no añade nada que pueda fallar tras actualizar macOS. Al salir de OpenAux, macOS gestiona el sonido como siempre.</p>
+  <h3>Qué puedes hacer</h3>
+  <ul>
+    <li>Cambiar de salida y de entrada, ver cómo está conectado cada dispositivo y ajustar su frecuencia de muestreo.</li>
+    <li>Ordenar tus dispositivos por prioridad para que OpenAux elija el adecuado cuando se conecten o desconecten.</li>
+    <li>Ajustar el volumen de cada app (hasta el 200 %), silenciarla o enviarla a otro dispositivo.</li>
+    <li>Escuchar tu DAW (app de música y grabación) en cualquier dispositivo, incluso en unos AirPods, y cambiar mientras trabajas.</li>
+    <li>Resolver la mayoría de los problemas de «no hay sonido» sin reiniciar el Mac.</li>
+  </ul>
+  <p class="ai-note">Este manual y los textos de la app se han traducido con IA y pueden contener errores. En caso de duda, consulta la versión en inglés.</p>
+</section>
+
+<section>
+  <h2 id="s2"><span class="num">2</span>Instalar OpenAux</h2>
+  <p class="lede">OpenAux necesita macOS 14.2 o posterior.</p>
+  <ol>
+    <li>Descarga <b>OpenAux.zip</b> desde la página Releases del proyecto en GitHub y haz doble clic para descomprimirlo.</li>
+    <li>Arrastra <b>OpenAux</b> a la carpeta <b>Aplicaciones</b> y ábrela.</li>
+    <li>macOS la bloquea la primera vez porque OpenAux no está registrada en el programa de pago para desarrolladores de Apple. Haz clic en <b>Aceptar</b>. Después abre <b>Ajustes del Sistema › Privacidad y seguridad</b>, desplázate hacia abajo, haz clic en <b>Abrir igualmente</b> e introduce tu contraseña. Solo tienes que hacerlo una vez.</li>
+    <li>La primera vez que cambies el volumen o la salida de una app, macOS te preguntará si OpenAux puede grabar el audio del sistema. Haz clic en <b>Permitir</b>. OpenAux lo necesita para ajustar o redirigir el sonido de las apps. Nunca guarda tu audio ni lo envía a ningún sitio.</li>
+  </ol>
+  <div class="tip"><b>Consejo.</b> Activa <b>Abrir al iniciar sesión</b> en la sección Ajustes de OpenAux para tenerla siempre a mano.</div>
+  <div class="tip"><b>¿No ves el icono?</b> Cuando la barra de menús está llena, macOS oculta algunos iconos. Vuelve a abrir OpenAux desde la carpeta Aplicaciones y verás los mismos controles en una ventana.</div>
+</section>
+
+<section>
+  <h2 id="s3"><span class="num">3</span>El menú de un vistazo</h2>
+  <div class="row">
+    <div>
+      <img class="shot" src="../images/panel-light-es.png" alt="">
+      <div class="caption">Dispositivos de ejemplo</div>
+    </div>
+    <div class="text">
+      <p>Haz clic en el <b>icono de los faders</b> en la barra de menús para abrir OpenAux. De arriba abajo:</p>
+      <ul>
+        <li><b>Volumen</b> de la salida actual. Haz clic en el altavoz para silenciarla.</li>
+        <li><b>Salida</b>: dónde suena el Mac.</li>
+        <li><b>Entrada</b>: qué micrófono usa el Mac.</li>
+        <li><b>Apps</b>: las apps que están sonando.</li>
+        <li><b>Ajustes</b> y <b>Más</b>: cerradas hasta que las necesites.</li>
+        <li><b>Salir de OpenAux</b>: siempre al final.</li>
+      </ul>
+      <h3>Abrir y cerrar secciones</h3>
+      <p>Haz clic en el título de una sección para abrirla o cerrarla. OpenAux recuerda cómo dejaste cada una. Cuando Salida o Entrada está cerrada, el dispositivo en uso sigue apareciendo junto al título. Cuando Apps está cerrada, verás los iconos de las apps de la lista.</p>
+      <h3>Trucos rápidos</h3>
+      <ul>
+        <li><b>Desplázate</b> sobre el icono de la barra de menús para cambiar el volumen sin abrir el menú.</li>
+        <li>Deja el puntero sobre un botón o un nombre para ver más información.</li>
+        <li>Pulsa <span class="key">esc</span> o haz clic en otro lugar para cerrar el menú.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 id="s4"><span class="num">4</span>Dispositivos de salida</h2>
+  <p class="lede">Haz clic en un dispositivo para que el Mac suene en él. El que está en uso tiene un círculo azul <span class="dot" style="background:var(--accent)"></span> y el nombre en negrita.</p>
+  <h3>Símbolos de conexión</h3>
+  <p>Un pequeño símbolo tras el nombre indica cómo está conectado el dispositivo.</p>
+  <table>
+    <tr><th class="badge">Símbolo</th><th>Conexión</th><th>Ejemplo</th></tr>
+    <tr><td class="badge"><img src="img/bluetooth.svg" alt=""></td><td>Bluetooth</td><td>AirPods, altavoces inalámbricos</td></tr>
+    <tr><td class="badge"><img src="img/usb.svg" alt=""></td><td>USB (cualquier tipo)</td><td>Interfaces de audio, AirPods Max con cable USB-C</td></tr>
+    <tr><td class="badge"><img src="img/hdmi.svg" alt=""></td><td>HDMI</td><td>Televisores, monitores con altavoces</td></tr>
+    <tr><td class="badge"><img src="img/displayport.svg" alt=""></td><td>DisplayPort</td><td>Monitores con altavoces</td></tr>
+    <tr><td class="badge"><img src="img/jack.svg" alt=""></td><td>Toma de auriculares de 3,5 mm</td><td>Auriculares con cable</td></tr>
+    <tr><td class="badge"><img src="img/thunderbolt.svg" alt=""></td><td>Thunderbolt</td><td>Interfaces de audio de estudio</td></tr>
+    <tr><td class="badge"><img src="img/airplay.svg" alt=""></td><td>AirPlay</td><td>HomePod, Apple TV</td></tr>
+  </table>
+  <h3>Batería</h3>
+  <p>Los auriculares Bluetooth que informan de su batería, como los AirPods, muestran el porcentaje en su fila. El icono se vuelve rojo al 20 % o menos. Si son dos auriculares separados, ves el nivel más bajo. Deja el puntero encima para ver el izquierdo, el derecho y el estuche.</p>
+  <h3>Frecuencia de muestreo</h3>
+  <p>El número de la derecha, por ejemplo <b>48 kHz</b>, es la frecuencia de muestreo del dispositivo. Si admite otras, haz clic en el número para elegir una. Cuando grabes o mezcles, usa la misma que tu proyecto.</p>
+  <h3>Ocultar dispositivos</h3>
+  <p>Para ocultar un dispositivo que nunca usas, deja el puntero sobre él y haz clic en el ojo. Para recuperarlo, haz clic en <b>Mostrar ocultos</b> al final de la lista y luego en su ojo. El dispositivo en uso siempre se muestra.</p>
+</section>
+
+<section>
+  <h2 id="s5"><span class="num">5</span>Dispositivos de entrada</h2>
+  <p class="lede">Haz clic en un micrófono para usarlo. Los símbolos de conexión y la frecuencia de muestreo funcionan igual que en las salidas.</p>
+  <h3>Mantener activo el micrófono</h3>
+  <p>Los micrófonos Bluetooth, como el de los AirPods, tardan unos segundos en activarse, y eso puede cortar las primeras palabras al dictar. Selecciona el micrófono y activa <b>Mantener activo el micrófono de …</b> debajo de la lista para tenerlo listo al instante.</p>
+  <div class="tip warn"><b>Conviene saberlo.</b> Mientras un micrófono Bluetooth está activo, sus auriculares reproducen todo con calidad de llamada telefónica, más baja. Desactiva esta opción para escuchar música y mezclar.</div>
+</section>
+
+<section class="cont">
+  <h2 id="s6"><span class="num">6</span>Apps: volumen, silencio y salida</h2>
+  <p class="lede">Cada app que está sonando tiene una fila con su icono, un control de volumen y un botón de salida. Esto incluye navegadores y apps de chat, como Chrome, Safari y Discord. Las DAW aparecen siempre que estén usando el audio, aunque no suenen.</p>
+  <h3>Volumen</h3>
+  <p>El control solo afecta a esa app y su extremo derecho es el volumen normal de la app (100 %). Para que una app suene más alto, activa <b>Permitir amplificar el volumen</b> en Ajustes. Los controles llegan entonces hasta el 200 %, con el 100 % en el centro, y se vuelven naranjas por encima del 100 %. Si el sonido amplificado es demasiado fuerte, OpenAux baja los momentos más fuertes para evitar la distorsión.</p>
+  <h3>Silenciar</h3>
+  <p>Haz clic en el icono de una app para silenciarla y vuelve a hacer clic para reactivar el sonido. Un pequeño símbolo rojo indica que está silenciada.</p>
+  <h3>Elegir dónde suena una app</h3>
+  <p>El botón de la derecha muestra adónde va el sonido de la app. Haz clic en él para elegir:</p>
+  <ul>
+    <li><b>Salida propia de la app</b>: OpenAux no interviene y el botón es gris.</li>
+    <li><b>Salida del Mac</b>: la app sigue al dispositivo que elijas en Salida. El botón es azul.</li>
+    <li><b>Un dispositivo concreto</b>: la app suena ahí, sea cual sea la salida del Mac. El botón es azul. Si ese dispositivo se desconecta, la app usa la salida del Mac hasta que vuelva.</li>
+  </ul>
+  <p>OpenAux recuerda estas opciones para la próxima vez que abras la app.</p>
+  <h3>Unificar</h3>
+  <p>Cuando las apps suenan en dispositivos distintos, aparece el botón <span class="pill">Unificar</span> junto al título Apps. Haz clic en él para enviar todas las apps a la salida del Mac. También se borran los dispositivos que elegiste para apps que no están abiertas.</p>
+</section>
+
+<section>
+  <h2 id="s7"><span class="num">7</span>Trabajar con una DAW</h2>
+  <p class="lede">Una DAW (app de música y grabación) puede detenerse o cerrarse inesperadamente cuando se desconecta su dispositivo de audio, por lo que usar auriculares inalámbricos es arriesgado. OpenAux lo evita.</p>
+  <ol>
+    <li>En los ajustes de audio de tu DAW, elige los altavoces integrados del Mac o cualquier dispositivo que esté siempre conectado.</li>
+    <li>En OpenAux, haz clic en el botón de salida junto a tu DAW y elige dónde quieres escuchar, por ejemplo, en tus AirPods.</li>
+    <li>Cambia cuando quieras, incluso en plena sesión. Tu DAW sigue funcionando porque su propio dispositivo nunca cambia.</li>
+  </ol>
+  <p>Si tu DAW está configurada con un dispositivo que puede desconectarse, OpenAux muestra un aviso debajo.</p>
+  <div class="tip"><b>Consejo.</b> Elige <b>Salida del Mac</b> para tu DAW y seguirá al dispositivo que elijas en Salida.</div>
+</section>
+
+<section>
+  <h2 id="s8"><span class="num">8</span>Ajustes y prioridad de dispositivos</h2>
+  <h3>Ocultar dispositivos virtuales</h3>
+  <p>Oculta dispositivos de software como BlackHole y Teams Audio.</p>
+  <h3>Permitir amplificar el volumen</h3>
+  <p>Permite que los controles de la sección Apps lleguen hasta el 200 %. Al principio está desactivado para que no amplifiques una app sin querer. Al desactivarlo, las apps amplificadas vuelven al 100 %.</p>
+  <h3>Mantener mis dispositivos</h3>
+  <p>Con esta opción activada, OpenAux elige la salida por ti según la lista <b>Prioridad de salida</b>. La lista aparece aquí cuando ya has elegido al menos dos salidas.</p>
+  <ul>
+    <li>Al elegir un dispositivo, pasa al principio de la lista. Los altavoces integrados del Mac quedan por debajo de los demás dispositivos para que los auriculares puedan tomar el relevo.</li>
+    <li>Cuando se conecta un dispositivo que está más arriba en la lista, OpenAux cambia a él.</li>
+    <li>Cuando se desconecta el dispositivo en uso, OpenAux pasa al siguiente que esté conectado.</li>
+    <li>Si macOS cambia la salida o el micrófono por su cuenta, OpenAux restaura tu elección.</li>
+  </ul>
+  <p>Para cambiar el orden, deja el puntero sobre un dispositivo de la lista y usa las flechas. Haz clic en la × para quitarlo. Los dispositivos no conectados aparecen atenuados.</p>
+  <h3>Abrir al iniciar sesión</h3>
+  <p>Abre OpenAux cuando inicias sesión en el Mac. Para ello, deja OpenAux en la carpeta Aplicaciones.</p>
+  <h3>Conviene saberlo</h3>
+  <ul>
+    <li><b>Volumen</b>: cada salida recupera el último volumen que usaste con ella.</li>
+    <li><b>Idioma</b>: OpenAux usa el idioma del Mac. Para elegir otro solo para OpenAux, abre <b>Ajustes del Sistema › General › Idioma y región › Aplicaciones</b>.</li>
+  </ul>
+</section>
+
+<section class="cont">
+  <h2 id="s9"><span class="num">9</span>Más: herramientas y actualizaciones</h2>
+  <ul>
+    <li><b>Restablecer audio…</b> reinicia el sistema de audio de macOS cuando el sonido se bloquea. macOS te pedirá la contraseña.</li>
+    <li><b>Ajustes de sonido…</b> abre Sonido en Ajustes del Sistema.</li>
+    <li><b>Buscar actualizaciones…</b> busca una versión más reciente. OpenAux también lo comprueba una vez al día y, si la hay, muestra <b>Actualización disponible</b> encima de Salir.</li>
+    <li><b>Manual de usuario</b> abre esta guía.</li>
+    <li><b>OpenAux en GitHub</b> abre la página del proyecto, donde puedes informar de problemas y proponer ideas.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="s10"><span class="num">10</span>Solución de problemas</h2>
+  <h3>El dispositivo correcto está seleccionado, pero no hay sonido</h3>
+  <p>OpenAux lo detecta e intenta volver a conectar el dispositivo. Si ves <b>El sonido parece bloqueado</b> o sigue sin haber sonido, haz clic en <b>Más › Restablecer audio…</b></p>
+  <h3>El control de volumen superior está en gris</h3>
+  <p>Algunos dispositivos, como muchos monitores, no permiten que el Mac cambie su volumen. Usa los controles del propio dispositivo o los de la sección Apps.</p>
+  <h3>El volumen o la salida de una app no cambia</h3>
+  <p>Abre <b>Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y del audio del sistema</b> y comprueba que OpenAux tenga permiso.</p>
+  <h3>Los auriculares suenan como una llamada telefónica</h3>
+  <p>Desactiva <b>Mantener activo el micrófono de …</b> o elige un micrófono que no sea el de los auriculares.</p>
+  <h3>OpenAux cambia de dispositivo cuando no quieres</h3>
+  <p>Cambia el orden de la lista Prioridad de salida o desactiva <b>Mantener mis dispositivos</b>.</p>
+  <h3>No hay sonido y OpenAux no se abre</h3>
+  <p>Abre la app Terminal, escribe <code>sudo killall coreaudiod</code>, pulsa Intro e introduce tu contraseña. Hace lo mismo que «Restablecer audio».</p>
+</section>
+
+<section class="cont">
+  <h2 id="s11"><span class="num">11</span>Privacidad, desinstalación y licencia</h2>
+  <h3>Privacidad</h3>
+  <p>OpenAux no tiene cuentas, anuncios ni rastreo. Solo se conecta a internet por su cuenta para buscar actualizaciones en GitHub. Tu audio se queda en el Mac y nunca se guarda.</p>
+  <h3>Desinstalar</h3>
+  <p>Sal de OpenAux y arrástrala de Aplicaciones a la Papelera. Solo queda un pequeño archivo de ajustes que no hace nada por sí mismo.</p>
+  <h3>Licencia</h3>
+  <p>OpenAux es gratuita y de código abierto, con la Licencia Pública General de GNU v3.0. Puedes usarla, estudiarla, compartirla y modificarla. Si compartes una versión modificada, debe seguir siendo de código abierto con la misma licencia.</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+#!/bin/bash
+# Checks the files being committed for private words (see scripts/check-private.sh).
+exec scripts/check-private.sh

@@ -1,0 +1,64 @@
+import AudioToolbox
+import CoreAudio
+import Foundation
+
+/// Thin, typed wrappers around the Core Audio C API.
+enum CA {
+    static let system = AudioObjectID(kAudioObjectSystemObject)
+
+    static func address(
+        _ selector: AudioObjectPropertySelector,
+        scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal,
+        element: AudioObjectPropertyElement = kAudioObjectPropertyElementMain
+    ) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: element)
+    }
+
+    static func has(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress) -> Bool {
+        var a = addr
+        return AudioObjectHasProperty(object, &a)
+    }
+
+    static func get<T>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, default value: T) -> T? {
+        var a = addr
+        var result = value
+        var size = UInt32(MemoryLayout<T>.size)
+        let status = AudioObjectGetPropertyData(object, &a, 0, nil, &size, &result)
+        return status == noErr ? result : nil
+    }
+
+    @discardableResult
+    static func set<T>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ value: T) -> OSStatus {
+        var a = addr
+        var v = value
+        return AudioObjectSetPropertyData(object, &a, 0, nil, UInt32(MemoryLayout<T>.size), &v)
+    }
+
+    static func isSettable(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress) -> Bool {
+        var a = addr
+        var settable: DarwinBoolean = false
+        return AudioObjectIsPropertySettable(object, &a, &settable) == noErr && settable.boolValue
+    }
+
+    static func getArray<T>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, of _: T.Type) -> [T] {
+        var a = addr
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(object, &a, 0, nil, &size) == noErr, size > 0 else { return [] }
+        let buffer = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: MemoryLayout<T>.alignment)
+        defer { buffer.deallocate() }
+        guard AudioObjectGetPropertyData(object, &a, 0, nil, &size, buffer) == noErr else { return [] }
+        // `size` now holds what was actually written, which can be less if a device or app just went away.
+        let count = Int(size) / MemoryLayout<T>.stride
+        let typed = buffer.bindMemory(to: T.self, capacity: count)
+        return Array(UnsafeBufferPointer(start: typed, count: count))
+    }
+
+    static func string(_ object: AudioObjectID, _ selector: AudioObjectPropertySelector) -> String? {
+        var a = address(selector)
+        var value: Unmanaged<CFString>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        guard AudioObjectGetPropertyData(object, &a, 0, nil, &size, &value) == noErr,
+              let cf = value?.takeRetainedValue() else { return nil }
+        return cf as String
+    }
+}

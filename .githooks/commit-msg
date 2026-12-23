@@ -1,0 +1,2 @@
+#!/bin/bash
+exec scripts/check-private.sh "$1"
