@@ -1,8 +1,11 @@
-# OpenAux
+<h1 align="center">OpenAux</h1>
 
-A free, open source menu bar app for controlling your Mac's audio. A lightweight alternative to SoundSource.
+<p align="center">A free, open source menu bar app for controlling your Mac's audio. A lightweight alternative to SoundSource.</p>
 
-OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, so quitting OpenAux always hands your Mac's audio straight back to macOS. No reboots to get your sound back.
+<p align="center">
+  <a href="https://github.com/oCorvus/openaux/releases/latest/download/OpenAux.zip"><img src="docs/images/download.svg" width="300" alt="Download for Mac"></a>
+</p>
+<p align="center"><sub>macOS 14.2 or later · <a href="#install">How to open it the first time</a></sub></p>
 
 <p align="center">
   <img src="docs/images/panel-light.png" width="330" alt="OpenAux in Light Mode">
@@ -18,7 +21,20 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 </p>
 <p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
 
+## Install
+
+1. **[Download OpenAux](https://github.com/oCorvus/openaux/releases/latest/download/OpenAux.zip)** and double-click the file to unzip it. A one-page Installation Instructions PDF is included.
+2. Drag **OpenAux** into your **Applications** folder and open it.
+3. macOS blocks it the first time, because it isn't notarized with a paid Apple Developer account. Click **Done**, then open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. Confirm with your password.
+4. The first time you route or change the volume of an app, macOS asks to allow **audio recording**. OpenAux needs this to reroute an app's sound. Nothing is recorded or sent anywhere.
+
+macOS may ask for these again after you install a new version.
+
+OpenAux lives in the menu bar (the faders icon). If a full menu bar hides it, open OpenAux again from Spotlight or Finder to get a window.
+
 ## What it does
+
+OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, so quitting OpenAux always hands your Mac's audio straight back to macOS. No reboots to get your sound back.
 
 **Devices**
 - Pick your output and input devices from the menu bar, with volume and mute.
@@ -63,15 +79,6 @@ The manual is also built into the app under **More › User Manual**.
 ## Requirements
 
 macOS 14.2 or later. Developed and tested on macOS 26 with Apple silicon. The download also includes an Intel version, which hasn't been tested.
-
-## Install
-
-1. Download `OpenAux.zip` from the latest [release](../../releases/latest) and unzip it.
-2. Move `OpenAux.app` to your Applications folder and open it.
-3. macOS blocks it the first time, because it isn't notarized with a paid Apple Developer account. Click **Done**, then open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. Confirm with your password. You only need to do this once.
-4. The first time you route or change the volume of an app, macOS asks to allow **audio recording**. OpenAux needs this to reroute an app's sound. Nothing is recorded or sent anywhere.
-
-OpenAux lives in the menu bar (the faders icon). If a full menu bar hides it, open OpenAux again from Spotlight or Finder to get a window.
 
 ## Build from source
 

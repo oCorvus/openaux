@@ -12,8 +12,9 @@ for c in "${CHROME:-}" "/Applications/Google Chrome.app/Contents/MacOS/Google Ch
 done
 [ -n "${BROWSER:-}" ] || { echo "Chrome or Chromium not found; set CHROME=/path/to/it"; exit 1; }
 PROFILE="$(mktemp -d)"; trap 'rm -rf "$PROFILE"' EXIT  # never touches your own browser profile
-for page in docs/manual/manual*.html; do
+for page in docs/manual/manual*.html docs/manual/install.html; do
   name="$(basename "$page" .html)"; pdf="$OUT/UserManual${name#manual}.pdf"
+  [ "$name" = install ] && pdf="$OUT/InstallationInstructions.pdf"  # goes next to the app in the download
   "$BROWSER" --headless --no-sandbox --disable-gpu --no-first-run --user-data-dir="$PROFILE" \
     --no-pdf-header-footer --print-to-pdf="$pdf" "file://$PWD/$page" 2>/dev/null
   [ -s "$pdf" ] && echo "$pdf"

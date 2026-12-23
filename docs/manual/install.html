@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenAux Installation Instructions</title>
+<link rel="stylesheet" href="manual.css">
+<style>
+/* One page that sits next to the app in the download. */
+@page { @bottom-center { content: none; } }
+@page :first { margin: 0.55in 0.75in; }
+.top { display: flex; align-items: center; gap: 14pt; margin-bottom: 14pt; }
+.top h1 { font-size: 23pt; margin: 0; } .top p { margin: 0; color: var(--muted); }
+h2 { font-size: 15pt; margin: 14pt 0 6pt; } ol { margin: 0; padding-left: 18pt; } ol li { margin-bottom: 6pt; }
+.row .text { padding-top: 0; } .shot { width: 2.2in; }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="img/icon.svg" width="68" height="68" alt="">
+  <div><h1>Installing OpenAux</h1><p>Takes about two minutes. Needs macOS 14.2 or later.</p></div>
+</div>
+<h2 style="margin-top:0">Install and open it</h2>
+<ol>
+  <li>Drag <b>OpenAux</b> into your <b>Applications</b> folder, then double-click it there.</li>
+  <li>macOS says it can't check the app. That's expected: OpenAux is free and isn't registered with Apple's paid developer program. Click <b>Done</b>.</li>
+  <li>Open <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. Confirm with your password.</li>
+  <li>Look for the <b>faders icon</b> in your menu bar, at the top right of the screen. Click it to open OpenAux.</li>
+</ol>
+<div class="tip"><b>Can't see the icon?</b> When the menu bar is full, macOS hides some icons. Open OpenAux again from Applications, and the same controls appear in a window.</div>
+<div class="row" style="margin-top:14pt">
+  <div class="text">
+    <h2 style="margin-top:0">Try these first</h2>
+    <ol>
+      <li><b>Choose where sound plays.</b> Click a device under <b>Output</b>.</li>
+      <li><b>Turn one app down.</b> Play something, then drag that app's slider under <b>Apps</b>. The first time, macOS asks to allow audio recording. Click <b>Allow</b>: OpenAux needs it to change an app's sound. Nothing is saved or sent anywhere.</li>
+      <li><b>Mute an app.</b> Click its icon. Click again to unmute.</li>
+      <li><b>Send an app somewhere else.</b> Click the round button to the right of its slider and pick a device.</li>
+      <li><b>Keep it handy.</b> Open <b>Settings</b> in OpenAux and turn on <b>Open at login</b>.</li>
+    </ol>
+    <div class="tip"><b>No sound?</b> Open <b>More</b> and click <b>Reset Audio</b>. Save your work in audio apps first.</div>
+    <h2>Good to know</h2>
+    <ul>
+      <li>The full guide is inside the app: <b>More › User Manual</b>.</li>
+      <li>After you install a new version, macOS may ask for the same permissions again.</li>
+      <li>To remove OpenAux, quit it and drag it to the Trash.</li>
+    </ul>
+  </div>
+  <div><img class="shot" src="../images/panel-light.png" alt=""><div class="caption">Sample devices shown</div></div>
+</div>
+</body>
+</html>
