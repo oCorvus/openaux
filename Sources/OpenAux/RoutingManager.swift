@@ -56,6 +56,16 @@ final class RoutingManager: ObservableObject {
     /// Gain values read by running routes on the audio thread; one stable pointer per app.
     private var gains: [String: UnsafeMutablePointer<Float32>] = [:]
     private var routes: [String: Route] = [:]
+    /// Apps back at 100% whose route is still running, and since when.
+    private var idle: [String: Date] = [:]
+    /// Routes being replaced: they keep playing until the new one is ready, then fade out.
+    private var retiring: [String: [Route]] = [:]
+    private var handOvers: [String: HandOver] = [:]
+    /// Routes fading out, about to stop.
+    private var fading: [Route] = []
+    /// The Mac output about to be set: routes already go there while macOS still uses the old one.
+    private var upcoming: AudioObjectID?
+    private var preparation = 0
     private var routeProcesses: [String: [AudioObjectID]] = [:]
     private var routeDevices: [String: AudioObjectID] = [:]
     private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
@@ -64,6 +74,7 @@ final class RoutingManager: ObservableObject {
     private init() {
         if Demo.isOn {
             apps = Demo.apps; targets = Demo.targets; volumes = Demo.volumes; muted = Demo.muted
+            allowBoost = Demo.boost
             return
         }
         let stored = UserDefaults.standard.dictionary(forKey: "appRoutes") as? [String: String] ?? [:]
@@ -81,7 +92,10 @@ final class RoutingManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.refresh() }
         installListeners()
         // Playing/silent state isn't covered by a system notification; a light poll keeps the list current.
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refreshAppList() }
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            self?.refreshAppList()
+            self?.releaseIdleRoutes()
+        }
     }
 
     /// Puts routes back after they were stopped for a Reset Audio that didn't happen.
@@ -106,7 +120,11 @@ final class RoutingManager: ObservableObject {
         for selector in [kAudioHardwarePropertyProcessObjectList, kAudioHardwarePropertyDevices,
                          kAudioHardwarePropertyDefaultOutputDevice] {
             var addr = CA.address(selector)
-            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in self?.scheduleRefresh() }
+            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                // The output changed: follow at once, before macOS moves the apps themselves.
+                if selector == kAudioHardwarePropertyDefaultOutputDevice { self?.macOutputChanged() }
+                self?.scheduleRefresh()
+            }
             if AudioObjectAddPropertyListenerBlock(CA.system, &addr, .main, block) == noErr {
                 listeners.append((addr, block))
             }
@@ -122,9 +140,10 @@ final class RoutingManager: ObservableObject {
     func target(for app: AudioApp) -> RouteTarget { targets[app.bundleID, default: .none] }
 
     func setTarget(_ target: RouteTarget, for app: AudioApp) {
+        if targets[app.bundleID] == target { routeDevices[app.bundleID] = nil } // picked again: rebuild it
         targets[app.bundleID] = target
+        idle[app.bundleID] = nil // an explicit choice applies right away
         UserDefaults.standard.set(targets.compactMapValues { $0.storageValue }, forKey: "appRoutes")
-        stopRoute(app.bundleID) // force a rebuild with the new target
         refresh()
     }
 
@@ -170,7 +189,7 @@ final class RoutingManager: ObservableObject {
         volumes[app.bundleID] = v
         gainPointer(app.bundleID).pointee = effectiveGain(app.bundleID)
         UserDefaults.standard.set(volumes.mapValues { Double($0) }, forKey: "appVolumes")
-        if needsRoute(app.bundleID) != wasNeeded { refresh() }
+        gainChanged(app.bundleID, wasNeeded: wasNeeded)
     }
 
     func isMuted(_ app: AudioApp) -> Bool { muted.contains(app.bundleID) }
@@ -181,7 +200,39 @@ final class RoutingManager: ObservableObject {
         if muted.contains(app.bundleID) { muted.remove(app.bundleID) } else { muted.insert(app.bundleID) }
         gainPointer(app.bundleID).pointee = effectiveGain(app.bundleID)
         UserDefaults.standard.set(Array(muted), forKey: "appMuted")
-        if needsRoute(app.bundleID) != wasNeeded { refresh() }
+        gainChanged(app.bundleID, wasNeeded: wasNeeded)
+    }
+
+    /// Starting or stopping a route interrupts the app's sound for a moment. So when a volume comes back to 100%
+    /// (or a mute is lifted), the route stays, passing the sound through unchanged. Otherwise every pass of a
+    /// slider over 100% would cut the sound. `releaseIdleRoutes` ends it later.
+    private func gainChanged(_ bundleID: String, wasNeeded: Bool) {
+        let isNeeded = needsRoute(bundleID)
+        guard isNeeded != wasNeeded else {
+            if idle[bundleID] != nil { idle[bundleID] = Date() }
+            return
+        }
+        if !isNeeded, routes[bundleID] != nil {
+            idle[bundleID] = Date()
+        } else if isNeeded, idle.removeValue(forKey: bundleID) != nil, routes[bundleID] != nil {
+            return // still running, and kept on the right output by refresh()
+        } else {
+            refresh()
+        }
+    }
+
+    /// Ends routes kept only to avoid an interruption: once the app is silent, so nobody hears it, or if it plays
+    /// to another device on its own and should go back there (not while its slider is still being moved).
+    private func releaseIdleRoutes() {
+        let output = AudioDevice.defaultOutputID()
+        let done = idle.filter { id, since in
+            guard Date().timeIntervalSince(since) > 2, upcoming == nil else { return false }
+            guard let app = apps.first(where: { $0.bundleID == id }) else { return true }
+            return !app.isPlaying || app.outputDeviceIDs.contains { $0 != output }
+        }
+        guard !done.isEmpty else { return }
+        done.keys.forEach { idle[$0] = nil }
+        refresh()
     }
 
     private func effectiveGain(_ bundleID: String) -> Float32 {
@@ -205,7 +256,9 @@ final class RoutingManager: ObservableObject {
 
     func stopAll() {
         isPaused = true
-        for key in routes.keys { stopRoute(key) }
+        for key in Set(routes.keys).union(retiring.keys) { stopRoute(key) }
+        fading.forEach { $0.stop() }
+        fading.removeAll()
     }
 
     // MARK: Internals
@@ -223,24 +276,74 @@ final class RoutingManager: ObservableObject {
         if newApps != apps { apps = newApps }
     }
 
-    private func refresh() {
+    /// Call before changing the Mac output. Starts the new routes and fades over to them, then calls
+    /// `switchOutput`. macOS moves the apps only after that, so the old device never plays their interruptions.
+    /// A newer call replaces one that's still waiting.
+    func prepare(for device: AudioDevice, then switchOutput: @escaping () -> Void) {
+        preparation += 1
+        let wasPreparing = upcoming != nil
+        upcoming = nil
+        guard !Demo.isOn, !isPaused, device.id != AudioDevice.defaultOutputID() else {
+            if wasPreparing { refresh() } // changed back before the switch: so must the routes
+            return switchOutput()
+        }
+        upcoming = device.id
+        refresh(isEarly: true, listsApps: false) // looking for apps can take a while; the next refresh does it
+        let waiting = apps.filter { AudioApp.isPlaying($0.processObjectIDs) && routes[$0.bundleID]?.outputUID == device.uid
+            && !(retiring[$0.bundleID] ?? []).isEmpty }.map(\.bundleID)
+        guard !waiting.isEmpty else { return finishPreparing(switchOutput) }
+        waitForRoutes(waiting, run: preparation, started: Date(), then: switchOutput)
+    }
+
+    private func waitForRoutes(_ ids: [String], run: Int, started: Date, then switchOutput: @escaping () -> Void) {
+        guard run == preparation else { return }
+        // Usually about 0.05 s. A slow device mustn't hold up the switch for long.
+        let isReady = ids.allSatisfy { handOvers[$0]?.isDone ?? true } || Date().timeIntervalSince(started) > 0.5
+        // Once ready, the extra time is for the fade.
+        DispatchQueue.main.asyncAfter(deadline: .now() + (isReady ? 0.03 : 0.005)) { [weak self] in
+            guard let self, run == self.preparation else { return }
+            if isReady { self.finishPreparing(switchOutput) } else {
+                self.waitForRoutes(ids, run: run, started: started, then: switchOutput)
+            }
+        }
+    }
+
+    private func finishPreparing(_ switchOutput: () -> Void) {
+        let run = preparation
+        switchOutput()
+        // If macOS doesn't switch after all, go back to the output it uses.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, run == self.preparation, self.upcoming != nil else { return }
+            self.upcoming = nil
+            self.refresh()
+        }
+    }
+
+    private func macOutputChanged() {
+        if upcoming == AudioDevice.defaultOutputID() { upcoming = nil }
+        (Array(routes.values) + retiring.values.flatMap { $0 }).forEach { $0.expectGaps() }
+        refresh(isEarly: true)
+    }
+
+    /// `isEarly`: a device may not be ready yet, so if a route can't start, keep the old one; another refresh follows.
+    private func refresh(isEarly: Bool = false, listsApps: Bool = true) {
         guard !Demo.isOn else { return }
         guard !isPaused else { return }
-        refreshAppList()
+        if listsApps { refreshAppList() }
         let devices = AudioDevice.allOutputDevices()
-        let systemUID = AudioDevice.defaultOutputID().flatMap { id in devices.first { $0.id == id }?.uid }
+        let systemUID = (upcoming ?? AudioDevice.defaultOutputID()).flatMap { id in devices.first { $0.id == id }?.uid }
 
         for app in apps {
             let target = targets[app.bundleID, default: .none]
             let wantedUID: String?
             switch target {
-            case .none: wantedUID = needsRoute(app.bundleID) ? systemUID : nil
+            case .none: wantedUID = needsRoute(app.bundleID) || idle[app.bundleID] != nil ? systemUID : nil
             case .systemOutput: wantedUID = systemUID
             case .device(let uid): wantedUID = devices.contains { $0.uid == uid } ? uid : systemUID
             }
 
             guard let wantedUID, let device = devices.first(where: { $0.uid == wantedUID }) else {
-                stopRoute(app.bundleID)
+                stopRoute(app.bundleID, fading: true)
                 if errors[app.bundleID] != nil { errors[app.bundleID] = nil }
                 continue
             }
@@ -249,16 +352,24 @@ final class RoutingManager: ObservableObject {
             if routes[app.bundleID]?.outputUID == wantedUID, routeDevices[app.bundleID] == device.id,
                routeProcesses[app.bundleID] == app.processObjectIDs { continue }
 
-            stopRoute(app.bundleID)
+            // The old route plays on until the new one is ready. Stopping it first would cut the sound off,
+            // and let the app play from its own device (e.g. the speakers) in between.
             let route: Route = AppRoute(processObjectIDs: app.processObjectIDs, outputUID: wantedUID,
                                         gain: gainPointer(app.bundleID))
             do {
                 try route.start()
+                if let old = routes[app.bundleID] { retiring[app.bundleID, default: []].append(old) }
                 routes[app.bundleID] = route
+                let old = retiring[app.bundleID] ?? []
+                handOvers[app.bundleID]?.cancel()
+                handOvers[app.bundleID] = HandOver(to: route, from: old, hold: extraLatency(of: device, after: old, in: devices))
+                handOver(to: route, bundleID: app.bundleID, started: Date())
                 routeProcesses[app.bundleID] = app.processObjectIDs
                 routeDevices[app.bundleID] = device.id
                 errors[app.bundleID] = nil
             } catch {
+                if isEarly { continue }
+                stopRoute(app.bundleID)
                 errors[app.bundleID] = error.localizedDescription
             }
         }
@@ -271,9 +382,45 @@ final class RoutingManager: ObservableObject {
 
     func isRouted(_ app: AudioApp) -> Bool { routes[app.bundleID] != nil }
 
-    private func stopRoute(_ bundleID: String) {
-        routes[bundleID]?.stop()
+    /// Bluetooth is heard later than other devices, which would leave a short silence: the old device plays on that long.
+    private func extraLatency(of device: AudioDevice, after old: [Route], in devices: [AudioDevice]) -> TimeInterval {
+        guard device.isBluetooth, let uid = old.last?.outputUID,
+              let before = devices.first(where: { $0.uid == uid }), before.id != device.id else { return 0 }
+        return min(0.3, max(0, device.outputLatency - before.outputLatency))
+    }
+
+    /// Clears up once `HandOver` has faded over to the new route (Bluetooth can take a second to start).
+    private func handOver(to route: Route, bundleID: String, started: Date) {
+        guard routes[bundleID] === route else { return } // stopped or replaced meanwhile
+        // Not running yet: wait, unless the app is silent (then it doesn't run either) or it never starts.
+        guard handOvers[bundleID]?.isDone == true || Date().timeIntervalSince(started) > 3 else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) { [weak self] in
+                self?.handOver(to: route, bundleID: bundleID, started: started)
+            }
+            return
+        }
+        handOvers.removeValue(forKey: bundleID)?.cancel()
+        route.fadeIn()
+        retire(retiring.removeValue(forKey: bundleID) ?? [])
+    }
+
+    /// Fades routes out, then stops them. The extra time lets the device play what it already has.
+    private func retire(_ old: [Route]) {
+        guard !old.isEmpty else { return }
+        old.forEach { $0.fadeOut() }
+        fading.append(contentsOf: old)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            old.forEach { $0.stop() }
+            self?.fading.removeAll { route in old.contains { $0 === route } }
+        }
+    }
+
+    private func stopRoute(_ bundleID: String, fading: Bool = false) {
+        handOvers.removeValue(forKey: bundleID)?.cancel()
+        let old = (retiring.removeValue(forKey: bundleID) ?? []) + [routes[bundleID]].compactMap { $0 }
+        if fading { retire(old) } else { old.forEach { $0.stop() } }
         routes[bundleID] = nil
+        idle[bundleID] = nil
         routeProcesses[bundleID] = nil
         routeDevices[bundleID] = nil
     }

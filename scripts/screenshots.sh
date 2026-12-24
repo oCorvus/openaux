@@ -13,13 +13,15 @@ mkdir -p docs/images
 pid=""
 trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null || true' EXIT  # never leave a demo window behind
 
-shots=(light dark light-collapsed dark-collapsed)
+shots=(light dark light-collapsed dark-collapsed settings-devices)
 for dir in Resources/*.lproj; do
   lang="$(basename "$dir" .lproj)"
   [ "$lang" = en ] || shots+=("light-$lang")
 done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
-# saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button.
+# saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
+# "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, about),
+# "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
 [ $# -gt 0 ] && shots=("$@")
 
 # The wallpaper stays out of the repo; it's read from this Mac (macOS 26 keeps Tahoe's in a system extension).
@@ -28,16 +30,24 @@ find_wallpaper() { find /System/Library/ExtensionKit/Extensions/*Wallpaper*.appe
 LIGHT="${WALLPAPER_LIGHT:-$(find_wallpaper Light)}"
 DARK="${WALLPAPER_DARK:-$(find_wallpaper Dark)}"
 
-front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | sed 's/[^0-9]//g'; }
+front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | tr -cd '0-9'; }
 
 for shot in "${shots[@]}"; do
   lang=en
-  case "$shot" in light|dark|*-collapsed|stuck) ;; light-*|check-*) lang="${shot#*-}" ;; esac
+  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|settings-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
   out="docs/images/panel-$shot.png"
   args=(--demo -AppleLanguages "($lang)")
   case "$shot" in light*) args+=(--light) ;; esac
   case "$shot" in *collapsed) args+=(--collapsed) ;; esac
   case "$shot" in stuck) mkdir -p build/check; out="build/check/stuck.png"; args+=(--light --collapsed --stuck) ;; esac
+  case "$shot" in pinned) mkdir -p build/check; out="build/check/pinned.png"; args+=(--light --pinned --expanded) ;; esac
+  case "$shot" in connecting) mkdir -p build/check; out="build/check/connecting.png"; args+=(--connecting) ;; esac
+  case "$shot" in short) mkdir -p build/check; out="build/check/short.png"; args+=(--light --expanded --short --update) ;; esac
+  case "$shot" in boost*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--boost); [ "$shot" = boost ] && args+=(--light) ;; esac
+  case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
+    [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README
+    tab="${shot#settings-}"; args+=(--settings "${tab%-dark}" --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)")
+    [ "$tab" = "${tab%-dark}" ] && args+=(--light) ;; esac
   case "$shot" in check-*) mkdir -p build/check; out="build/check/$lang.png"
     args+=(--light --expanded -outputPriority "(demo.90002, demo.90005)") ;; esac
   wallpaper="$DARK"
@@ -69,7 +79,7 @@ for shot in "${shots[@]}"; do
     [ "$front" = "$shot_pid" ] && [ $((width % 440)) = 0 ] && { ok=1; break; }
   done
   [ -n "$ok" ] || { echo "$out: the demo kept losing focus or changing size"; exit 1; }
-  case "$out" in docs/images/*)  # the wallpaper makes PNGs large; JPEG at this quality looks the same
+  case "$out" in docs/images/panel-*)  # the wallpaper makes PNGs large; JPEG at this quality looks the same
     sips -s format jpeg -s formatOptions 90 "$out" --out "${out%.png}.jpg" >/dev/null
     rm "$out"; out="${out%.png}.jpg" ;;
   esac

@@ -1,3 +1,4 @@
 /* Shown when macOS asks for permission. */
 "NSMicrophoneUsageDescription" = "只有当你开启“保持麦克风开启”时，OpenAux 才会使用麦克风，以便立即开始听写。音频绝不会被录制或发送。";
 "NSAudioCaptureUsageDescription" = "OpenAux 需要访问系统音频，才能控制各个 App 的音量和输出。";
+"NSBluetoothAlwaysUsageDescription" = "OpenAux 仅使用蓝牙来连接你选择保留在列表中的耳机和扬声器。";

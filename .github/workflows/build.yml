@@ -25,6 +25,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           V="${GITHUB_REF_NAME#v}"
+          [ -s "docs/release-notes/$V.md" ] || { echo "Patch notes missing: docs/release-notes/$V.md"; exit 1; }
           plutil -replace CFBundleShortVersionString -string "$V" Resources/Info.plist
           plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" Resources/Info.plist
       - name: Check for private info
@@ -67,5 +68,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/$NAME.zip" --title "$NAME ${GITHUB_REF_NAME#v}" \
-            --notes "**[Download $NAME for Mac](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$NAME.zip)** (macOS 14.2 or later)"$'\n\n'"Unzip it, drag $NAME to Applications and open it. The first time, macOS blocks it because it isn't notarized: click Done, then open System Settings › Privacy & Security and click Open Anyway. The Installation Instructions PDF in the download walks you through it."
+          {
+            cat "docs/release-notes/${GITHUB_REF_NAME#v}.md"
+            echo; echo "## Download"; echo
+            echo "**[Download $NAME for Mac](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$NAME.zip)** (macOS 14.2 or later)"$'\n\n'"Unzip it, drag $NAME to Applications and open it. The first time, macOS blocks it because it isn't notarized: click Done, then open System Settings › Privacy & Security and click Open Anyway. The Installation Instructions PDF in the download walks you through it."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "build/$NAME.zip" --title "$NAME ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"

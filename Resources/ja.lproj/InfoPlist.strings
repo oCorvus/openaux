@@ -1,3 +1,4 @@
 /* Shown when macOS asks for permission. */
 "NSMicrophoneUsageDescription" = "OpenAuxがマイクを使うのは、「マイクをオンのままにする」をオンにしたときだけです。音声入力をすぐに始めるためのもので、音声が録音・送信されることはありません。";
 "NSAudioCaptureUsageDescription" = "アプリごとの音量と出力先を調整するために、OpenAuxはシステムオーディオへのアクセスを必要とします。";
+"NSBluetoothAlwaysUsageDescription" = "OpenAuxがBluetoothを使うのは、リストに残すことにしたヘッドフォンやスピーカーを接続するときだけです。";

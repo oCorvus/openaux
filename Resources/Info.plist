@@ -10,13 +10,15 @@
     <key>CFBundleIconName</key><string>AppIcon</string>
     <key>CFBundleExecutable</key><string>OpenAux</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.1</string>
+    <key>CFBundleShortVersionString</key><string>0.2.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>LSMinimumSystemVersion</key><string>14.2</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>OpenAux opens your microphone only when you turn on “Keep mic on”, so it's ready instantly for dictation. The audio is never recorded or sent anywhere.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>OpenAux uses Bluetooth only to connect the headphones and speakers you choose to keep in its list.</string>
     <key>NSAudioCaptureUsageDescription</key>
     <string>OpenAux needs audio capture access to control the volume and output of individual apps.</string>
 </dict>

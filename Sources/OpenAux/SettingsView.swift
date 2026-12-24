@@ -1,0 +1,375 @@
+import AppKit
+import SwiftUI
+
+/// The Settings window: a normal macOS one with General, Devices and About in its toolbar. It opens from the gear
+/// in the menu and holds everything that isn't needed day to day, so the menu stays short.
+final class SettingsWindow: NSObject {
+    static let shared = SettingsWindow()
+
+    enum Tab: Int, CaseIterable {
+        case general, devices, about
+        var title: String {
+            switch self {
+            case .general: return L("General")
+            case .devices: return L("Devices")
+            case .about: return L("About")
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .general: return "gearshape"
+            case .devices: return "headphones"
+            case .about: return "info.circle"
+            }
+        }
+    }
+
+    /// Called just before the window appears, so the menu can close.
+    var willShow: (() -> Void)?
+    private var window: NSWindow?
+    private let tabs = SettingsTabs()
+
+    /// Opens on `tab`, or where it was left.
+    func show(_ tab: Tab? = nil) {
+        willShow?()
+        LoginItem.shared.refresh()
+        BatteryMonitor.shared.refresh()
+        if window == nil {
+            let w = SettingsPanelWindow(contentViewController: tabs)
+            w.styleMask = [.titled, .closable]
+            w.toolbarStyle = .preference
+            w.isReleasedWhenClosed = false
+            w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+            window = w
+            tabs.fit(animated: false)
+            w.center()
+        }
+        if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    var nsWindow: NSWindow? { window }
+}
+
+/// OpenAux has no menu bar menus of its own, so the usual Command-W and Esc are handled here.
+private final class SettingsPanelWindow: NSWindow {
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers == "w" {
+            performClose(nil)
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+    override func cancelOperation(_ sender: Any?) { performClose(sender) }
+}
+
+/// AppKit's own Settings tabs. The window follows the height of the tab in front, keeping its top edge in place.
+private final class SettingsTabs: NSTabViewController {
+    private var heights: [Int: CGFloat] = [:]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tabStyle = .toolbar
+        transitionOptions = []
+        for tab in SettingsWindow.Tab.allCases {
+            let page = SettingsPage(tab: tab) { [weak self] height in
+                guard let self, self.heights[tab.rawValue] != height else { return }
+                self.heights[tab.rawValue] = height
+                DispatchQueue.main.async { if self.selectedTabViewItemIndex == tab.rawValue { self.fit(animated: false) } }
+            }
+            let controller = NSHostingController(rootView: page)
+            controller.sizingOptions = []
+            controller.title = tab.title // becomes the window's title
+            let item = NSTabViewItem(viewController: controller)
+            item.label = tab.title
+            item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
+            addTabViewItem(item)
+        }
+    }
+
+    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
+        super.tabView(tabView, didSelect: tabViewItem)
+        fit(animated: view.window?.isVisible == true)
+    }
+
+    func fit(animated: Bool) {
+        guard let window = view.window, tabViewItems.indices.contains(selectedTabViewItemIndex),
+              let page = tabViewItems[selectedTabViewItemIndex].viewController?.view else { return }
+        // Before its first layout a page hasn't reported its height yet, so ask.
+        let height = heights[selectedTabViewItemIndex] ?? page.fittingSize.height
+        guard height > 0 else { return }
+        let size = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: SettingsPage.width, height: height)).size
+        var frame = window.frame
+        guard abs(frame.height - size.height) > 0.5 || abs(frame.width - size.width) > 0.5 else { return }
+        frame.origin.y += frame.height - size.height
+        frame.size = size
+        window.setFrame(frame, display: true, animate: animated)
+    }
+}
+
+private struct SettingsPage: View {
+    static let width: CGFloat = 440
+    let tab: SettingsWindow.Tab
+    let heightChanged: (CGFloat) -> Void
+
+    var body: some View {
+        // Long device lists scroll instead of making the window taller than a small screen.
+        HeightLimit(max: 560) {
+            Form {
+                switch tab {
+                case .general: GeneralSettings()
+                case .devices: DeviceSettings(audio: .shared)
+                case .about: AboutSettings()
+                }
+            }
+            .formStyle(.grouped)
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(width: Self.width)
+        .background {
+            GeometryReader { page in
+                Color.clear.onChange(of: page.size.height, initial: true) { heightChanged(page.size.height) }
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+}
+
+private struct GeneralSettings: View {
+    @ObservedObject private var audio = AudioManager.shared
+    @ObservedObject private var routing = RoutingManager.shared
+    @ObservedObject private var login = LoginItem.shared
+
+    var body: some View {
+        Section {
+            SettingSwitch(L("Open at login"), isOn: Binding(get: { login.isOn }, set: { login.set($0) }))
+                .help(L("Start %1$@ automatically when you log in. Works best with %1$@ in your Applications folder.", AppInfo.name))
+            SettingSwitch(L("Allow volume boost"), note: L("App sliders can go up to 200%."), isOn: $routing.allowBoost)
+                .help(L("Let app sliders go up to 200%. Off keeps them at 100% or below, so nothing gets boosted by accident."))
+            SettingSwitch(L("Hide virtual devices"), note: L("Software outputs like BlackHole and Teams Audio."),
+                          isOn: $audio.hideVirtualDevices)
+        }
+        Section(L("Troubleshooting")) {
+            SettingRow(L("Reset Audio"), note: L("Use this when nothing plays on the right device.")) {
+                Button(audio.isResetting ? L("Restarting audio…") : L("Reset…")) { audio.resetAudio() }
+                    .disabled(audio.isResetting)
+                    .help(L("Restarts macOS's audio service. Use this when nothing plays even though the right device is selected."))
+            }
+            SettingRow(L("Mac sound settings")) {
+                Button(L("Open")) {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct DeviceSettings: View {
+    @ObservedObject var audio: AudioManager
+    @ObservedObject private var battery = BatteryMonitor.shared // knows the paired devices
+
+    var body: some View {
+        let choices = audio.pinChoices
+        Section {
+            SettingSwitch(L("Keep my chosen devices"), note: L("Use the highest-ranked output that's connected."),
+                          isOn: $audio.keepChosenOutput)
+                .help(L("Use your highest-ranked output that's connected, and keep the input you picked, whenever devices connect or macOS changes them."))
+            if audio.keepChosenOutput, audio.priorityUIDs.count > 1 {
+                PriorityList(audio: audio)
+            }
+        }
+        if !choices.isEmpty {
+            Section {
+                ForEach(choices) { device in
+                    SettingSwitch(device.name, isOn: Binding(get: { audio.isPinned(device.address) },
+                                                             set: { audio.setPinned(device, $0) }))
+                }
+            } header: {
+                Text(L("Keep in list when disconnected"))
+                    .help(L("Click a disconnected device in the list to bring it over to this Mac, for example from your phone."))
+            }
+        }
+    }
+}
+
+private struct AboutSettings: View {
+    @ObservedObject private var updates = UpdateChecker.shared
+
+    var body: some View {
+        Section {
+            HStack(spacing: 14) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(AppInfo.name).font(.title2.weight(.semibold))
+                    Text(L("Version %@", AppInfo.version)).font(.callout).foregroundStyle(.secondary)
+                    Text(L("Free and open source")).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+        }
+        Section {
+            if let update = updates.availableUpdate {
+                SettingRow(L("Updates"), note: L("Version %@ is available.", update.version)) {
+                    Button(L("Download")) { NSWorkspace.shared.open(update.url) }
+                        .buttonStyle(.borderedProminent)
+                        .help(L("Opens the download page on GitHub"))
+                }
+            } else {
+                SettingRow(L("Updates"), note: updateNote) {
+                    Button(L("Check Now")) { Task { await updates.check() } }
+                        .disabled(updates.state == .checking)
+                }
+            }
+            SettingRow(L("User Manual")) {
+                Button(L("Open")) {
+                    if let url = Bundle.main.url(forResource: "\(AppInfo.name) User Manual", withExtension: "pdf") {
+                        NSWorkspace.shared.open(url)
+                    } else {
+                        NSWorkspace.shared.open(AppInfo.repositoryURL.appendingPathComponent("blob/main/docs/manual/UserManual.pdf"))
+                    }
+                }
+                .help(L("Opens the guide to every feature"))
+            }
+            SettingRow(L("%@ on GitHub", AppInfo.name)) {
+                Button(L("Open")) { NSWorkspace.shared.open(AppInfo.repositoryURL) }
+                    .help(AppInfo.repositoryURL.absoluteString)
+            }
+        }
+    }
+
+    private var updateNote: String {
+        switch updates.state {
+        case .checking: return L("Checking for Updates…")
+        case .upToDate: return L("You're up to date.")
+        case .failed(let message): return message
+        default: return L("Checked automatically once a day.")
+        }
+    }
+}
+
+/// A setting's name with an optional line of explanation, and its control on the right.
+private struct SettingRow<Control: View>: View {
+    let title: String
+    let note: String?
+    @ViewBuilder let control: Control
+    init(_ title: String, note: String? = nil, @ViewBuilder control: () -> Control) {
+        self.title = title; self.note = note; self.control = control()
+    }
+    var body: some View {
+        LabeledContent {
+            control
+        } label: {
+            Text(title)
+            if let note { Text(note) } // the form shows a second text smaller and grey
+        }
+    }
+}
+
+private struct SettingSwitch: View {
+    let title: String
+    let note: String?
+    @Binding var isOn: Bool
+    init(_ title: String, note: String? = nil, isOn: Binding<Bool>) { self.title = title; self.note = note; _isOn = isOn }
+    var body: some View {
+        SettingRow(title, note: note) {
+            Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+        }
+    }
+}
+
+/// Output priority, most wanted first; drag to reorder. Picking a device in the menu moves it to the top.
+/// Devices that aren't connected are dimmed.
+private struct PriorityList: View {
+    @ObservedObject var audio: AudioManager
+    /// While dragging: the order so far, saved only when the row is dropped.
+    @State private var dragged: Drag?
+
+    private struct Drag { let uid: String; let grab: CGFloat; var y: CGFloat; var order: [String] }
+    private static let rowHeight: CGFloat = 28
+    private static let space = "priority"
+
+    var body: some View {
+        let order = dragged?.order ?? audio.priorityUIDs
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L("Output priority")).font(.subheadline).foregroundStyle(.secondary)
+            VStack(spacing: 0) {
+                ForEach(Array(order.enumerated()), id: \.element) { index, uid in
+                    PriorityRow(index: index, count: order.count,
+                                name: audio.knownNames[uid] ?? audio.devices.first { $0.uid == uid }?.name ?? L("Unknown device"),
+                                connected: audio.isConnected(uid: uid),
+                                isDragged: dragged?.uid == uid,
+                                move: { audio.movePriority(uid, up: $0) },
+                                remove: { audio.removeFromPriority(uid) })
+                        .frame(height: Self.rowHeight)
+                        .offset(y: dragged.flatMap { $0.uid == uid ? $0.y - $0.grab - CGFloat(index) * Self.rowHeight : nil } ?? 0)
+                        .zIndex(dragged?.uid == uid ? 1 : 0)
+                        .gesture(drag(uid, from: index))
+                }
+            }
+            .coordinateSpace(.named(Self.space))
+        }
+    }
+
+    private func drag(_ uid: String, from index: Int) -> some Gesture {
+        DragGesture(minimumDistance: 3, coordinateSpace: .named(Self.space))
+            .onChanged { value in
+                var now = dragged ?? Drag(uid: uid, grab: value.startLocation.y - CGFloat(index) * Self.rowHeight,
+                                          y: value.location.y, order: audio.priorityUIDs)
+                guard now.uid == uid, let from = now.order.firstIndex(of: uid) else { return }
+                // Keeps the row inside the list.
+                let bottom = CGFloat(now.order.count - 1) * Self.rowHeight
+                now.y = min(max(value.location.y - now.grab, 0), bottom) + now.grab
+                let to = Int(((now.y - now.grab) / Self.rowHeight).rounded())
+                if to != from { now.order.insert(now.order.remove(at: from), at: to) }
+                withAnimation(.easeOut(duration: 0.12)) { dragged = now }
+            }
+            .onEnded { _ in
+                if let dragged { audio.setPriority(dragged.order) }
+                withAnimation(.easeOut(duration: 0.12)) { dragged = nil }
+            }
+    }
+}
+
+private struct PriorityRow: View {
+    let index: Int
+    let count: Int
+    let name: String
+    let connected: Bool
+    let isDragged: Bool
+    let move: (Bool) -> Void
+    let remove: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 16)
+            Text(name).lineLimit(1).truncationMode(.middle)
+                .foregroundStyle(connected ? .primary : .secondary)
+                .help(connected ? name : L("%@ (not connected)", name))
+            Spacer(minLength: 4)
+            if hovering, !isDragged {
+                Button(action: remove) { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)) }
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help(L("Remove from the list"))
+            }
+            Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).help(L("Drag to reorder"))
+        }
+        .padding(.trailing, 2)
+        .frame(maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(Color.primary.opacity(isDragged ? 0.12 : 0)).padding(.horizontal, -4))
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .contextMenu {
+            Button(L("Move up")) { move(true) }.disabled(index == 0)
+            Button(L("Move down")) { move(false) }.disabled(index == count - 1)
+            Button(L("Remove from the list"), action: remove)
+        }
+        // The same three without a mouse.
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: L("Move up")) { move(true) }
+        .accessibilityAction(named: L("Move down")) { move(false) }
+        .accessibilityAction(named: L("Remove from the list"), remove)
+    }
+}

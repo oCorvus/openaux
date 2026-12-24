@@ -50,7 +50,19 @@ struct AudioDevice: Identifiable, Hashable {
     }
 }
 
+/// A paired Bluetooth audio device the user wants to see in the lists even while it isn't connected.
+struct PinnedDevice: Codable, Identifiable, Hashable {
+    var id: String { address }
+    /// 12 hex digits, upper case.
+    let address: String
+    let name: String
+    let hasMic: Bool
+}
+
 extension AudioDevice {
+    /// Bluetooth address of a Bluetooth device (macOS puts it in the UID).
+    var bluetoothAddress: String? { isBluetooth ? BatteryMonitor.address(in: uid) : nil }
+
     /// All devices that can play sound, sorted by name. Hidden devices are skipped.
     static func allOutputDevices() -> [AudioDevice] { all(scope: kAudioObjectPropertyScopeOutput) }
 
@@ -67,6 +79,12 @@ extension AudioDevice {
     /// Sample device for demo mode (no Core Audio object behind it).
     init(demoID: AudioObjectID, name: String, transport: UInt32) {
         id = demoID; uid = "demo.\(demoID)"; self.name = name; transportType = transport
+    }
+
+    /// Stand-in for a kept Bluetooth device that isn't connected, so it gets the same icon as when it is.
+    init(disconnected pin: PinnedDevice) {
+        id = AudioObjectID(kAudioObjectUnknown); uid = pin.address; name = pin.name
+        transportType = kAudioDeviceTransportTypeBluetooth
     }
 
     init?(id: AudioObjectID, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeOutput) {
@@ -112,6 +130,17 @@ extension AudioDevice {
     @discardableResult
     static func setDefaultInput(_ id: AudioObjectID) -> Bool {
         CA.set(CA.system, CA.address(kAudioHardwarePropertyDefaultInputDevice), id) == noErr
+    }
+
+    /// How long after OpenAux plays something it leaves this device, as far as macOS knows, in seconds.
+    var outputLatency: TimeInterval {
+        let scope = kAudioObjectPropertyScopeOutput
+        var frames = CA.get(id, CA.address(kAudioDevicePropertyLatency, scope: scope), default: UInt32(0)) ?? 0
+        if let stream = CA.getArray(id, CA.address(kAudioDevicePropertyStreams, scope: scope), of: AudioStreamID.self).first {
+            frames += CA.get(stream, CA.address(kAudioStreamPropertyLatency), default: UInt32(0)) ?? 0
+        }
+        let rate = sampleRate
+        return rate > 0 ? Double(frames) / rate : 0
     }
 
     // MARK: Sample rate

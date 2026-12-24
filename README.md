@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/manual/img/icon.svg" width="112" height="112" alt="OpenAux app icon"></p>
+
 <h1 align="center">OpenAux</h1>
 
 <p align="center">A free, open source menu bar app for controlling your Mac's audio. A lightweight alternative to SoundSource.</p>
@@ -21,12 +23,17 @@
 </p>
 <p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
 
+<p align="center">
+  <img src="docs/images/settings-devices.png" width="440" alt="OpenAux Settings window, Devices tab">
+</p>
+<p align="center"><sub>Settings has its own window. Drag your outputs into the order you prefer.</sub></p>
+
 ## Install
 
 1. **[Download OpenAux](https://github.com/oCorvus/openaux/releases/latest/download/OpenAux.zip)** and double-click the file to unzip it. A one-page Installation Instructions PDF is included.
 2. Drag **OpenAux** into your **Applications** folder and open it.
 3. macOS blocks it the first time, because it isn't notarized with a paid Apple Developer account. Click **Done**, then open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. Confirm with your password.
-4. The first time you route or change the volume of an app, macOS asks to allow **audio recording**. OpenAux needs this to reroute an app's sound. Nothing is recorded or sent anywhere.
+4. The first time you route or change the volume of an app, macOS asks to allow **audio recording**. OpenAux needs this to reroute an app's sound. Nothing is recorded or sent anywhere. It asks for **Bluetooth** only if you choose to keep a Bluetooth device in the list.
 
 macOS may ask for these again after you install a new version.
 
@@ -38,17 +45,18 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 
 **Devices**
 - Pick your output and input devices from the menu bar, with volume and mute.
-- **Output priority**: OpenAux uses your highest-ranked output that's connected. Pick AirPods once, and they take over whenever they connect and hand back to the next device when they disconnect. Fine-tune the order in Settings. Every switch is checked, and retried if macOS ignored it.
+- **Output priority**: OpenAux uses your highest-ranked output that's connected. Pick AirPods once, and they take over whenever they connect and hand back to the next device when they disconnect. Drag them into the order you want in Settings. Every switch is checked, and retried if macOS ignored it.
+- **Connect AirPods with one click**: keep the Bluetooth headphones and speakers you choose in the list while they're disconnected, and click **Connect** to bring them over from your phone ([how it works](#bring-your-airpods-over-from-your-phone)).
 - Each output remembers its own volume.
 - Scroll over the menu bar icon to change the volume.
 - **Battery level**: see the battery percentage of AirPods and other Bluetooth headphones that report it.
 - See and change each device's sample rate.
 - Hide devices you never use (hover and click the eye), or hide all virtual devices at once.
-- **Keep mic on**: keeps AirPods' mic awake so dictation starts instantly. This lowers headphone quality while it's on.
+- **Keep mic on**: keeps AirPods' mic awake so dictation starts instantly. This lowers headphone quality while that mic is selected.
 
 **Apps**
 - **Per-app output**: send one app to any device without touching its own settings. Great for DAWs (see below).
-- **Per-app volume**: a slider for every app that's playing, including browsers and chat apps such as Chrome, Safari and Discord. Quiet apps can go up to 200% if you turn on **Allow volume boost** in Settings.
+- **Per-app volume**: a slider for every app that's playing, including browsers and chat apps such as Chrome, Safari and Discord. Quiet apps can go up to 200% if you turn on **Allow volume boost** in Settings: the slider turns orange past its 100% mark.
 - **Per-app mute**: click an app's icon.
 - **Sync All**: one click sends every app back to the Mac output.
 - Your choices are remembered and come back when the app opens again.
@@ -58,10 +66,20 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - **Reset Audio** restarts macOS's audio service when nothing plays even though the right device is selected. No reboot needed.
 
 **Everything else**
-- Compact panel that looks and feels like Control Center, in Light and Dark Mode. Collapse any section you don't use.
+- Compact panel that looks and feels like Control Center, in Light and Dark Mode. Collapse any section you don't use. It always fits your screen: the lists scroll if they need to, and Settings has its own window.
 - Open at login.
 - Speaks English, Spanish, German, French, Japanese, Simplified Chinese and Brazilian Portuguese, following your Mac's language.
-- Check for Updates, plus a quiet daily check that tells you when a new version is out.
+- Check for updates in Settings, plus a quiet daily check that puts a blue dot on the gear when a new version is out.
+
+### Bring your AirPods over from your phone
+
+<p align="center"><img src="docs/images/connect.jpg" width="680" alt="AirPods Pro in the output list with a Connect button, then connecting"></p>
+
+1. Click the gear in OpenAux and choose **Devices**. Under **Keep in list when disconnected**, turn on your AirPods. macOS asks once to allow Bluetooth.
+2. While they're connected to your phone, they stay in the list with a **Connect** button.
+3. Click it. After a few seconds, they're connected to your Mac and your sound plays through them.
+
+You can also turn it on for other Bluetooth headphones and speakers paired with your Mac. OpenAux connects a device only when you click, and doesn't change the automatic switching built into AirPods. To remove a device you no longer have, remove it in **System Settings › Bluetooth**.
 
 ### Working with a DAW
 A DAW (music and recording app) can stop or crash when its audio device disconnects, which makes wireless headphones risky. Leave your DAW's own output on a device that never disconnects, such as your Mac's speakers. Then pick your listening device (AirPods, headphones, an interface) next to the DAW in OpenAux's Apps section. You can switch outputs mid-session without the DAW stopping.
@@ -74,7 +92,7 @@ A full guide to every feature, with troubleshooting tips (PDF):
 
 The translations (manual and app) were made with AI and may contain mistakes. If you spot one, please open an issue.
 
-The manual is also built into the app under **More › User Manual**.
+The manual is also built into the app: click the gear, then **About › User Manual**.
 
 ## Requirements
 

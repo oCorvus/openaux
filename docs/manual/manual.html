@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: volume, mute and output</a></li>
     <li><span>7</span><a href="#s7">Working with DAWs</a></li>
     <li><span>8</span><a href="#s8">Settings and device priority</a></li>
-    <li><span>9</span><a href="#s9">More: tools and updates</a></li>
+    <li><span>9</span><a href="#s9">Tools and updates</a></li>
     <li><span>10</span><a href="#s10">Troubleshooting</a></li>
     <li><span>11</span><a href="#s11">Privacy, uninstalling and license</a></li>
   </ol>
@@ -37,6 +37,7 @@
   <ul>
     <li>Switch outputs and inputs, see how each one is connected, and change its sample rate.</li>
     <li>Rank your devices, so OpenAux picks the right one when things connect and disconnect.</li>
+    <li>Bring AirPods and other Bluetooth devices over from your phone with one click.</li>
     <li>Set each app's volume (up to 200%), mute it, or send it to a different device.</li>
     <li>Listen to your DAW (music and recording app) on any device, even AirPods, and switch while you work.</li>
     <li>Fix most "no sound" problems without restarting your Mac.</li>
@@ -52,7 +53,7 @@
     <li>macOS blocks it the first time, because OpenAux isn't registered with Apple's paid developer program. Click <b>Done</b>. Then open <b>System Settings › Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> and enter your password. You only do this once.</li>
     <li>The first time you change an app's volume or output, macOS asks if OpenAux may record your system audio. Click <b>Allow</b>. OpenAux needs this to adjust or move an app's sound. It never saves your audio or sends it anywhere.</li>
   </ol>
-  <div class="tip"><b>Tip.</b> Turn on <b>Open at login</b> in OpenAux's Settings section so it's always ready.</div>
+  <div class="tip"><b>Tip.</b> Turn on <b>Open at login</b> in OpenAux's Settings so it's always ready.</div>
   <div class="tip"><b>Can't see the icon?</b> When the menu bar is full, macOS hides some icons. Open OpenAux again from your Applications folder, and the same controls appear in a window.</div>
 </section>
 
@@ -70,9 +71,10 @@
         <li><b>Output</b>: where your Mac's sound plays.</li>
         <li><b>Input</b>: which microphone your Mac uses.</li>
         <li><b>Apps</b>: the apps that are playing sound.</li>
-        <li><b>Settings</b> and <b>More</b>: closed until you need them.</li>
-        <li><b>Quit OpenAux</b>: always at the bottom.</li>
+        <li><b>The gear</b>: opens Settings. A blue dot on it means a new version is available.</li>
+        <li><b>Quit</b>: closes OpenAux.</li>
       </ul>
+      <p>On a small screen, the lists scroll. The volume, the gear and Quit always stay in view.</p>
       <h3>Opening and closing sections</h3>
       <p>Click a section's title to open or close it. OpenAux remembers how you left each one. When Output or Input is closed, you still see the device in use next to the title. When Apps is closed, you see the icons of the apps in the list.</p>
       <h3>Shortcuts</h3>
@@ -104,6 +106,13 @@
   <p>Bluetooth headphones that report their battery, such as AirPods, show the percentage on their row. The icon turns red at 20% or below. With two earbuds, you see the lower one. Hold the pointer over it to see left, right and case.</p>
   <h3>Sample rate</h3>
   <p>The number on the right, such as <b>48 kHz</b>, is the device's sample rate. If the device supports others, click the number to choose one. When you record or mix, match it to your project.</p>
+  <h3>Connecting Bluetooth devices</h3>
+  <p>While your AirPods are connected to your phone instead of your Mac, macOS doesn't list them. OpenAux can keep them in the list, so one click brings them over. OpenAux does this only when you click. It doesn't change the automatic switching built into AirPods.</p>
+  <ol>
+    <li>Click the gear in OpenAux and choose <b>Devices</b>. Under <b>Keep in list when disconnected</b>, turn on your device. The first time, macOS asks if OpenAux may use Bluetooth. Click <b>Allow</b>.</li>
+    <li>Whenever the device isn't connected, it stays in the list with a crossed-out Bluetooth mark and a <span class="pill">Connect</span> button.</li>
+    <li>Click it. OpenAux connects the device to your Mac and switches to it. This can take a few seconds.</li>
+  </ol>
   <h3>Hiding devices</h3>
   <p>To hide a device you never use, hold the pointer over it and click the eye. To bring it back, click <b>Show hidden</b> at the bottom of the list, then click its eye. The device in use is always shown.</p>
 </section>
@@ -120,7 +129,7 @@
   <h2 id="s6"><span class="num">6</span>Apps: volume, mute and output</h2>
   <p class="lede">Each app that's playing sound gets a row: its icon, a volume slider and an output button. That includes web browsers and chat apps, such as Chrome, Safari and Discord. DAWs are listed whenever they're using audio, even when they're silent.</p>
   <h3>Volume</h3>
-  <p>The slider changes only that app, and its right end is the app's normal volume (100%). To make a quiet app louder, turn on <b>Allow volume boost</b> in Settings. The sliders then go up to 200%, with 100% in the middle, and turn orange above 100%. If boosted sound gets too loud, OpenAux turns down the loudest moments to avoid distortion.</p>
+  <p>The slider changes only that app, and its right end is the app's normal volume (100%). To make a quiet app louder, turn on <b>Allow volume boost</b> in Settings. The sliders then go up to 200%, with 100% in the middle, and turn orange above 100%. A small mark shows 100%, and the slider clicks into place there. Click the mark or double-click the slider to go back to 100%. If boosted sound gets too loud, OpenAux turns down the loudest moments to avoid distortion.</p>
   <h3>Mute</h3>
   <p>Click an app's icon to mute it, and click again to unmute. A small red mark shows that it's muted.</p>
   <h3>Choosing where an app plays</h3>
@@ -149,6 +158,7 @@
 
 <section>
   <h2 id="s8"><span class="num">8</span>Settings and device priority</h2>
+  <p class="lede">Click the gear at the bottom of the menu to open Settings. The options below are under <b>General</b> and <b>Devices</b>.</p>
   <h3>Hide virtual devices</h3>
   <p>Hides software devices, such as BlackHole and Teams Audio.</p>
   <h3>Allow volume boost</h3>
@@ -161,7 +171,10 @@
     <li>When the device in use disconnects, OpenAux switches to the next one that's connected.</li>
     <li>If macOS changes your output or microphone by itself, OpenAux changes it back.</li>
   </ul>
-  <p>To change the order, hold the pointer over a device in the list and use the arrows. Click the × to remove it. Devices that aren't connected are dimmed.</p>
+  <p>To change the order, drag a device up or down in the list. To remove one, hold the pointer over it and click the ×. Devices that aren't connected are dimmed.</p>
+  <h3>Keep in list when disconnected</h3>
+  <p>Shows a switch for each Bluetooth headphone or speaker paired with your Mac. The ones you turn on stay in the list while they're disconnected, ready to connect with one click (see section 4). You can also right-click a connected device to turn this on or off.</p>
+  <p>No longer have a device? Remove it in <b>System Settings › Bluetooth</b>, and it leaves OpenAux too. If you pair it again, your choice comes back.</p>
   <h3>Open at login</h3>
   <p>Opens OpenAux when you log in to your Mac. Keep OpenAux in your Applications folder for this.</p>
   <h3>Good to know</h3>
@@ -171,37 +184,39 @@
   </ul>
 </section>
 
-<section class="cont">
-  <h2 id="s9"><span class="num">9</span>More: tools and updates</h2>
+<section>
+  <h2 id="s9"><span class="num">9</span>Tools and updates</h2>
   <ul>
-    <li><b>Reset Audio…</b> restarts the audio system in macOS when sound is stuck. macOS asks for your password.</li>
-    <li><b>Sound Settings…</b> opens Sound in System Settings.</li>
-    <li><b>Check for Updates…</b> looks for a newer version. OpenAux also checks once a day, and shows <b>Update Available</b> above Quit when there is one.</li>
-    <li><b>User Manual</b> opens this guide.</li>
-    <li><b>OpenAux on GitHub</b> opens the project page, where you can report problems and suggest ideas.</li>
+    <li><b>Reset Audio</b>, under General, restarts the audio system in macOS when sound is stuck. macOS asks for your password.</li>
+    <li><b>Mac sound settings</b>, under General, opens Sound in System Settings.</li>
+    <li><b>Updates</b>, under About, looks for a newer version when you click <b>Check Now</b>. OpenAux also checks once a day. When there is one, a blue dot appears on the gear, and a <b>Download</b> button here.</li>
+    <li><b>User Manual</b>, under About, opens this guide.</li>
+    <li><b>OpenAux on GitHub</b>, under About, opens the project page, where you can report problems and suggest ideas.</li>
   </ul>
 </section>
 
-<section>
+<section class="cont">
   <h2 id="s10"><span class="num">10</span>Troubleshooting</h2>
   <h3>The right device is selected, but there's no sound</h3>
-  <p>OpenAux watches for this and tries to reconnect the device. If you see <b>Sound seems stuck</b>, or there's still no sound, click <b>More › Reset Audio…</b></p>
+  <p>OpenAux watches for this and tries to reconnect the device. If you see <b>Sound seems stuck</b>, or there's still no sound, click <b>Reset Audio</b> in Settings › General.</p>
   <h3>The volume slider at the top is grey</h3>
   <p>Some devices, including many monitors, don't let your Mac change their volume. Use the device's own controls or the sliders under Apps.</p>
   <h3>An app's volume or output doesn't change</h3>
   <p>Open <b>System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording</b> and make sure OpenAux is allowed.</p>
   <h3>Headphones sound like a phone call</h3>
   <p>Turn off <b>Keep … mic on</b>, or choose a microphone that isn't in your headphones.</p>
+  <h3>A Bluetooth device doesn't connect</h3>
+  <p>Make sure it's charged, nearby and out of its case, and that Bluetooth is on. Then open <b>System Settings › Privacy &amp; Security › Bluetooth</b> and make sure OpenAux is allowed.</p>
   <h3>OpenAux switches devices when you don't want it to</h3>
   <p>Change the order of the Output priority list, or turn off <b>Keep my chosen devices</b>.</p>
   <h3>There's no sound, and OpenAux won't open</h3>
   <p>Open the Terminal app, type <code>sudo killall coreaudiod</code>, press Return and enter your password. This does the same as Reset Audio.</p>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s11"><span class="num">11</span>Privacy, uninstalling and license</h2>
   <h3>Privacy</h3>
-  <p>OpenAux has no accounts, ads or tracking. It goes online by itself only to check GitHub for updates. Your audio stays on your Mac and is never saved.</p>
+  <p>OpenAux has no accounts, ads or tracking. It goes online by itself only to check GitHub for updates. Your audio stays on your Mac and is never saved. It uses Bluetooth only to connect the devices you choose to keep in its list.</p>
   <h3>Uninstalling</h3>
   <p>Quit OpenAux and drag it from Applications to the Trash. Only a small settings file stays behind, and it does nothing on its own.</p>
   <h3>License</h3>

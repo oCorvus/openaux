@@ -1,3 +1,4 @@
 /* Shown when macOS asks for permission. */
 "NSMicrophoneUsageDescription" = "OpenAux opens your microphone only when you turn on “Keep mic on”, so it's ready instantly for dictation. The audio is never recorded or sent anywhere.";
 "NSAudioCaptureUsageDescription" = "OpenAux needs audio capture access to control the volume and output of individual apps.";
+"NSBluetoothAlwaysUsageDescription" = "OpenAux uses Bluetooth only to connect the headphones and speakers you choose to keep in its list.";

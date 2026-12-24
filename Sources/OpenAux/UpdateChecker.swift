@@ -21,6 +21,10 @@ final class UpdateChecker: ObservableObject {
         return nil
     }
 
+    private init() {
+        if Demo.isOn, CommandLine.arguments.contains("--update") { state = .available(version: "9.9", url: AppInfo.repositoryURL) }
+    }
+
     private let lastCheckKey = "lastUpdateCheck"
     private var timer: Timer?
 

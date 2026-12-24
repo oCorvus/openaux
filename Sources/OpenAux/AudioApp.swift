@@ -44,7 +44,7 @@ struct AudioApp: Identifiable, Hashable {
             // Credit the sound to the app the helper belongs to, so it shows as "Google Chrome", not a helper.
             guard let owner = owningApp(of: pid), owner.processIdentifier != ownPID,
                   let bundleID = owner.bundleIdentifier, !bundleID.isEmpty else { continue }
-            let playing = (CA.get(id, CA.address(kAudioProcessPropertyIsRunningOutput), default: UInt32(0)) ?? 0) != 0
+            let playing = isPlaying([id])
             let devices = CA.getArray(
                 id, CA.address(kAudioProcessPropertyDevices, scope: kAudioObjectPropertyScopeOutput),
                 of: AudioObjectID.self)
@@ -67,6 +67,11 @@ struct AudioApp: Identifiable, Hashable {
                 outputDeviceIDs: Array(Set(entry.devices)).sorted())
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Whether any of these processes plays right now. Quick, unlike `all()`.
+    static func isPlaying(_ processes: [AudioObjectID]) -> Bool {
+        processes.contains { (CA.get($0, CA.address(kAudioProcessPropertyIsRunningOutput), default: UInt32(0)) ?? 0) != 0 }
     }
 
     /// The regular (Dock) app a process belongs to: the process itself, the app macOS holds responsible

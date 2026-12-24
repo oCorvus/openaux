@@ -8,19 +8,21 @@ import SwiftUI
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let panel: MenuPanel
+    private let room = MenuRoom()
     private var clickMonitor: Any?
     private var shadowMonitor: Any?
     private var scrollMonitor: Any?
     private var cancellables: Set<AnyCancellable> = []
 
     override init() {
-        let hosting = NSHostingView(rootView: MenuView(audio: AudioManager.shared, isPanel: true))
+        let hosting = NSHostingView(rootView: MenuView(audio: AudioManager.shared, isPanel: true, room: room))
         panel = MenuPanel(contentRect: NSRect(origin: .zero, size: hosting.fittingSize))
         hosting.wantsLayer = true
         hosting.layer?.backgroundColor = .clear
         panel.contentView = hosting
         super.init()
         panel.onCancel = { [weak self] in self?.close() }
+        SettingsWindow.shared.willShow = { [weak self] in self?.close() } // like choosing a menu item
 
         if let button = statusItem.button {
             button.target = self
@@ -62,9 +64,13 @@ final class StatusItemController: NSObject {
 
     private func open() {
         guard let button = statusItem.button, let buttonWindow = button.window else { return }
-        let size = panel.contentView?.fittingSize ?? panel.frame.size
         let buttonFrame = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
         let screen = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+        // Never taller than this screen (above the Dock), with the same 6 pt below as above.
+        let height = buttonFrame.minY - screen.minY - 12
+        if room.height != height { room.height = height }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        let size = panel.contentView?.fittingSize ?? panel.frame.size
         var x = buttonFrame.midX - size.width / 2
         // The visible panel sits inside its shadow margins, 6 pt from the menu bar and the screen edges.
         let margins = PanelBackground.margins
@@ -72,7 +78,9 @@ final class StatusItemController: NSObject {
         let y = buttonFrame.minY - size.height + margins.top - 6
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
+        room.openings += 1
         BatteryMonitor.shared.refresh()
+        LoginItem.shared.refresh()
         statusItem.button?.highlight(true)
 
         // Close when clicking anywhere else, like a real menu.

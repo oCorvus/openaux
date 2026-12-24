@@ -1,6 +1,5 @@
 import AppKit
 import CoreAudio
-import ServiceManagement
 import SwiftUI
 
 struct MenuView: View {
@@ -8,173 +7,178 @@ struct MenuView: View {
     @ObservedObject private var routing = RoutingManager.shared
     /// True in the menu bar panel (draws its own rounded glass), false in the regular window.
     var isPanel = true
+    /// How tall the menu may get: the room on the screen it opens on.
+    @ObservedObject var room = MenuRoom()
     @ObservedObject private var updates = UpdateChecker.shared
+    @ObservedObject private var battery = BatteryMonitor.shared // keepListed follows its list of paired devices
     // Collapsed or expanded sections, remembered across launches.
     @AppStorage("section.output") private var outputOpen = true
     @AppStorage("section.input") private var inputOpen = true
     @AppStorage("section.apps") private var appsOpen = true
-    @AppStorage("section.settings") private var settingsOpen = false
-    @AppStorage("section.more") private var moreOpen = false
+
+    /// The volume and the footer always stay visible; the lists between them scroll when they don't fit.
+    static let barHeight: CGFloat = 50
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(spacing: 0) {
             volumeRow
-            Divider()
-            SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name)
-            if outputOpen {
-            VStack(spacing: 2) {
-                ForEach(audio.visibleDevices) { device in
-                    DeviceRow(device: device, isSelected: device.id == audio.defaultID, isHidden: false,
-                              setRate: { audio.setSampleRate(device, $0) },
-                              select: { audio.select(device) },
-                              toggleHidden: { audio.setHidden(device, true) })
-                }
-                if !audio.hiddenDevices.isEmpty {
-                    Button {
-                        audio.showHiddenDevices.toggle()
-                    } label: {
-                        Label(audio.showHiddenDevices ? L("Hide %@ hidden", audio.hiddenDevices.count)
-                                                       : L("Show %@ hidden", audio.hiddenDevices.count),
-                              systemImage: audio.showHiddenDevices ? "chevron.up" : "chevron.down")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 6)
-                            .padding(.top, 2)
-                    }
-                    .buttonStyle(.plain)
-                    if audio.showHiddenDevices {
-                        ForEach(audio.hiddenDevices) { device in
-                            DeviceRow(device: device, isSelected: false, isHidden: true,
-                                      select: { audio.select(device) },
-                                      toggleHidden: { audio.setHidden(device, false) })
-                        }
-                    }
-                }
-            }
-            }
-            if let status = audio.status {
-                HStack(alignment: .center, spacing: 8) {
-                    Text(status).font(.caption).foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if audio.offerReset {
-                        Spacer(minLength: 0)
-                        Button(L("Reset Audio")) { audio.resetAudio() }
-                            .controlSize(.small)
-                            .disabled(audio.isResetting)
-                            .help(L("Restarts macOS's audio service. Use this when nothing plays even though the right device is selected."))
-                    }
-                }
-            }
-            Divider()
-            SectionHeader(L("Input"), isExpanded: $inputOpen,
-                          summary: audio.inputDevices.first { $0.id == audio.defaultInputID }?.name)
-            if inputOpen {
-            VStack(spacing: 2) {
-                ForEach(audio.visibleInputDevices) { device in
-                    DeviceRow(device: device, isSelected: device.id == audio.defaultInputID, isHidden: false,
-                              symbolOverride: device.isBluetooth ? nil : (device.transportType == kAudioDeviceTransportTypeBuiltIn ? "laptopcomputer" : "mic"),
-                              setRate: { audio.setSampleRate(device, $0) },
-                              keepMicOn: audio.keepMicOnUIDs.contains(device.uid),
-                              toggleKeepMic: { audio.setKeepMicOn(device, !audio.keepMicOnUIDs.contains(device.uid)) },
-                              select: { audio.selectInput(device) },
-                              toggleHidden: { audio.setHidden(device, true) })
-                }
-            }
-            if let input = audio.inputDevices.first(where: { $0.id == audio.defaultInputID }), input.isBluetooth {
-                SwitchRow(L("Keep %@ mic on", input.name), isOn: Binding(
-                    get: { audio.keepMicOnUIDs.contains(input.uid) },
-                    set: { audio.setKeepMicOn(input, $0) }))
-                Text(audio.keepMicOnUIDs.contains(input.uid)
-                     ? L("Dictation starts instantly, but headphone sound stays at lower call quality while this is on. Not for mixing.")
-                     : L("Bluetooth mics take a few seconds to wake up. Turn this on for instant dictation, at the cost of headphone sound quality."))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            }
-            AppsSection(routing: routing, outputs: audio.devices.filter { !$0.isVirtual && !audio.isHidden($0) },
-                        allOutputs: audio.devices,
-                        isExpanded: $appsOpen)
-            Divider()
-            SectionHeader(L("Settings"), isExpanded: $settingsOpen)
-            if settingsOpen {
-            SwitchRow(L("Hide virtual devices"), isOn: $audio.hideVirtualDevices)
-                .help(L("Hide software outputs like BlackHole and Teams Audio."))
-            SwitchRow(L("Allow volume boost"), isOn: $routing.allowBoost)
-                .help(L("Let app sliders go up to 200%. Off keeps them at 100% or below, so nothing gets boosted by accident."))
-            SwitchRow(L("Keep my chosen devices"), isOn: $audio.keepChosenOutput)
-                .help(L("Use your highest-ranked output that's connected, and keep the input you picked, whenever devices connect or macOS changes them."))
-            if audio.keepChosenOutput, audio.priorityUIDs.count > 1 {
-                PriorityList(audio: audio)
-            }
-            SwitchRow(L("Open at login"), isOn: Binding(
-                get: { SMAppService.mainApp.status == .enabled },
-                set: { on in
-                    try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                    // Turned off earlier in System Settings: only the user can allow it again, so show where.
-                    if on, SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
-                    audio.objectWillChange.send()
-                }))
-                .help(L("Start %1$@ automatically when you log in. Works best with %1$@ in your Applications folder.", AppInfo.name))
-            }
-            Divider()
-            SectionHeader(L("More"), isExpanded: $moreOpen)
-            if moreOpen {
-            VStack(spacing: 0) {
-                MenuRow(audio.isResetting ? L("Restarting Audio…") : L("Reset Audio…")) { audio.resetAudio() }
-                    .disabled(audio.isResetting)
-                    .help(L("Restarts macOS's audio service. Use this when nothing plays even though the right device is selected."))
-                MenuRow(L("Sound Settings…")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-                MenuRow(updates.state == .checking ? L("Checking for Updates…") : L("Check for Updates…")) {
-                    Task { await updates.check() }
-                }
-                .disabled(updates.state == .checking)
-                if let note = updateNote {
-                    Text(note).font(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 6).padding(.bottom, 2)
-                }
-                MenuRow(L("User Manual")) {
-                    if let url = Bundle.main.url(forResource: "\(AppInfo.name) User Manual", withExtension: "pdf") {
-                        NSWorkspace.shared.open(url)
-                    } else {
-                        NSWorkspace.shared.open(AppInfo.repositoryURL.appendingPathComponent("blob/main/docs/manual/UserManual.pdf"))
-                    }
-                }
-                .help(L("Opens the guide to every feature"))
-                MenuRow(L("%@ on GitHub", AppInfo.name)) { NSWorkspace.shared.open(AppInfo.repositoryURL) }
-                    .help(AppInfo.repositoryURL.absoluteString)
-            }
-            }
-            if let update = updates.availableUpdate {
-                MenuRow(L("Update Available: %1$@ %2$@…", AppInfo.name, update.version)) { NSWorkspace.shared.open(update.url) }
-                    .foregroundStyle(Color.accentColor)
-                    .help(L("Opens the download page on GitHub"))
-            }
-            Divider()
-            MenuRow(L("Quit %@", AppInfo.name)) { NSApplication.shared.terminate(nil) }
+                .padding(.horizontal, 20)
+                .frame(height: Self.barHeight)
+            Divider().padding(.horizontal, 14)
+            FittingScroll(maxHeight: room.height - 2 * Self.barHeight - 2, flash: room.openings) { sections }
+            Divider().padding(.horizontal, 14)
+            footer
+                .padding(.horizontal, 20)
+                .frame(height: Self.barHeight)
         }
-        .padding(14)
         .frame(width: 320) // fits "AirPods Max 2"-length names next to the battery and the rate pill
         .modifier(PanelBackground(enabled: isPanel))
         .background(WindowFitter(trigger: fitTrigger, isPanel: isPanel))
     }
 
-    private var updateNote: String? {
-        switch updates.state {
-        case .upToDate: return L("You're up to date (version %@).", AppInfo.version)
-        case .failed(let message): return message
-        default: return nil
+    private var sections: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            outputSection.modifier(SectionSpacing())
+            Divider()
+            inputSection.modifier(SectionSpacing())
+            Divider()
+            AppsSection(routing: routing, outputs: audio.devices.filter { !$0.isVirtual && !audio.isHidden($0) },
+                        allOutputs: audio.devices,
+                        isExpanded: $appsOpen)
+                .modifier(SectionSpacing())
+        }
+        .padding(.horizontal, 14)
+    }
+
+    /// Settings on the left, Quit on the right, lined up with the circles and pills in the lists.
+    private var footer: some View {
+        HStack {
+            FooterButton(help: updates.availableUpdate.map { L("Version %@ is available.", $0.version) } ?? L("Settings")) {
+                // The update's download button is in About, so the dot leads straight to it.
+                SettingsWindow.shared.show(updates.availableUpdate == nil ? nil : .about)
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(width: 26, height: 26)
+                    .accessibilityLabel(L("Settings"))
+            }
+            .overlay(alignment: .topTrailing) {
+                if updates.availableUpdate != nil {
+                    Circle().fill(Color.accentColor).frame(width: 8, height: 8).allowsHitTesting(false)
+                }
+            }
+            Spacer()
+            FooterButton(help: L("Quit %@", AppInfo.name)) {
+                NSApplication.shared.terminate(nil)
+            } label: {
+                Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.horizontal, 12).frame(height: 26)
+            }
+        }
+    }
+
+    @ViewBuilder private var outputSection: some View {
+        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name)
+        if outputOpen {
+        VStack(spacing: 2) {
+            ForEach(audio.visibleDevices) { device in
+                DeviceRow(device: device, isSelected: device.id == (audio.switchingTo ?? audio.defaultID), isHidden: false,
+                          setRate: { audio.setSampleRate(device, $0) },
+                          keepListed: keepListed(device),
+                          select: { audio.select(device) },
+                          toggleHidden: { audio.setHidden(device, true) })
+            }
+            disconnectedRows(audio.disconnectedOutputs, asInput: false)
+            if !audio.hiddenDevices.isEmpty {
+                Button {
+                    audio.showHiddenDevices.toggle()
+                } label: {
+                    Label(audio.showHiddenDevices ? L("Hide %@ hidden", audio.hiddenDevices.count)
+                                                   : L("Show %@ hidden", audio.hiddenDevices.count),
+                          systemImage: audio.showHiddenDevices ? "chevron.up" : "chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 6)
+                        .padding(.top, 2)
+                }
+                .buttonStyle(.plain)
+                if audio.showHiddenDevices {
+                    ForEach(audio.hiddenDevices) { device in
+                        DeviceRow(device: device, isSelected: false, isHidden: true,
+                                  select: { audio.select(device) },
+                                  toggleHidden: { audio.setHidden(device, false) })
+                    }
+                }
+            }
+        }
+        }
+        if let status = audio.status {
+            HStack(alignment: .center, spacing: 8) {
+                Text(status).font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                if audio.offerReset {
+                    Spacer(minLength: 0)
+                    Button(L("Reset Audio")) { audio.resetAudio() }
+                        .controlSize(.small)
+                        .disabled(audio.isResetting)
+                        .help(L("Restarts macOS's audio service. Use this when nothing plays even though the right device is selected."))
+                }
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+
+    @ViewBuilder private var inputSection: some View {
+        SectionHeader(L("Input"), isExpanded: $inputOpen,
+                      summary: audio.inputDevices.first { $0.id == audio.defaultInputID }?.name)
+        if inputOpen {
+        VStack(spacing: 2) {
+            ForEach(audio.visibleInputDevices) { device in
+                DeviceRow(device: device, isSelected: device.id == audio.defaultInputID, isHidden: false,
+                          symbolOverride: device.isBluetooth ? nil : (device.transportType == kAudioDeviceTransportTypeBuiltIn ? "laptopcomputer" : "mic"),
+                          setRate: { audio.setSampleRate(device, $0) },
+                          keepMicOn: audio.keepMicOnUIDs.contains(device.uid),
+                          toggleKeepMic: { audio.setKeepMicOn(device, !audio.keepMicOnUIDs.contains(device.uid)) },
+                          keepListed: keepListed(device),
+                          select: { audio.selectInput(device) },
+                          toggleHidden: { audio.setHidden(device, true) })
+            }
+            disconnectedRows(audio.disconnectedInputs, asInput: true)
+        }
+        if let input = audio.inputDevices.first(where: { $0.id == audio.defaultInputID }), input.isBluetooth {
+            SwitchRow(L("Keep %@ mic on", input.name), isOn: Binding(
+                get: { audio.keepMicOnUIDs.contains(input.uid) },
+                set: { audio.setKeepMicOn(input, $0) }))
+            Text(audio.keepMicOnUIDs.contains(input.uid)
+                 ? L("Dictation starts instantly, but headphone sound stays at lower call quality while this is on. Not for mixing.")
+                 : L("Bluetooth mics take a few seconds to wake up. Turn this on for instant dictation, at the cost of headphone sound quality."))
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 6)
+        }
+        }
+    }
+
+    /// The "keep in list" setting of a connected Bluetooth device, for its right-click menu.
+    private func keepListed(_ device: AudioDevice) -> Binding<Bool>? {
+        guard let address = device.bluetoothAddress,
+              let known = audio.pinChoices.first(where: { $0.address == address }) else { return nil }
+        return Binding(get: { audio.isPinned(address) }, set: { audio.setPinned(known, $0) })
+    }
+
+    private func disconnectedRows(_ pins: [PinnedDevice], asInput: Bool) -> some View {
+        ForEach(pins) { pin in
+            DisconnectedRow(pin: pin, isConnecting: audio.connectingAddress == pin.address,
+                            isBusy: audio.connectingAddress != nil,
+                            connect: { audio.connect(pin, asInput: asInput) },
+                            remove: { audio.setPinned(pin, false) })
         }
     }
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(outputOpen)\(inputOpen)\(appsOpen)\(settingsOpen)\(moreOpen)-\(updates.state)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(audio.priorityUIDs.count)-\(audio.keepChosenOutput)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)"
+        "\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     private var volumeRow: some View {
@@ -195,6 +199,108 @@ struct MenuView: View {
     }
 }
 
+/// The room a menu has, set by whoever shows it. Unlimited until then.
+final class MenuRoom: ObservableObject {
+    @Published var height: CGFloat = .greatestFiniteMagnitude
+    /// Counts openings, so the scroll bar can show itself for a moment each time.
+    @Published var openings = 0
+}
+
+/// The same space around and inside every section.
+private struct SectionSpacing: ViewModifier {
+    func body(content: Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) { content }.padding(.vertical, 12)
+    }
+}
+
+/// As tall as its content, up to `maxHeight`; then it scrolls, and fades out where there's more to see.
+struct FittingScroll<Content: View>: View {
+    let maxHeight: CGFloat
+    /// Shows the scroll bar briefly whenever this changes, as a hint that there's more.
+    var flash = 0
+    @ViewBuilder let content: Content
+    @State private var more = Edges(top: false, bottom: false)
+
+    private struct Edges: Equatable { var top, bottom: Bool }
+
+    var body: some View {
+        HeightLimit(max: maxHeight) {
+            ScrollView(.vertical) {
+                content
+                    .background {
+                        GeometryReader { content in
+                            let visible = content.bounds(of: .scrollView) ?? CGRect(origin: .zero, size: content.size)
+                            let now = Edges(top: visible.minY > 1, bottom: visible.maxY < content.size.height - 1)
+                            Color.clear.onChange(of: now, initial: true) { more = now }
+                        }
+                    }
+                    .background(OverlayScroller())
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(trigger: flash)
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [more.top ? .clear : .black, .black], startPoint: .top, endPoint: .bottom).frame(height: 22)
+                    Color.black
+                    LinearGradient(colors: [.black, more.bottom ? .clear : .black], startPoint: .top, endPoint: .bottom).frame(height: 22)
+                }
+            }
+        }
+    }
+}
+
+/// Gives its one child the height it would like, up to a maximum. Worked out in a single layout pass, so the
+/// window never opens at the wrong height first.
+struct HeightLimit: Layout {
+    let max: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let ideal = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, Swift.max(max, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
+/// Keeps the scroll bar floating over the content. The kind macOS shows with a mouse takes up width, which would
+/// make the lists narrower than the rows above and below them.
+private struct OverlayScroller: NSViewRepresentable {
+    final class Finder: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            apply()
+        }
+        func apply() {
+            DispatchQueue.main.async { [weak self] in
+                guard let scroll = self?.enclosingScrollView, scroll.scrollerStyle != .overlay else { return }
+                scroll.scrollerStyle = .overlay
+            }
+        }
+    }
+    func makeNSView(context: Context) -> Finder { Finder() }
+    func updateNSView(_ view: Finder, context: Context) { view.apply() }
+}
+
+/// Grey capsule or circle in the footer, a little darker under the pointer.
+private struct FooterButton<Label: View>: View {
+    let help: String
+    let action: () -> Void
+    @ViewBuilder let label: Label
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            label.background(Capsule().fill(Color.primary.opacity(hovering ? 0.18 : 0.1))).contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
+    }
+}
+
 private struct DeviceRow: View {
     let device: AudioDevice
     @ObservedObject private var battery = BatteryMonitor.shared
@@ -204,6 +310,7 @@ private struct DeviceRow: View {
     var setRate: ((Double) -> Void)? = nil
     var keepMicOn: Bool? = nil
     var toggleKeepMic: (() -> Void)? = nil
+    var keepListed: Binding<Bool>? = nil
     let select: () -> Void
     let toggleHidden: () -> Void
     @State private var hovering = false
@@ -270,7 +377,7 @@ private struct DeviceRow: View {
             if keepMicOn == nil, let battery = battery.level(for: device), let percent = battery.shown { // outputs only
                 BatteryLabel(percent: percent).help(battery.detail)
             }
-            if keepMicOn == true {
+            if keepMicOn == true, isSelected { // only the selected mic is held
                 Image(systemName: "mic.fill").font(.caption).foregroundStyle(.orange)
                     .help(L("Mic kept on"))
             }
@@ -295,10 +402,59 @@ private struct DeviceRow: View {
             if let toggleKeepMic, let keepMicOn {
                 Button(keepMicOn ? L("Turn Off Keep Mic On") : L("Keep Mic On"), action: toggleKeepMic)
             }
+            if let keepListed { Toggle(L("Keep in List When Disconnected"), isOn: keepListed) }
             if !isSelected {
                 Button(isHidden ? L("Show in List") : L("Hide from List"), action: toggleHidden)
             }
         }
+    }
+}
+
+/// A Bluetooth device kept in the list while it isn't connected: dimmed icon, crossed-out
+/// Bluetooth mark and a Connect pill.
+/// Clicking it brings it over to this Mac and switches to it.
+private struct DisconnectedRow: View {
+    let pin: PinnedDevice
+    let isConnecting: Bool
+    let isBusy: Bool
+    let connect: () -> Void
+    let remove: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: connect) {
+            HStack(spacing: 8) {
+                Image(systemName: AudioDevice(disconnected: pin).symbolName)
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 26, height: 26)
+                    .background(Circle().strokeBorder(Color.primary.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [2.5, 2.5])))
+                    .opacity(isConnecting ? 0.85 : 0.55)
+                Text(pin.name).lineLimit(1).truncationMode(.middle)
+                BluetoothOffGlyph().stroke(style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 13, height: 13)
+                    .accessibilityLabel(L("Not connected"))
+                Spacer(minLength: 0)
+                if isConnecting {
+                    ProgressView().controlSize(.mini)
+                    Text(L("Connecting…")).font(.caption).foregroundStyle(.primary).fixedSize()
+                } else {
+                    Text(L("Connect")).font(.caption.weight(.medium)).fixedSize()
+                        .foregroundStyle(hovering && !isBusy ? Color.white : .primary)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Capsule().fill(hovering && !isBusy ? Color.accentColor : Color.primary.opacity(0.1)))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(!isBusy) // not .disabled, which would dim it even more while connecting
+        .padding(.vertical, 3)
+        .padding(.horizontal, 6)
+        .background(RoundedRectangle(cornerRadius: 5).fill(hovering && !isBusy ? Color.primary.opacity(0.08) : .clear))
+        .onHover { hovering = $0 }
+        .help(L("Connect %@ to this Mac and switch to it", pin.name))
+        .contextMenu { Button(L("Hide from List"), action: remove) }
     }
 }
 
@@ -401,7 +557,6 @@ private struct AppsSection: View {
     }
 
     var body: some View {
-        Divider()
         SectionHeader(L("Apps"), isExpanded: $isExpanded,
                       summary: routing.listedApps.isEmpty ? L("Nothing playing") : nil,
                       accessory: routing.isSyncedToMacOutput ? nil : AnyView(syncButton),
@@ -440,12 +595,8 @@ private struct AppsSection: View {
                             .buttonStyle(.plain)
                             // Name on hover keeps the row compact.
                             .help(isMuted ? L("%@ (muted). Click to unmute.", app.name) : L("%@. Click to mute.", app.name))
-                            Slider(value: Binding(
-                                get: { Double(routing.volume(for: app)) },
-                                set: { routing.setVolume(Float($0), for: app) }
-                            ), in: 0...Double(routing.maxVolume))
-                            .controlSize(.small)
-                            .tint(routing.volume(for: app) > 1.001 ? .orange : nil)
+                            AppVolumeSlider(volume: routing.volume(for: app), boost: routing.allowBoost,
+                                            set: { routing.setVolume($0, for: app) })
                             .opacity(routing.isMuted(app) ? 0.5 : 1)
                             .help(volumeHelp(for: app))
                             destinationMenu(for: app)
@@ -485,6 +636,194 @@ private struct AppsSection: View {
             }
         }
         .help(apps.map(\.name).joined(separator: ", "))
+    }
+}
+
+/// An app's volume. With boost on it goes up to 200%: a small mark in the middle shows 100%, the bar is blue up to
+/// it and orange beyond, and the knob clicks into place there. Clicking the mark, which lights up under the pointer,
+/// or double-clicking anywhere on the slider, goes back to 100%.
+private struct AppVolumeSlider: View {
+    let volume: Float
+    let boost: Bool
+    let set: (Float) -> Void
+    @State private var isOverMark = false
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
+
+    /// Of a small slider: how far the knob's centre stays from the ends, and half its width.
+    static let knobInset: CGFloat = 8, knobRadius: CGFloat = 8
+    private static let orange = swatch(.systemOrange)
+    /// The mark: grey, and white (black in Light Mode, where white would disappear) under the pointer.
+    private static let markDark = swatch(NSColor(white: 0.62, alpha: 1)), markLight = swatch(NSColor(white: 0.45, alpha: 1))
+    private static let markDarkOver = swatch(.white), markLightOver = swatch(NSColor(white: 0.1, alpha: 1))
+
+    /// A picture, because glass blends plain colours with what's behind it: orange turned pale yellow in Dark Mode.
+    private static func swatch(_ color: NSColor) -> Image {
+        Image(nsImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+            color.setFill()
+            rect.fill()
+            return true
+        }).renderingMode(.original).resizable()
+    }
+
+    var body: some View {
+        Slider(value: Binding(get: { Double(volume) }, set: { set(Float($0)) }),
+               in: 0...Double(boost ? RoutingManager.maxBoost : 1))
+            .controlSize(.small)
+            // While dragged, a slider draws its knob where it thinks it is, which could differ from the volume the
+            // bar and the mark show. With boost on BoostMouse handles the mouse, so all three always agree.
+            .allowsHitTesting(!boost)
+            .overlay {
+                if boost {
+                    // Drawn over the bar: a slider has one colour, and giving it a tint also takes away its glass look.
+                    GeometryReader { bar in
+                        let middle = bar.size.width / 2
+                        let knob = Self.knobInset + CGFloat(volume / RoutingManager.maxBoost) * (bar.size.width - 2 * Self.knobInset)
+                        if volume > 1.001 {
+                            let length = max(knob - Self.knobRadius - middle, 0)
+                            Self.orange
+                                .frame(width: length, height: 4)
+                                .position(x: middle + length / 2, y: bar.size.height / 2)
+                        }
+                        // In front of the bar but behind the knob, so the knob's shape is cut out of it.
+                        mark(in: bar.size)
+                            .mask {
+                                Path { path in
+                                    path.addRect(CGRect(origin: .zero, size: bar.size).insetBy(dx: 0, dy: -8))
+                                    path.addEllipse(in: CGRect(x: knob - Self.knobRadius, y: bar.size.height / 2 - Self.knobRadius,
+                                                               width: 2 * Self.knobRadius, height: 2 * Self.knobRadius))
+                                }
+                                .fill(style: FillStyle(eoFill: true))
+                            }
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+            .background {
+                if boost {
+                    GeometryReader { bar in mark(in: bar.size) } // the part seen through the glass knob
+                }
+            }
+            .compositingGroup() // so a muted app's slider dims as one
+            .overlay {
+                if boost {
+                    BoostMouse(volume: volume, set: set, isOverMark: $isOverMark)
+                        .padding(.vertical, -3) // the knob is taller than the slider's frame
+                }
+            }
+            .onChange(of: boost) { isOverMark = false }
+    }
+
+    private func mark(in size: CGSize) -> some View {
+        let width: CGFloat = isOverMark ? 4 : 2
+        let left = ((size.width - width) / 2 * displayScale).rounded() / displayScale // on whole pixels, so it's sharp
+        let image = colorScheme == .dark ? (isOverMark ? Self.markDarkOver : Self.markDark)
+                                         : (isOverMark ? Self.markLightOver : Self.markLight)
+        return image
+            .frame(width: width, height: isOverMark ? 16 : 12)
+            .clipShape(Capsule())
+            .position(x: left + width / 2, y: size.height / 2)
+            .animation(.easeOut(duration: 0.12), value: isOverMark)
+    }
+}
+
+/// Handles the mouse for a slider that goes to 200%.
+private struct BoostMouse: NSViewRepresentable {
+    let volume: Float
+    let set: (Float) -> Void
+    @Binding var isOverMark: Bool
+
+    func makeNSView(context: Context) -> MouseView { MouseView() }
+
+    func updateNSView(_ view: MouseView, context: Context) {
+        view.volume = volume
+        view.set = set
+        view.hover = { isOverMark = $0 }
+    }
+
+    final class MouseView: NSView {
+        var volume: Float = 1
+        var set: (Float) -> Void = { _ in }
+        var hover: (Bool) -> Void = { _ in }
+        /// Where on the knob it was grabbed, so it doesn't jump to the pointer.
+        private var grab: CGFloat = 0
+        /// Set after a click that went to 100%: the pointer has to leave this spot before it drags the knob.
+        private var holdX: CGFloat?
+        private var isOverMark = false
+
+        /// How close to 100% the knob clicks into place: about 6 pt to either side.
+        private static let snap: Float = 0.06
+        /// How close to the mark a click counts as on it, and how far a hand may shake during a click.
+        private static let markReach: CGFloat = 6, shake: CGFloat = 4
+
+        private var length: CGFloat { max(bounds.width - 2 * AppVolumeSlider.knobInset, 1) }
+        private var knobX: CGFloat { AppVolumeSlider.knobInset + CGFloat(volume / RoutingManager.maxBoost) * length }
+        private func x(_ event: NSEvent) -> CGFloat { convert(event.locationInWindow, from: nil).x }
+        private func isOnKnob(_ x: CGFloat) -> Bool { abs(x - knobX) <= AppVolumeSlider.knobRadius }
+        private func isOnMark(_ x: CGFloat) -> Bool { abs(x - bounds.midX) <= Self.markReach && !isOnKnob(x) }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override var mouseDownCanMoveWindow: Bool { false }
+
+        override func mouseDown(with event: NSEvent) {
+            let x = x(event)
+            grab = 0
+            holdX = nil
+            // Every second click, so clicking on after a double-click works too.
+            if event.clickCount > 0, event.clickCount.isMultiple(of: 2) || isOnMark(x) {
+                holdX = x
+                change(to: 1)
+            } else if isOnKnob(x) {
+                grab = x - knobX
+            } else {
+                move(to: x)
+            }
+            updateHover(x)
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            let x = x(event)
+            if let holdX {
+                guard abs(x - holdX) > Self.shake else { return }
+                self.holdX = nil
+            }
+            move(to: x - grab)
+        }
+
+        override func mouseUp(with event: NSEvent) { updateHover(x(event)) }
+
+        private func move(to x: CGFloat) {
+            let value = Float(min(max((x - AppVolumeSlider.knobInset) / length, 0), 1)) * RoutingManager.maxBoost
+            change(to: abs(value - 1) < Self.snap ? 1 : value)
+        }
+
+        private func change(to value: Float) {
+            guard value != volume else { return }
+            if value == 1 { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
+            volume = value // the next event can come before SwiftUI's update
+            set(value)
+        }
+
+        // MARK: Highlighting the mark
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                           owner: self))
+        }
+
+        override func mouseEntered(with event: NSEvent) { updateHover(x(event)) }
+        override func mouseMoved(with event: NSEvent) { updateHover(x(event)) }
+        override func mouseExited(with event: NSEvent) { setHover(false) }
+
+        private func updateHover(_ x: CGFloat) { setHover(bounds.minX...bounds.maxX ~= x && isOnMark(x)) }
+
+        private func setHover(_ isOver: Bool) {
+            guard isOver != isOverMark else { return }
+            isOverMark = isOver
+            hover(isOver)
+        }
     }
 }
 
@@ -607,29 +946,6 @@ private struct SwitchRow: View {
     }
 }
 
-/// Full-width text row that highlights on hover, like a menu item.
-private struct MenuRow: View {
-    let title: String
-    let action: () -> Void
-    @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
-    init(_ title: String, action: @escaping () -> Void) { self.title = title; self.action = action }
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 6)
-                .contentShape(Rectangle())
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(hovering && isEnabled ? Color.primary.opacity(0.08) : .clear))
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(isEnabled ? .primary : .secondary)
-        .onHover { hovering = $0 }
-    }
-}
-
 /// Small connection-type mark after a device name, like macOS's Sound menu. Built-in and virtual
 /// devices get none (except the headphone jack). Port badges are drawn to share one style.
 private struct ConnectionBadge: View {
@@ -664,6 +980,17 @@ private struct ConnectionBadge: View {
         }
         .font(.system(size: 9, weight: .semibold))
         .foregroundStyle(.secondary)
+    }
+}
+
+/// The Bluetooth mark with a line through it, for kept devices that aren't connected.
+/// One shape, so the line and the mark get exactly the same shade on glass.
+private struct BluetoothOffGlyph: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = BluetoothGlyph().path(in: CGRect(x: r.midX - 3.5, y: r.midY - 5.5, width: 7, height: 11))
+        p.move(to: CGPoint(x: r.minX + 1, y: r.minY + 1))
+        p.addLine(to: CGPoint(x: r.maxX - 1, y: r.maxY - 1))
+        return p
     }
 }
 
@@ -728,59 +1055,6 @@ private struct JackGlyph: Shape {
             p.move(to: pt(x, top)); p.addLine(to: pt(x, bottom))
         }
         return p
-    }
-}
-
-/// Output priority, most wanted first. Picking a device in Output moves it to the top; this list
-/// lets you fine-tune the order. Devices that aren't connected are dimmed.
-private struct PriorityList: View {
-    @ObservedObject var audio: AudioManager
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(L("Output priority")).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
-            ForEach(Array(audio.priorityUIDs.enumerated()), id: \.element) { index, uid in
-                PriorityRow(index: index, count: audio.priorityUIDs.count,
-                            name: audio.knownNames[uid] ?? audio.devices.first { $0.uid == uid }?.name ?? L("Unknown device"),
-                            connected: audio.isConnected(uid: uid),
-                            move: { audio.movePriority(uid, up: $0) },
-                            remove: { audio.removeFromPriority(uid) })
-            }
-        }
-        .padding(.leading, 6)
-    }
-}
-
-private struct PriorityRow: View {
-    let index: Int
-    let count: Int
-    let name: String
-    let connected: Bool
-    let move: (Bool) -> Void
-    let remove: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("\(index + 1)").font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(width: 12)
-            Text(name).font(.callout).lineLimit(1).truncationMode(.middle)
-                .foregroundStyle(connected ? .primary : .secondary)
-                .help(connected ? name : L("%@ (not connected)", name))
-            Spacer(minLength: 4)
-            if hovering {
-                Button { move(true) } label: { Image(systemName: "chevron.up") }
-                    .disabled(index == 0).help(L("Move up"))
-                Button { move(false) } label: { Image(systemName: "chevron.down") }
-                    .disabled(index == count - 1).help(L("Move down"))
-                Button(action: remove) { Image(systemName: "xmark") }.help(L("Remove from the list"))
-            }
-        }
-        .buttonStyle(.plain)
-        .font(.system(size: 10, weight: .semibold))
-        .foregroundStyle(.secondary)
-        .padding(.vertical, 2).padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: 5).fill(hovering ? Color.primary.opacity(0.06) : .clear))
-        .onHover { hovering = $0 }
     }
 }
 

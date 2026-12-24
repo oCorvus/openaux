@@ -8,6 +8,8 @@ import Foundation
 /// un-sticks Bluetooth. If that doesn't help twice in a row, suggest Reset Audio.
 final class OutputWatchdog {
     var onStatus: ((String?, Bool) -> Void)?
+    /// Asked before switching away and back, so all automatic switches share one limit.
+    var maySwitch: () -> Bool = { true }
     private var timer: Timer?
     private var stuckSince: Date?
     private var lastRecovery = Date.distantPast
@@ -58,7 +60,7 @@ final class OutputWatchdog {
     private func reselect(_ device: AudioObjectID) {
         guard let builtIn = AudioDevice.allOutputDevices().first(where: {
             $0.transportType == kAudioDeviceTransportTypeBuiltIn && $0.id != device
-        }) else { return }
+        }), maySwitch() else { return }
         AudioDevice.setDefaultOutput(builtIn.id)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             AudioDevice.setDefaultOutput(device)

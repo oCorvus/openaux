@@ -24,12 +24,16 @@ final class BatteryMonitor: ObservableObject {
 
     /// Keyed by Bluetooth address (12 hex digits, upper case) and by device name.
     @Published private(set) var levels: [String: Level] = [:]
+    /// Paired headphones and speakers from the same report, connected or not, sorted by name.
+    @Published private(set) var pairedAudio: [PinnedDevice] = []
+    /// Addresses of everything paired, of any kind. Nil when unknown, e.g. while Bluetooth is off.
+    @Published private(set) var pairedAddresses: Set<String>?
     private var isReading = false
     private var timer: Timer?
 
     private init() {
         #if AUXBAY_DEMO
-        if Demo.isOn { levels = Demo.batteries; return }
+        if Demo.isOn { levels = Demo.batteries; pairedAudio = Demo.pairedAudio; return }
         #endif
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in self?.refresh() }
         refresh()
@@ -41,6 +45,9 @@ final class BatteryMonitor: ObservableObject {
         return levels[device.name]
     }
 
+    /// Removed in Bluetooth settings. Only true when a report made with Bluetooth on doesn't list it.
+    func isForgotten(_ address: String) -> Bool { pairedAddresses.map { !$0.contains(address) } ?? false }
+
     func refresh() {
         #if AUXBAY_DEMO
         if Demo.isOn { return }
@@ -49,12 +56,15 @@ final class BatteryMonitor: ObservableObject {
         isReading = true
         DispatchQueue.global(qos: .utility).async {
             // The first source wins where both know a device: it has more detail.
-            let bluetooth = Self.read()
+            let report = Self.read()
+            let bluetooth = report?.levels
             let power = Self.readPowerSources()
             let result = bluetooth == nil && power.isEmpty ? nil : (bluetooth ?? [:]).merging(power) { first, _ in first }
             DispatchQueue.main.async {
                 self.isReading = false
                 if let result, result != self.levels { self.levels = result }
+                if let paired = report?.paired, paired != self.pairedAudio { self.pairedAudio = paired }
+                if let report, report.addresses != self.pairedAddresses { self.pairedAddresses = report.addresses }
             }
         }
     }
@@ -91,7 +101,7 @@ final class BatteryMonitor: ObservableObject {
         return result
     }
 
-    private static func read() -> [String: Level]? {
+    private static func read() -> (levels: [String: Level], paired: [PinnedDevice], addresses: Set<String>?)? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
         process.arguments = ["SPBluetoothDataType", "-json", "-detailLevel", "basic"]
@@ -105,7 +115,21 @@ final class BatteryMonitor: ObservableObject {
               let controllers = json["SPBluetoothDataType"] as? [[String: Any]] else { return nil }
 
         var result: [String: Level] = [:]
+        var paired: [String: PinnedDevice] = [:]
+        var addresses: Set<String> = []
+        let isOn = controllers.contains {
+            ($0["controller_properties"] as? [String: Any])?["controller_state"] as? String == "attrib_on"
+        }
         for controller in controllers {
+            for key in ["device_connected", "device_not_connected"] {
+                for (name, value) in (controller[key] as? [[String: Any]] ?? []).joined() {
+                    guard let info = value as? [String: Any],
+                          let address = (info["device_address"] as? String).flatMap(address(in:)) else { continue }
+                    addresses.insert(address)
+                    guard let type = info["device_minorType"] as? String, audioTypes.contains(type) else { continue }
+                    paired[address] = PinnedDevice(address: address, name: name, hasMic: type != "Speaker")
+                }
+            }
             for entry in controller["device_connected"] as? [[String: Any]] ?? [] {
                 for (name, value) in entry {
                     guard let info = value as? [String: Any] else { continue }
@@ -124,6 +148,10 @@ final class BatteryMonitor: ObservableObject {
                 }
             }
         }
-        return result
+        return (result, paired.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
+                isOn ? addresses : nil)
     }
+
+    private static let audioTypes: Set<String> = ["Headphones", "Headset", "Handsfree", "Speaker", "Loudspeaker",
+                                                  "Portable Audio", "HiFi Audio"]
 }

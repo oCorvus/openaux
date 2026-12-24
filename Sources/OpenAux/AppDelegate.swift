@@ -33,7 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showWindow() {
         if window == nil {
-            let hosting = NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false))
+            let room = MenuRoom()
+            if let screen = NSScreen.main?.visibleFrame { room.height = screen.height - 60 } // the title bar and some air
+            let hosting = NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false, room: room))
             let w = NSWindow(contentViewController: hosting)
             w.title = AppInfo.name
             w.styleMask = [.titled, .closable, .miniaturizable]

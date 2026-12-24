@@ -17,7 +17,7 @@ p { margin: 0 0 8pt; }
 .lede { color: var(--muted); font-size: 11.5pt; margin-bottom: 14pt; }
 section { break-before: page; }
 section.cont { break-before: auto; margin-top: 26pt; }
-ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
+ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margin-bottom: 3pt; }
 .tip { background: var(--soft); border-radius: 10pt; padding: 9pt 12pt; margin: 10pt 0; break-inside: avoid; }
 .tip b:first-child { color: var(--accent); }
 .warn b:first-child { color: #c93400; }
@@ -27,7 +27,7 @@ ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
 .shot.small { width: 2.3in; }
 .caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: 4pt; }
 table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; break-inside: avoid; }
-td, th { text-align: left; padding: 5pt 6pt; border-bottom: 0.5pt solid var(--line); vertical-align: middle; }
+td, th { text-align: left; padding: 3pt 6pt; border-bottom: 0.5pt solid var(--line); vertical-align: middle; }
 th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
 .badge { width: 26pt; text-align: center; white-space: nowrap; }
 .badge img { display: block; margin: 0 auto; }

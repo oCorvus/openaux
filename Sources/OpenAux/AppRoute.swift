@@ -29,6 +29,11 @@ final class AppRoute: Route {
     private static let maxFrames = 8192
     // Preallocated scratch for the real-time callback: tap L/R.
     private let scratch = UnsafeMutablePointer<Float32>.allocate(capacity: AppRoute.maxFrames * 2)
+    // Fade shared with the real-time callback: its level now (written there), the level wanted
+    // (written by fadeIn/fadeOut), 1 once the callback has run, seconds left in which
+    // gaps are filled, and 1 to start that time over (written by expectGaps).
+    private let fade = UnsafeMutablePointer<Float32>.allocate(capacity: 5)
+    static let fadeTime = 0.03 // seconds: short enough to feel instant, long enough not to click
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var ioProcID: AudioDeviceIOProcID?
@@ -41,11 +46,22 @@ final class AppRoute: Route {
         self.processObjectIDs = processObjectIDs
         self.outputUID = outputUID
         self.gain = gain
+        fade.initialize(repeating: 0, count: 5)
     }
+
+    var isRunning: Bool { fade[2] != 0 }
+    func fadeIn() {
+        expectGaps()
+        fade[1] = 1
+    }
+    /// macOS is about to move the app itself, which interrupts it once or twice.
+    func expectGaps() { fade[4] = 1 }
+    func fadeOut() { fade[1] = 0 }
 
     deinit {
         stop()
         scratch.deallocate()
+        fade.deallocate()
     }
 
     func start() throws {
@@ -87,10 +103,14 @@ final class AppRoute: Route {
                                  ? Int(tapFormat.mChannelsPerFrame) : 1)
         let scratch = self.scratch
         let gain = self.gain
+        let fade = self.fade
+        let fadeStep = Float32(1 / (Self.fadeTime * (tapFormat.mSampleRate > 0 ? tapFormat.mSampleRate : 48_000)))
         let limiter = BoostLimiter(sampleRate: tapFormat.mSampleRate)
+        let filler = GapFiller(sampleRate: tapFormat.mSampleRate)
         status = AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, nil) { _, inInput, _, outOutput, _ in
             AppRoute.render(input: inInput, output: outOutput, tapFormat: tapFormat,
-                            tapStreamCount: tapStreamCount, scratch: scratch, limiter: limiter, gain: gain.pointee)
+                            tapStreamCount: tapStreamCount, scratch: scratch, filler: filler, limiter: limiter, gain: gain.pointee,
+                            fade: fade, fadeStep: fadeStep)
         }
         guard status == noErr, let ioProcID else { stop(); throw RouteError.ioProc(status) }
 
@@ -150,8 +170,11 @@ final class AppRoute: Route {
         tapFormat: AudioStreamBasicDescription,
         tapStreamCount: Int,
         scratch: UnsafeMutablePointer<Float32>,
+        filler: GapFiller,
         limiter: BoostLimiter,
-        gain: Float32
+        gain: Float32,
+        fade: UnsafeMutablePointer<Float32>,
+        fadeStep: Float32
     ) {
         let inList = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
         let outList = UnsafeMutableAudioBufferListPointer(output)
@@ -188,8 +211,29 @@ final class AppRoute: Route {
             }
         }
 
+        // Just switched: hide the gaps while macOS moves the app itself. Otherwise only listen.
+        if fade[4] != 0 {
+            fade[4] = 0
+            fade[3] = 2
+        }
+        filler.process(left: tapL, right: tapR, frames: frames, fill: fade[3] > 0)
+        if fade[3] > 0 { fade[3] -= Float32(frames) * fadeStep * Float32(fadeTime) }
+
         // Volume, with the safety limiter when boosted above 100%.
         limiter.process(left: tapL, right: tapR, frames: frames, gain: gain)
+
+        // Fade in or out when outputs are switched.
+        let wanted = fade[1]
+        var level = fade[0]
+        if level != 1 || wanted != 1 {
+            for f in 0..<frames {
+                level = level < wanted ? min(level + fadeStep, wanted) : max(level - fadeStep, wanted)
+                tapL[f] *= level
+                tapR[f] *= level
+            }
+            fade[0] = level
+        }
+        fade[2] = 1
         let srcL = UnsafePointer(tapL), srcR = UnsafePointer(tapR)
 
         // 2. Write to the device.

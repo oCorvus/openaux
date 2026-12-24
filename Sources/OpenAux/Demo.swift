@@ -5,7 +5,9 @@ import SwiftUI
 #if AUXBAY_DEMO
 /// Demo mode for README screenshots, compiled only into screenshot builds (`scripts/screenshots.sh`,
 /// which passes -DAUXBAY_DEMO). Release builds get the stub below, so users never ship it.
-/// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded]`.
+/// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded] [--short]`, or with
+/// `--settings general|devices|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
+/// `--update` previews an available update, `--boost` boosted app sliders.
 /// Shows the real menu UI filled with sample devices and apps covering every icon and badge.
 /// It touches no audio at all: no Core Audio reads for devices, no routes, no listeners, no saved settings.
 /// Runs alongside a normal OpenAux (the single-instance check is skipped) and quits when its window closes.
@@ -26,6 +28,14 @@ enum Demo {
     static let airplay: AudioObjectID = 90_007, mic: AudioObjectID = 90_101, airpodsMic: AudioObjectID = 90_102
     static let apolloIn: AudioObjectID = 90_103, usbMic: AudioObjectID = 90_104
 
+    /// `--pinned` shows AirPods Pro kept in the list while disconnected, `--connecting` as they're being brought over.
+    static let pairedAudio: [PinnedDevice] = [
+        PinnedDevice(address: "000000000001", name: "AirPods Max", hasMic: true),
+        PinnedDevice(address: "000000000002", name: "AirPods Pro", hasMic: true),
+    ]
+    static let connecting: String? = CommandLine.arguments.contains("--connecting") ? "000000000002" : nil
+    static let pinned = CommandLine.arguments.contains("--pinned") || connecting != nil ? [pairedAudio[1]] : []
+
     static let batteries: [String: BatteryMonitor.Level] = ["AirPods Max": .init(main: 80)]
 
     // One sample for every connection badge the app draws.
@@ -45,6 +55,13 @@ enum Demo {
         AudioDevice(demoID: usbMic, name: "Shure MV7+", transport: kAudioDeviceTransportTypeUSB),
     ]
     static let defaultOutput = airpods
+    /// Room for the menu: a small laptop screen with `--short`, otherwise no limit.
+    static let room: MenuRoom = {
+        let room = MenuRoom()
+        if CommandLine.arguments.contains("--short") { room.height = 640 }
+        return room
+    }()
+
     /// Every section open, with a Bluetooth mic in use, to check that all text fits in each language.
     static let expanded = CommandLine.arguments.contains("--expanded")
     static let defaultInput = expanded ? airpodsMic : mic
@@ -76,7 +93,11 @@ enum Demo {
         AudioApp(bundleID: "com.hnc.Discord", name: "Discord", processObjectIDs: [], isPlaying: true, outputDeviceIDs: [speakers]),
     ]
     static let targets: [String: RouteTarget] = ["com.avid.ProTools": .device(outputs[0].uid)]
-    static let volumes: [String: Float] = ["com.avid.ProTools": 1, "com.apple.Music": 0.7, "com.apple.Safari": 0.85, "com.google.Chrome": 0.6, "com.hnc.Discord": 1]
+    /// `--boost` turns on Allow volume boost, with apps below, at and above 100%.
+    static let boost = CommandLine.arguments.contains("--boost")
+    static let volumes: [String: Float] = boost
+        ? ["com.avid.ProTools": 1, "com.apple.Music": 1.6, "com.apple.Safari": 1.3, "com.google.Chrome": 0.6, "com.hnc.Discord": 1.1]
+        : ["com.avid.ProTools": 1, "com.apple.Music": 0.7, "com.apple.Safari": 0.85, "com.google.Chrome": 0.6, "com.hnc.Discord": 1]
     static let muted: Set<String> = ["com.apple.Safari"]
 
     /// Borderless windows can't become key by default, which greys out switches.
@@ -93,11 +114,17 @@ enum Demo {
         let plain = CommandLine.arguments.contains("--window")
         // Section states for the shot: the usual layout, or everything collapsed with --collapsed.
         let collapsed = CommandLine.arguments.contains("--collapsed")
-        let open = ["output": !collapsed, "input": !collapsed, "apps": !collapsed, "settings": expanded, "more": expanded]
+        let open = ["output": !collapsed, "input": !collapsed, "apps": !collapsed]
         for (key, value) in open { UserDefaults.standard.set(value, forKey: "section.\(key)") }
+        let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
+        if let settings {
+            NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
+            SettingsWindow.shared.show(["general": .general, "devices": .devices, "about": .about][settings ?? ""] ?? .general)
+            return SettingsWindow.shared.nsWindow
+        }
         let w: NSWindow
         if plain {
-            w = NSWindow(contentViewController: NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false)))
+            w = NSWindow(contentViewController: NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false, room: room)))
             w.styleMask = [.titled, .closable]
         } else {
             let view = SampleDesktop(light: light, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
@@ -127,7 +154,7 @@ private struct SampleDesktop: View {
     private let barHeight: CGFloat = 30
 
     var body: some View {
-        MenuView(audio: AudioManager.shared, isPanel: true)
+        MenuView(audio: AudioManager.shared, isPanel: true, room: Demo.room)
             .padding(.top, barHeight + 6 - PanelBackground.margins.top)
             .padding(.bottom, 28 - PanelBackground.margins.bottom)
             .frame(width: Self.width)
@@ -194,8 +221,11 @@ enum Demo {
     static let isOn = false
     struct DeviceInfo { var rate: Double; var rates: [Double]; var headphoneJack = false }
     static let info: [AudioObjectID: DeviceInfo] = [:]
+    static let pinned: [PinnedDevice] = []
+    static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
+    static let boost = false
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }
     static func showWindow() -> NSWindow? { nil }
