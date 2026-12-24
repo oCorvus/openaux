@@ -112,3 +112,9 @@
 "Check Now" = "Verificar Agora";
 "Version %@ is available." = "A versão %@ está disponível.";
 "Download" = "Baixar";
+"Feedback" = "Comentários";
+"Report a problem or share an idea" = "Relatar um problema ou sugerir uma ideia";
+"No account needed. Opens a short form in your browser." = "Não é preciso ter conta. Abre um formulário curto no navegador.";
+"Report a problem on GitHub" = "Relatar um problema no GitHub";
+"Public, so others can help. Needs a GitHub account." = "Público, para que outras pessoas possam ajudar. Requer uma conta do GitHub.";
+"Fills in only this, and you can change it before sending: %@" = "Só isto é preenchido, e você pode alterar antes de enviar: %@";

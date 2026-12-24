@@ -237,6 +237,16 @@ private struct AboutSettings: View {
                     .help(AppInfo.repositoryURL.absoluteString)
             }
         }
+        Section(L("Feedback")) {
+            SettingRow(L("Report a problem or share an idea"), note: L("No account needed. Opens a short form in your browser.")) {
+                Button(L("Open")) { NSWorkspace.shared.open(AppInfo.feedbackFormURL) }
+                    .help(L("Fills in only this, and you can change it before sending: %@", AppInfo.versions))
+            }
+            SettingRow(L("Report a problem on GitHub"), note: L("Public, so others can help. Needs a GitHub account.")) {
+                Button(L("Open")) { NSWorkspace.shared.open(AppInfo.newIssueURL) }
+                    .help(L("Fills in only this, and you can change it before sending: %@", AppInfo.versions))
+            }
+        }
     }
 
     private var updateNote: String {

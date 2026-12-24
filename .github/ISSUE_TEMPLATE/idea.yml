@@ -1,0 +1,11 @@
+name: Share an idea or feedback
+description: Something you'd like OpenAux to do, or anything else you want to say about it.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to tell us?
+      description: If it's an idea, say what it would help you do. Any language is fine. Everyone can see this, so leave out personal information.
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+name: Report a problem
+description: Something in OpenAux doesn't work the way it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what you expected and what happened instead. Any language is fine. Everyone can see this, so leave out personal information.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Filled in when you come from OpenAux (gear › About › Feedback). Otherwise, add your OpenAux and macOS versions.
+      placeholder: OpenAux 0.2.0, macOS 26.1, Apple silicon
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else? (optional)
+      description: For example a screenshot, or which app and what kind of device were involved.

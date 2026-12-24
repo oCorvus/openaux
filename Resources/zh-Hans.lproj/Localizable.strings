@@ -112,3 +112,9 @@
 "Check Now" = "立即检查";
 "Version %@ is available." = "版本 %@ 可用。";
 "Download" = "下载";
+"Feedback" = "反馈";
+"Report a problem or share an idea" = "报告问题或提出想法";
+"No account needed. Opens a short form in your browser." = "无需帐户。在浏览器中打开简短的表单。";
+"Report a problem on GitHub" = "在 GitHub 上报告问题";
+"Public, so others can help. Needs a GitHub account." = "内容公开，其他人也可以帮忙。需要 GitHub 帐户。";
+"Fills in only this, and you can change it before sending: %@" = "仅自动填写以下内容，发送前可以更改：%@";

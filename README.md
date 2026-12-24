@@ -90,9 +90,16 @@ A full guide to every feature, with troubleshooting tips (PDF):
 
 [English](docs/manual/UserManual.pdf) · [Español](docs/manual/UserManual-es.pdf) · [Deutsch](docs/manual/UserManual-de.pdf) · [Français](docs/manual/UserManual-fr.pdf) · [日本語](docs/manual/UserManual-ja.pdf) · [简体中文](docs/manual/UserManual-zh-Hans.pdf) · [Português (Brasil)](docs/manual/UserManual-pt-BR.pdf)
 
-The translations (manual and app) were made with AI and may contain mistakes. If you spot one, please open an issue.
+The translations (manual and app) were made with AI and may contain mistakes. If you spot one, please [say so](#feedback).
 
 The manual is also built into the app: click the gear, then **About › User Manual**.
+
+## Feedback
+
+Found a problem, or have an idea? Tell us in whichever way suits you:
+
+- **[Quick form](https://docs.google.com/forms/d/e/1FAIpQLSe2-YK2dYcvDw-PapUDL_vnFuxxDqAFsoPmnnI60MKkWkiD1g/viewform)**: no account needed.
+- **[GitHub](https://github.com/oCorvus/openaux/issues/new/choose)**: public, and you can get replies. Needs a GitHub account.
 
 ## Requirements
 
