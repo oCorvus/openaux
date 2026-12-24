@@ -2,7 +2,9 @@
 
 <h1 align="center">OpenAux</h1>
 
-<p align="center">A free, open source menu bar app for controlling your Mac's audio. A lightweight alternative to SoundSource.</p>
+<p align="center">All your Mac's sound in one small menu.<br>Switch devices, set each app's volume, and choose where each app plays.</p>
+
+<p align="center"><b>A free, open source alternative to paid apps like SoundSource and Sound Control.</b></p>
 
 <p align="center">
   <a href="https://github.com/oCorvus/openaux/releases/latest/download/OpenAux.zip"><img src="docs/images/download.svg" width="300" alt="Download for Mac"></a>
@@ -16,17 +18,28 @@
 </p>
 <p align="center"><sub>Every output and input with its connection type and sample rate (click a rate to change it), and per-app volume, mute and output: here a DAW is sent to AirPods Max and Safari is muted. Sample devices shown.</sub></p>
 
-<p align="center">
-  <img src="docs/images/panel-light-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Light Mode">
-  &nbsp;&nbsp;
-  <img src="docs/images/panel-dark-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Dark Mode">
-</p>
-<p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
-
-<p align="center">
-  <img src="docs/images/settings-devices.png" width="440" alt="OpenAux Settings window, Devices tab">
-</p>
-<p align="center"><sub>Settings has its own window. Drag your outputs into the order you prefer.</sub></p>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-devices.jpg" alt="Output list with AirPods Max selected, battery level and sample rates">
+      <p><b>Switch devices and sample rates</b><br>Click a device to use it. Click its sample rate, such as 48 kHz, to pick another. Battery levels show here too.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-apps.jpg" alt="Apps list with a volume slider and an output button for each app">
+      <p><b>Volume, mute and output for each app</b><br>Drag to set an app's volume, click its icon to mute it, and choose the speakers or headphones it plays through.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-connect.jpg" alt="Disconnected AirPods Pro in the output list with a Connect button">
+      <p><b>Bring your AirPods over from your phone</b><br>Keep them in the list, then click Connect. <a href="#bring-your-airpods-over-from-your-phone">How it works</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-boost.jpg" alt="App sliders past their 100% mark, shown in orange">
+      <p><b>Turn quiet apps up to 200%</b><br>An optional boost, with a limiter that keeps loud peaks from distorting.</p>
+    </td>
+  </tr>
+</table>
 
 ## Install
 
@@ -71,6 +84,20 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - Speaks English, Spanish, German, French, Japanese, Simplified Chinese and Brazilian Portuguese, following your Mac's language.
 - Check for updates in Settings, plus a quiet daily check that puts a blue dot on the gear when a new version is out.
 
+### More screenshots
+
+<p align="center">
+  <img src="docs/images/panel-light-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Light Mode">
+  &nbsp;&nbsp;
+  <img src="docs/images/panel-dark-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Dark Mode">
+</p>
+<p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
+
+<p align="center">
+  <img src="docs/images/settings-devices.png" width="440" alt="OpenAux Settings window, Devices tab">
+</p>
+<p align="center"><sub>Settings has its own window. Drag your outputs into the order you prefer.</sub></p>
+
 ### Bring your AirPods over from your phone
 
 <p align="center"><img src="docs/images/connect.jpg" width="680" alt="AirPods Pro in the output list with a Connect button, then connecting"></p>
@@ -83,6 +110,10 @@ You can also turn it on for other Bluetooth headphones and speakers paired with 
 
 ### Working with a DAW
 A DAW (music and recording app) can stop or crash when its audio device disconnects, which makes wireless headphones risky. Leave your DAW's own output on a device that never disconnects, such as your Mac's speakers. Then pick your listening device (AirPods, headphones, an interface) next to the DAW in OpenAux's Apps section. You can switch outputs mid-session without the DAW stopping.
+
+## Similar apps
+
+OpenAux is a free, open source alternative to paid Mac audio apps such as [SoundSource](https://rogueamoeba.com/soundsource/) and [Sound Control](https://staticz.com/soundcontrol/). It covers device switching, per-app volume and per-app output. It has no equalizer or audio effects, so if you need those, take a look at them. OpenAux isn't affiliated with either.
 
 ## User manual
 
