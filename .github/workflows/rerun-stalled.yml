@@ -1,0 +1,38 @@
+name: Rerun stalled builds
+
+# When GitHub has no free Mac, it gives up on a build after 15 minutes without starting it.
+# This starts such a build again, up to 5 times. Builds that ran and failed are left alone.
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions:
+  actions: write # rerun the build
+  checks: read # read why it failed
+
+jobs:
+  rerun:
+    # A rerun that stalls triggers this workflow again, so the attempt number is the limit.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt <= 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun if no Mac was available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          CHECKS: repos/${{ github.repository }}/check-runs
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs=$(gh api "$RUN/attempts/$ATTEMPT/jobs" --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          [ -n "$jobs" ] || { echo "No failed jobs found."; exit 0; }
+          for job in $jobs; do
+            reasons=$(gh api "$CHECKS/$job/annotations" --jq '.[].message')
+            if ! grep -q "job was not acquired by Runner" <<< "$reasons"; then
+              echo "The build ran and failed by itself, so it is not rerun."
+              exit 0
+            fi
+          done
+          echo "No Mac was available on attempt $ATTEMPT. Starting the build again."
+          gh api -X POST "$RUN/rerun-failed-jobs"
