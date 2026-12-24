@@ -26,7 +26,7 @@
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/feature-apps.jpg" alt="Apps list with a volume slider and an output button for each app">
-      <p><b>Volume, mute and output for each app</b><br>Drag to set an app's volume, click its icon to mute it, and choose the speakers or headphones it plays through.</p>
+      <p><b>Volume, mute and output for each app</b><br>Drag to set an app's volume, click its icon to mute it, and choose the speakers or headphones it plays through. <b>Sync All</b> sends every app back to your main output in one click.</p>
     </td>
   </tr>
   <tr>
