@@ -55,9 +55,7 @@ final class StatusItemController: NSObject {
 
     /// Dimmed, with the faders down, when muted or at zero.
     private func updateIcon(silent: Bool) {
-        let image = MenuBarIcon.image(silent: silent)
-        image?.isTemplate = true
-        statusItem.button?.image = image
+        statusItem.button?.image = MenuBarIcon.image(silent: silent)
         statusItem.button?.appearsDisabled = silent
     }
 
