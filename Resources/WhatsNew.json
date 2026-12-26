@@ -8,6 +8,10 @@
       {
         "title": "Look before you update",
         "text": "Click What's New next to Install Update to see what a new version brings."
+      },
+      {
+        "title": "A new menu bar icon",
+        "text": "Four faders, like the app icon. When the sound is muted or at zero, they all drop to the bottom."
       }
     ],
     "de": [
@@ -18,6 +22,10 @@
       {
         "title": "Vor dem Update nachsehen",
         "text": "Klicke neben „Installieren“ auf „Neue Funktionen“, um zu sehen, was eine neue Version bringt."
+      },
+      {
+        "title": "Neues Symbol in der Menüleiste",
+        "text": "Vier Fader wie im App-Symbol. Ist der Ton stummgeschaltet oder die Lautstärke auf null, stehen alle ganz unten."
       }
     ],
     "es": [
@@ -28,6 +36,10 @@
       {
         "title": "Míralas antes de actualizar",
         "text": "Haz clic en Novedades, junto a Instalar, para ver qué trae una nueva versión."
+      },
+      {
+        "title": "Nuevo icono en la barra de menús",
+        "text": "Cuatro faders, como en el icono de la app. Cuando el sonido está silenciado o a cero, bajan todos hasta el fondo."
       }
     ],
     "fr": [
@@ -38,6 +50,10 @@
       {
         "title": "Un aperçu avant la mise à jour",
         "text": "Cliquez sur Nouveautés, à côté d’Installer, pour voir ce qu’apporte une nouvelle version."
+      },
+      {
+        "title": "Une nouvelle icône dans la barre des menus",
+        "text": "Quatre faders, comme sur l’icône de l’app. Lorsque le son est coupé ou à zéro, ils descendent tous en bas."
       }
     ],
     "ja": [
@@ -48,6 +64,10 @@
       {
         "title": "アップデート前に内容を確認",
         "text": "「インストール」の横にある「新機能」をクリックすると、新しいバージョンの変更点を確認できます。"
+      },
+      {
+        "title": "新しいメニューバーアイコン",
+        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音中や音量がゼロのときは、すべて一番下まで下がります。"
       }
     ],
     "pt-BR": [
@@ -58,6 +78,10 @@
       {
         "title": "Veja antes de atualizar",
         "text": "Clique em Novidades, ao lado de Instalar, para ver o que uma nova versão traz."
+      },
+      {
+        "title": "Novo ícone na barra de menus",
+        "text": "Quatro faders, como no ícone do app. Quando o som está mudo ou em zero, todos descem até o fim."
       }
     ],
     "zh-Hans": [
@@ -68,6 +92,10 @@
       {
         "title": "更新前先了解",
         "text": "点按“安装更新”旁边的“新功能”，即可查看新版本带来的变化。"
+      },
+      {
+        "title": "全新菜单栏图标",
+        "text": "四个推子，与 App 图标一致。静音或音量为零时，推子会全部降到底部。"
       }
     ]
   }
