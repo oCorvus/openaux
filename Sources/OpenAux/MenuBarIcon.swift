@@ -11,14 +11,15 @@ enum MenuBarIcon {
     private static let cap = NSSize(width: 4, height: 2.5)
     private static let playing: [CGFloat] = [5, 3, 7, 4], silent: CGFloat = 9.5 // tops of the caps
 
-    /// How macOS shows an icon that `appearsDisabled`.
-    private static let dimmedOpacity: CGFloat = 0.4
+    /// As macOS shows an icon that `appearsDisabled` in a dark menu bar. We dim it ourselves, because
+    /// macOS's own dimming varies with the background, so the icon would jump at the end of a glide.
+    private static let dimmedOpacity: CGFloat = 0.28
 
-    /// `down` goes from 0 (playing) to 1 (silent). With `dimmed`, the icon fades along with it.
-    static func image(down: CGFloat, dimmed: Bool = false) -> NSImage {
+    /// `down` goes from 0 (playing) to 1 (silent). The icon dims along with it.
+    static func image(down: CGFloat) -> NSImage {
         let image = NSImage(size: size, flipped: true) { _ in
             let context = NSGraphicsContext.current?.cgContext
-            context?.setAlpha(dimmed ? 1 - down * (1 - dimmedOpacity) : 1)
+            context?.setAlpha(1 - down * (1 - dimmedOpacity))
             context?.beginTransparencyLayer(auxiliaryInfo: nil) // caps and tracks fade as one
             defer { context?.endTransparencyLayer() }
             NSColor.black.setFill()

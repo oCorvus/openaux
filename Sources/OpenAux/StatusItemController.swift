@@ -82,9 +82,7 @@ final class StatusItemController: NSObject {
 
     private func showFaders(at position: CGFloat) {
         faders = position
-        // At rest, macOS does the dimming.
-        statusItem.button?.appearsDisabled = position == 1
-        statusItem.button?.image = MenuBarIcon.image(down: position, dimmed: position < 1)
+        statusItem.button?.image = MenuBarIcon.image(down: position)
     }
 
     /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).
