@@ -7,7 +7,7 @@ import SwiftUI
 /// which passes -DAUXBAY_DEMO). Release builds get the stub below, so users never ship it.
 /// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded] [--short]`, or with
 /// `--settings general|devices|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
-/// `--update` previews an available update, `--boost` boosted app sliders,
+/// `--update` previews an available update, `--updated` the line in the menu after one, `--notes` the notes in About, `--boost` boosted app sliders,
 /// `-volume 0.2` and `--muted` the main volume.
 /// Shows the real menu UI filled with sample devices and apps covering every icon and badge.
 /// It touches no audio at all: no Core Audio reads for devices, no routes, no listeners, no saved settings.
@@ -122,7 +122,8 @@ enum Demo {
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
-            SettingsWindow.shared.show(["general": .general, "devices": .devices, "about": .about][settings ?? ""] ?? .general)
+            SettingsWindow.shared.show(["general": .general, "devices": .devices, "about": .about][settings ?? ""] ?? .general,
+                                       whatsNew: CommandLine.arguments.contains("--notes"))
             return SettingsWindow.shared.nsWindow
         }
         let w: NSWindow

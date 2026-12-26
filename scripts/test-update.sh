@@ -77,6 +77,12 @@ make_copy() { # version, destination
   plutil -replace SUFeedURL -string "http://localhost:$PORT/appcast.xml" "$plist"
   plutil -replace SUPublicEDKey -string "$PUBLIC" "$plist"
   plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$plist"
+  # Notes for both test versions; the 9.0.0 copy should offer only those of 9.0.1.
+  python3 - "$2/Contents/Resources/WhatsNew.json" <<'PY'
+import json, sys
+notes = [{"title": "Test", "text": "It's \"new\" & <improved>."}]
+json.dump({v: {"en": notes} for v in ("9.0.0", "9.0.1")}, open(sys.argv[1], "w"))
+PY
   CODESIGN_KEYCHAIN="$KEYCHAIN" scripts/sign-app.sh "$2" "Update Test"
 }
 make_copy 9.0.0 "$INSTALLED"
@@ -109,6 +115,11 @@ for _ in $(seq 1 60); do
   if [ "$version" = 9.0.1 ] && [ -n "$now" ] && [ "$now" != "$before" ]; then
     codesign --verify --deep --strict "$INSTALLED"
     codesign --verify -R="$SAME_APP" "$INSTALLED" || { echo "FAIL: macOS sees another app, so permissions would be lost."; exit 1; }
+    for _ in $(seq 1 50); do unread="$(defaults read "$ID" whatsNewUnread 2>/dev/null || true)"; [ "$unread" = 1 ] && break; sleep 0.2; done
+    [ "$unread" = 1 ] || { echo "FAIL: no What's New after updating."; exit 1; }
+    offered="$(defaults read "$ID" offeredNotes 2>/dev/null || true)"
+    [ "$offered" = 9.0.1 ] || { echo "FAIL: notes offered before updating: '$offered', not '9.0.1'."; exit 1; }
+    echo "PASS: showed the notes of 9.0.1 before and after updating."
     echo "PASS: updated to 9.0.1 and reopened (process $now)."
     [ "${1:-}" = "--keep" ] && KEEP=1
     exit 0

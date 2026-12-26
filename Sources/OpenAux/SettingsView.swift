@@ -29,8 +29,9 @@ final class SettingsWindow: NSObject {
     private var window: NSWindow?
     private let tabs = SettingsTabs()
 
-    /// Opens on `tab`, or where it was left.
-    func show(_ tab: Tab? = nil) {
+    /// Opens on `tab`, or where it was left. `whatsNew` also opens the notes in About.
+    func show(_ tab: Tab? = nil, whatsNew: Bool = false) {
+        if whatsNew || window?.isVisible != true { WhatsNew.shared.isShown = whatsNew }
         willShow?()
         LoginItem.shared.refresh()
         BatteryMonitor.shared.refresh()
@@ -197,6 +198,7 @@ private struct DeviceSettings: View {
 
 private struct AboutSettings: View {
     @ObservedObject private var updates = UpdateChecker.shared
+    @ObservedObject private var whatsNew = WhatsNew.shared
 
     var body: some View {
         Section {
@@ -211,6 +213,15 @@ private struct AboutSettings: View {
         }
         Section {
             SettingRow(L("Updates"), note: updateNote) { updateControl }
+            // One set of notes at a time: the available update's, or else the installed version's.
+            if updates.availableUpdate == nil, !whatsNew.notes.isEmpty {
+                SettingRow(L("What's New")) {
+                    Button(whatsNew.isShown ? L("Hide") : L("Show")) { whatsNew.isShown.toggle() }
+                }
+            }
+            if whatsNew.isShown {
+                ForEach(updates.availableUpdate?.notes ?? whatsNew.notes) { NotesView(notes: $0) }
+            }
             SettingRow(L("User Manual")) {
                 Button(L("Open")) {
                     if let url = Bundle.main.url(forResource: "\(AppInfo.name) User Manual", withExtension: "pdf") {
@@ -242,7 +253,9 @@ private struct AboutSettings: View {
         switch updates.state {
         case .available(_, let page):
             HStack {
-                Button(L("What's New")) { NSWorkspace.shared.open(page) }
+                Button(L("What's New")) {
+                    if updates.availableUpdate?.notes.isEmpty == false { whatsNew.isShown.toggle() } else { NSWorkspace.shared.open(page) }
+                }
                 Button(L("Install Update")) { updates.install() }
                     .buttonStyle(.borderedProminent)
                     .help(L("%@ closes and reopens by itself. Sound can pause for a moment.", AppInfo.name))
@@ -270,6 +283,27 @@ private struct AboutSettings: View {
         case .failed(let message), .installFailed(let message): return message
         case .idle: return L("Checked automatically once a day.")
         }
+    }
+}
+
+/// One version's changes, as a row in the form.
+private struct NotesView: View {
+    let notes: ReleaseNotes
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("Version %@", notes.version)).font(.subheadline).foregroundStyle(.secondary)
+            ForEach(Array(notes.items.enumerated()), id: \.offset) { _, item in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title).fontWeight(.semibold)
+                    Text(item.text).font(.callout).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 2)
     }
 }
 

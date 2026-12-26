@@ -24,7 +24,14 @@ final class UpdateChecker: NSObject, ObservableObject {
     @Published private(set) var state: State = .idle
 
     /// The newest update found, kept while it's being installed.
-    @Published private(set) var availableUpdate: (version: String, page: URL)?
+    @Published private(set) var availableUpdate: Update?
+
+    struct Update {
+        let version: String
+        let page: URL
+        /// What changed since the installed version. Empty if the feed has none; `page` tells it then.
+        let notes: [ReleaseNotes]
+    }
 
     /// Where every version can be downloaded by hand.
     static let downloadPage = AppInfo.repositoryURL.appendingPathComponent("releases/latest")
@@ -37,7 +44,9 @@ final class UpdateChecker: NSObject, ObservableObject {
 
     private override init() {
         super.init()
-        if Demo.isOn, CommandLine.arguments.contains("--update") { found("9.9", page: AppInfo.repositoryURL) }
+        if Demo.isOn, CommandLine.arguments.contains("--update") {
+            found(Update(version: "9.9", page: AppInfo.repositoryURL, notes: WhatsNew.bundled(after: "0", upTo: "9.9")))
+        }
         if Demo.isOn, CommandLine.arguments.contains("--updating") { state = .downloading(0.6) }
     }
 
@@ -83,9 +92,9 @@ final class UpdateChecker: NSObject, ObservableObject {
         if !updater.sessionInProgress { updater.checkForUpdates() }
     }
 
-    private func found(_ version: String, page: URL) {
-        availableUpdate = (version, page)
-        state = .available(version: version, page: page)
+    private func found(_ update: Update) {
+        availableUpdate = update
+        state = .available(version: update.version, page: update.page)
     }
 
     private func fail(_ error: Error) {
@@ -114,14 +123,19 @@ extension UpdateChecker: SPUUserDriver {
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {}
 
     func showUpdateFound(with item: SUAppcastItem, state: SPUUserUpdateState, reply: @escaping (SPUUserUpdateChoice) -> Void) {
-        let page = item.infoURL ?? Self.downloadPage
+        let version = item.displayVersionString
+        let notes = item.itemDescription.map { ReleaseNotes.read(Data($0.utf8), after: AppInfo.version, upTo: version) }
+        let update = Update(version: version, page: item.infoURL ?? Self.downloadPage, notes: notes ?? [])
+        #if UPDATE_TEST
+        UserDefaults.standard.set(update.notes.map(\.version).joined(separator: " "), forKey: "offeredNotes")
+        #endif
         if wantsInstall, !item.isInformationOnlyUpdate {
-            availableUpdate = (item.displayVersionString, page)
+            availableUpdate = update
             reply(.install)
         } else {
             // Ends this check, so a later one can find an even newer version. Install Update starts a new one.
             wantsInstall = false
-            found(item.displayVersionString, page: page)
+            found(update)
             reply(.dismiss)
         }
     }

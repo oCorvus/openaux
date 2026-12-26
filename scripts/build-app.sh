@@ -34,6 +34,7 @@ rsync -a --exclude XPCServices .build/artifacts/sparkle/Sparkle/Sparkle.xcframew
   "$APP/Contents/Frameworks/"
 cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/Sparkle License.txt"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/WhatsNew.json "$APP/Contents/Resources/"
 if [ "${1:-}" = "--demo" ]; then
   # Own bundle ID, so the demo never reads or writes the real app's saved settings.
   ID="$(plutil -extract CFBundleIdentifier raw Resources/Info.plist)"

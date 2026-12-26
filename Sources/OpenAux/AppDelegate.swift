@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        WhatsNew.shared.start()
         statusItem = StatusItemController()
         UpdateChecker.shared.startDailyChecks()
     }
