@@ -93,7 +93,9 @@ else
   serve; sleep 1
 fi
 open "$INSTALLED"
-sleep 1; before="$(running)"
+before=""
+for _ in $(seq 1 100); do before="$(running)"; [ -n "$before" ] && break; sleep 0.1; done
+[ -n "$before" ] || { echo "FAIL: the test copy didn't open."; exit 1; }
 echo "Test copy 9.0.0 is running (process $before). It installs 9.0.1 by itself."
 for _ in $(seq 1 60); do
   now="$(running)"

@@ -16,7 +16,7 @@
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>SUFeedURL</key><string>https://github.com/oCorvus/openaux/releases/latest/download/appcast.xml</string>
-    <key>SUPublicEDKey</key><string>UPDATE_KEY</string>
+    <key>SUPublicEDKey</key><string>jsFQx8jMHo2MMicLc/lm+dm6g1RsEYemlFZUT4osNNs=</string>
     <key>SUEnableAutomaticChecks</key><true/>
     <key>SUAllowsAutomaticUpdates</key><false/>
     <key>NSMicrophoneUsageDescription</key>

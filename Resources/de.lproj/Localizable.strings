@@ -113,7 +113,7 @@
 "Move %@ to your Applications folder first, then try again." = "Bewege %@ zuerst in den Ordner „Programme“ und versuche es dann erneut.";
 "Couldn't install the update. You can download it instead." = "Das Update konnte nicht installiert werden. Du kannst es stattdessen laden.";
 "What's New" = "Neue Funktionen";
-"Install Update" = "Update installieren";
+"Install Update" = "Installieren";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@ wird beendet und automatisch wieder geöffnet. Der Ton kann kurz aussetzen.";
 "Downloading the update…" = "Update wird geladen …";
 "Installing the update…" = "Update wird installiert …";

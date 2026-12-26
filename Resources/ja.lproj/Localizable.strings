@@ -113,7 +113,7 @@
 "Move %@ to your Applications folder first, then try again." = "先に%@を「アプリケーション」フォルダに移動してから、もう一度お試しください。";
 "Couldn't install the update. You can download it instead." = "アップデートをインストールできませんでした。代わりにダウンロードできます。";
 "What's New" = "新機能";
-"Install Update" = "アップデートをインストール";
+"Install Update" = "インストール";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@は自動的に終了して再度開きます。音が一瞬途切れることがあります。";
 "Downloading the update…" = "アップデートをダウンロード中…";
 "Installing the update…" = "アップデートをインストール中…";
