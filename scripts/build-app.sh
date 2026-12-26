@@ -10,7 +10,8 @@ cd "$(dirname "$0")/.."
 
 NAME="$(plutil -extract CFBundleExecutable raw Resources/Info.plist)"
 
-FLAGS=(-c release)
+# Without --disable-keychain, Swift asks to read a saved GitHub login, which these public downloads don't need.
+FLAGS=(--disable-keychain -c release)
 APP="build/$NAME.app"
 if [ "${1:-}" = "--demo" ]; then
   FLAGS+=(-Xswiftc -DAUXBAY_DEMO --build-path .build-demo)
@@ -28,7 +29,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/$NAME"
 # Sparkle installs updates. Its XPC services are left out, because only sandboxed apps need them.
-swift package resolve
+swift package --disable-keychain resolve
 rsync -a --exclude XPCServices .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework \
   "$APP/Contents/Frameworks/"
 cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/Sparkle License.txt"

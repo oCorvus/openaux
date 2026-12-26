@@ -21,6 +21,7 @@ done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, about),
+# "update" and "updating" the About tab when there's a new version (SHOT_LANG=de for another language),
 # "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
 [ $# -gt 0 ] && shots=("$@")
 
@@ -48,6 +49,8 @@ for shot in "${shots[@]}"; do
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README
     tab="${shot#settings-}"; args+=(--settings "${tab%-dark}" --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)")
     [ "$tab" = "${tab%-dark}" ] && args+=(--light) ;; esac
+  case "$shot" in update|updating) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
+    args=(--demo -AppleLanguages "($lang)" --light --settings about "--$shot") ;; esac
   case "$shot" in check-*) mkdir -p build/check; out="build/check/$lang.png"
     args+=(--light --expanded -outputPriority "(demo.90002, demo.90005)") ;; esac
   wallpaper="$DARK"

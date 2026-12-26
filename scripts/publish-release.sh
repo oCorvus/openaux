@@ -12,7 +12,7 @@ REPO="$(plutil -extract SUFeedURL raw Resources/Info.plist | cut -d/ -f4,5)"
 CERT="AuxBay Local Signing"
 fail() { echo "$1" >&2; exit 1; }
 
-swift package resolve >&2 # gets Sparkle's tools
+swift package --disable-keychain resolve >&2 # gets Sparkle's tools
 KEY="$(.build/artifacts/sparkle/Sparkle/bin/generate_keys -p)" || fail "No update key in the login keychain. Restore it from the backup."
 security find-identity -v -p codesigning | grep -q "\"$CERT\"" || fail "No \"$CERT\" certificate. Restore it from the backup."
 [ "$(gh release view "v$VERSION" -R "$REPO" --json isDraft --jq .isDraft)" = true ] || fail "v$VERSION isn't a draft release."

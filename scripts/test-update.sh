@@ -23,6 +23,7 @@ cleanup() {
     for p in $(running); do kill "$p"; done
     rm -rf "${INSTALLED:?}"
     defaults delete "$ID" 2>/dev/null
+    rm -rf "${HOME:?}/Library/Caches/${ID:?}" "${HOME:?}/Library/HTTPStorages/${ID:?}"
   fi
   security delete-keychain "$KEYCHAIN" 2>/dev/null
   rm -rf "${WORK:?}"
@@ -73,6 +74,8 @@ make_copy() { # version, destination
   CODESIGN_KEYCHAIN="$KEYCHAIN" scripts/sign-app.sh "$2" "Update Test"
 }
 make_copy 9.0.0 "$INSTALLED"
+# How macOS recognizes the app it gave permissions to.
+SAME_APP="$(codesign -d --requirements - "$INSTALLED" 2>/dev/null | sed 's/^designated => //')"
 make_copy 9.0.1 "$WORK/$NAME/$NAME Update Test.app"
 mkdir "$WORK/www"
 ditto -c -k --keepParent "$WORK/$NAME" "$WORK/www/update.zip"
@@ -97,6 +100,7 @@ for _ in $(seq 1 60); do
   version="$(plutil -extract CFBundleVersion raw "$INSTALLED/Contents/Info.plist" 2>/dev/null || true)"
   if [ "$version" = 9.0.1 ] && [ -n "$now" ] && [ "$now" != "$before" ]; then
     codesign --verify --deep --strict "$INSTALLED"
+    codesign --verify -R="$SAME_APP" "$INSTALLED" || { echo "FAIL: macOS sees another app, so permissions would be lost."; exit 1; }
     echo "PASS: updated to 9.0.1 and reopened (process $now)."
     [ "${1:-}" = "--keep" ] && KEEP=1
     exit 0

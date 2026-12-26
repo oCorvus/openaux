@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="$1" ZIP="$2" URL="$3" PAGE="$4"; shift 4
-swift package resolve >&2 # gets Sparkle's tools
+swift package --disable-keychain resolve >&2 # gets Sparkle's tools
 SIGNATURE="$(.build/artifacts/sparkle/Sparkle/bin/sign_update "$@" "$ZIP")" # sparkle:edSignature="…" length="…"
 [[ "$SIGNATURE" == *edSignature=*length=* ]] || { echo "could not sign $ZIP" >&2; exit 1; }
 cat <<XML
