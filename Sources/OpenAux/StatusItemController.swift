@@ -48,19 +48,15 @@ final class StatusItemController: NSObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] volume, muted, canSet in
                 // Outputs without a volume control (HDMI, many interfaces) report 0 but aren't silent.
-                self?.updateIcon(dimmed: muted || (canSet && volume == 0))
+                self?.updateIcon(silent: muted || (canSet && volume == 0))
             }
             .store(in: &cancellables)
     }
 
-    /// Menu bar icon: mixer faders, so it's distinct from Apple's speaker. Dimmed when muted.
-    static let iconName = "slider.vertical.3"
-
-    private func updateIcon(dimmed: Bool) {
-        let image = NSImage(systemSymbolName: Self.iconName, accessibilityDescription: AppInfo.name)
-        image?.isTemplate = true
-        statusItem.button?.image = image
-        statusItem.button?.appearsDisabled = dimmed
+    /// Dimmed, with the faders down, when muted or at zero.
+    private func updateIcon(silent: Bool) {
+        statusItem.button?.image = MenuBarIcon.image(silent: silent)
+        statusItem.button?.appearsDisabled = silent
     }
 
     /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).
