@@ -9,12 +9,21 @@ enum MenuBarIcon {
     private static let columns: [CGFloat] = [2, 7, 12, 17]
     private static let track = (top: CGFloat(2), width: CGFloat(1), height: CGFloat(11.5))
     private static let cap = NSSize(width: 4, height: 2.5)
-    private static let playing: [CGFloat] = [5, 3, 7, 4], silent: [CGFloat] = [9.5, 9.5, 9.5, 9.5] // tops of the caps
+    private static let playing: [CGFloat] = [5, 3, 7, 4], silent: CGFloat = 9.5 // tops of the caps
 
-    static func image(silent isSilent: Bool) -> NSImage {
+    /// How macOS shows an icon that `appearsDisabled`.
+    private static let dimmedOpacity: CGFloat = 0.4
+
+    /// `down` goes from 0 (playing) to 1 (silent). With `dimmed`, the icon fades along with it.
+    static func image(down: CGFloat, dimmed: Bool = false) -> NSImage {
         let image = NSImage(size: size, flipped: true) { _ in
+            let context = NSGraphicsContext.current?.cgContext
+            context?.setAlpha(dimmed ? 1 - down * (1 - dimmedOpacity) : 1)
+            context?.beginTransparencyLayer(auxiliaryInfo: nil) // caps and tracks fade as one
+            defer { context?.endTransparencyLayer() }
             NSColor.black.setFill()
-            for (x, y) in zip(columns, isSilent ? silent : playing) {
+            for (x, top) in zip(columns, playing) {
+                let y = top + (silent - top) * down
                 NSBezierPath(roundedRect: NSRect(x: x - track.width / 2, y: track.top, width: track.width, height: track.height),
                              xRadius: track.width / 2, yRadius: track.width / 2).fill()
                 NSBezierPath(roundedRect: NSRect(x: x - cap.width / 2, y: y, width: cap.width, height: cap.height),

@@ -188,7 +188,7 @@ private struct SampleDesktop: View {
             }
             .padding(.trailing, 8)
             .frame(maxWidth: .infinity)
-            Image(nsImage: MenuBarIcon.image(silent: Demo.isMuted || Demo.volume == 0))
+            Image(nsImage: MenuBarIcon.image(down: Demo.isMuted || Demo.volume == 0 ? 1 : 0))
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Capsule().fill(barColor.opacity(0.22)))
             HStack(spacing: 18) {
