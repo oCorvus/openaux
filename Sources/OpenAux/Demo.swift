@@ -188,7 +188,7 @@ private struct SampleDesktop: View {
             }
             .padding(.trailing, 8)
             .frame(maxWidth: .infinity)
-            Image(systemName: StatusItemController.iconName)
+            Image(systemName: MenuBarIcon.symbolName)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Capsule().fill(barColor.opacity(0.22)))
             HStack(spacing: 18) {
