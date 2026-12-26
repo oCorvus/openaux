@@ -18,8 +18,8 @@ enum MenuBarIcon {
     private static let offset: CGFloat = -0.04, spacing: CGFloat = 4.37, lineWidth: CGFloat = 1.2
     private static let bottom: CGFloat = 0.96, height: CGFloat = 11.6
     private static let knob = CGSize(width: 3.2, height: 4.5), knobLine: CGFloat = 0.875
-    /// Track showing under the knobs, as under the symbol's own lowest ones. With none, they look like lollipops.
-    private static let gap: CGFloat = 1.7
+    /// Track showing under the knobs. With none, they look like lollipops.
+    private static let gap: CGFloat = 1
 
     private static func fadersDown(size: NSSize) -> NSImage {
         let image = NSImage(size: size, flipped: false) { rect in
