@@ -3,13 +3,13 @@ import AppKit
 /// The menu bar icon: the four faders of the app icon, at the same heights. When nothing can be heard, they're all down.
 enum MenuBarIcon {
     /// As tall as Apple's `slider.vertical.3` in the menu bar and aligned like it.
-    private static let size = NSSize(width: 17, height: 14), alignment = NSRect(x: 0, y: 1.5, width: 17, height: 9)
+    private static let size = NSSize(width: 19, height: 14), alignment = NSRect(x: 0, y: 1.5, width: 19, height: 9)
 
-    // In points from the top left. Everything falls on whole Retina pixels, so it stays sharp.
-    private static let columns: [CGFloat] = [1.75, 6.25, 10.75, 15.25]
-    private static let track = (top: CGFloat(2), width: CGFloat(0.5), height: CGFloat(11.5))
-    private static let cap = NSSize(width: 3.5, height: 2.5)
-    private static let playing: [CGFloat] = [5, 3, 7.5, 4], silent: [CGFloat] = [9.5, 9.5, 9.5, 9.5] // tops of the caps
+    // In points from the top left. Everything falls on whole Retina pixels, and nearly everything on whole points, so it stays sharp.
+    private static let columns: [CGFloat] = [2, 7, 12, 17]
+    private static let track = (top: CGFloat(2), width: CGFloat(1), height: CGFloat(11.5))
+    private static let cap = NSSize(width: 4, height: 2.5)
+    private static let playing: [CGFloat] = [5, 3, 7, 4], silent: [CGFloat] = [9.5, 9.5, 9.5, 9.5] // tops of the caps
 
     static func image(silent isSilent: Bool) -> NSImage {
         let image = NSImage(size: size, flipped: true) { _ in
