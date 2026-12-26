@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "macOS hat zurück zu %@ gewechselt.";
 "Sound seems stuck. Try Reset Audio." = "Der Ton scheint zu hängen. Versuche „Audio zurücksetzen“.";
 "No sound reaching your output. Reconnecting…" = "Es kommt kein Ton bei der Ausgabe an. Verbindung wird erneuert …";
-"No published releases to check yet." = "Es gibt noch keine veröffentlichten Versionen.";
-"GitHub didn't answer (error %@). Try again later." = "GitHub hat nicht geantwortet (Fehler %@). Versuche es später erneut.";
-"Couldn't reach GitHub. Check your connection." = "GitHub ist nicht erreichbar. Prüfe deine Internetverbindung.";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "Der Ton der App konnte nicht erfasst werden (%1$@). Erlaube %2$@ unter Systemeinstellungen › Datenschutz & Sicherheit › Aufnahme von Bildschirm & Systemaudio.";
 "Couldn't create the routing device (%@)." = "Das Gerät zum Umleiten konnte nicht erstellt werden (%@).";
 "Couldn't set up audio playback (%@)." = "Die Audiowiedergabe konnte nicht eingerichtet werden (%@).";
@@ -112,6 +109,14 @@
 "Check Now" = "Jetzt prüfen";
 "Version %@ is available." = "Version %@ ist verfügbar.";
 "Download" = "Laden";
+"Couldn't check for updates. Try again later." = "Nach Updates konnte nicht gesucht werden. Versuche es später erneut.";
+"Move %@ to your Applications folder first, then try again." = "Bewege %@ zuerst in den Ordner „Programme“ und versuche es dann erneut.";
+"Couldn't install the update. You can download it instead." = "Das Update konnte nicht installiert werden. Du kannst es stattdessen laden.";
+"What's New" = "Neue Funktionen";
+"Install Update" = "Installieren";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "%@ wird beendet und automatisch wieder geöffnet. Der Ton kann kurz aussetzen.";
+"Downloading the update…" = "Update wird geladen …";
+"Installing the update…" = "Update wird installiert …";
 "Feedback" = "Feedback";
 "Report a problem or share an idea" = "Problem melden oder Idee vorschlagen";
 "No account needed. Opens a short form in your browser." = "Kein Account nötig. Öffnet ein kurzes Formular im Browser.";

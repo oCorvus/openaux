@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # lets a version tag (e.g. v1.0.0) publish a GitHub Release
+  contents: write # lets a version tag (e.g. v1.0.0) draft a GitHub Release
 
 jobs:
   build:
@@ -27,7 +27,7 @@ jobs:
           V="${GITHUB_REF_NAME#v}"
           [ -s "docs/release-notes/$V.md" ] || { echo "Patch notes missing: docs/release-notes/$V.md"; exit 1; }
           plutil -replace CFBundleShortVersionString -string "$V" Resources/Info.plist
-          plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" Resources/Info.plist
+          plutil -replace CFBundleVersion -string "$V" Resources/Info.plist # what the updater compares
       - name: Check for private info
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
@@ -45,6 +45,8 @@ jobs:
           codesign --verify --deep --strict "build/$NAME.app"
       - name: Compile screenshot (demo) build
         run: swift build -c release -Xswiftc -DAUXBAY_DEMO --build-path .build-demo
+      - name: Test updating
+        run: scripts/test-update.sh
       - name: Check app icon
         run: ls -la "build/$NAME.app/Contents/Resources/" && test -f "build/$NAME.app/Contents/Resources/AppIcon.icns"
       - name: Show icon appearances
@@ -63,7 +65,9 @@ jobs:
         with:
           name: ${{ env.NAME }}
           path: build/${{ env.NAME }}.zip
-      - name: Publish release
+      # A draft, because the certificate and update key stay on the maintainer's Mac: scripts/publish-release.sh
+      # signs it there and makes it public.
+      - name: Draft release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,4 +77,4 @@ jobs:
             echo; echo "## Download"; echo
             echo "**[Download $NAME for Mac](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$NAME.zip)** (macOS 14.2 or later)"$'\n\n'"Unzip it, drag $NAME to Applications and open it. The first time, macOS blocks it because it isn't notarized: click Done, then open System Settings › Privacy & Security and click Open Anyway. The Installation Instructions PDF in the download walks you through it."
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" "build/$NAME.zip" --title "$NAME ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --draft "build/$NAME.zip" --title "$NAME ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"

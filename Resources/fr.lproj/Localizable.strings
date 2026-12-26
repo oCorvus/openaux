@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "macOS est revenu à %@.";
 "Sound seems stuck. Try Reset Audio." = "Le son semble bloqué. Essayez « Réinitialiser l’audio ».";
 "No sound reaching your output. Reconnecting…" = "Aucun son n’arrive à la sortie. Reconnexion…";
-"No published releases to check yet." = "Aucune version n’a encore été publiée.";
-"GitHub didn't answer (error %@). Try again later." = "GitHub n’a pas répondu (erreur %@). Réessayez plus tard.";
-"Couldn't reach GitHub. Check your connection." = "Impossible de joindre GitHub. Vérifiez votre connexion.";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "Impossible de capter le son de l’app (%1$@). Dans Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système, autorisez %2$@.";
 "Couldn't create the routing device (%@)." = "Impossible de créer l’appareil de routage (%@).";
 "Couldn't set up audio playback (%@)." = "Impossible de préparer la lecture audio (%@).";
@@ -112,6 +109,14 @@
 "Check Now" = "Vérifier";
 "Version %@ is available." = "La version %@ est disponible.";
 "Download" = "Télécharger";
+"Couldn't check for updates. Try again later." = "Impossible de rechercher des mises à jour. Réessayez plus tard.";
+"Move %@ to your Applications folder first, then try again." = "Placez d’abord %@ dans votre dossier Applications, puis réessayez.";
+"Couldn't install the update. You can download it instead." = "Impossible d’installer la mise à jour. Vous pouvez la télécharger.";
+"What's New" = "Nouveautés";
+"Install Update" = "Installer";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "%@ se ferme et se rouvre automatiquement. Le son peut s’interrompre un instant.";
+"Downloading the update…" = "Téléchargement de la mise à jour…";
+"Installing the update…" = "Installation de la mise à jour…";
 "Feedback" = "Commentaires";
 "Report a problem or share an idea" = "Signaler un problème ou proposer une idée";
 "No account needed. Opens a short form in your browser." = "Aucun compte nécessaire. Ouvre un court formulaire dans le navigateur.";

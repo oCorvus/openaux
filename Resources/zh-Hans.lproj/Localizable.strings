@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "macOS 已切换回 %@。";
 "Sound seems stuck. Try Reset Audio." = "声音似乎卡住了。请尝试“重置音频”。";
 "No sound reaching your output. Reconnecting…" = "输出设备没有声音。正在重新连接…";
-"No published releases to check yet." = "尚未发布任何版本。";
-"GitHub didn't answer (error %@). Try again later." = "GitHub 没有响应（错误 %@）。请稍后再试。";
-"Couldn't reach GitHub. Check your connection." = "无法连接到 GitHub。请检查网络连接。";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "无法采集该 App 的音频（%1$@）。请在“系统设置”›“隐私与安全性”›“录屏与系统录音”中允许 %2$@。";
 "Couldn't create the routing device (%@)." = "无法创建路由设备（%@）。";
 "Couldn't set up audio playback (%@)." = "无法设置音频播放（%@）。";
@@ -112,6 +109,14 @@
 "Check Now" = "立即检查";
 "Version %@ is available." = "版本 %@ 可用。";
 "Download" = "下载";
+"Couldn't check for updates. Try again later." = "无法检查更新。请稍后再试。";
+"Move %@ to your Applications folder first, then try again." = "请先将 %@ 移到“应用程序”文件夹，然后再试一次。";
+"Couldn't install the update. You can download it instead." = "无法安装更新。你可以改为手动下载。";
+"What's New" = "新功能";
+"Install Update" = "安装更新";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "%@ 会自动退出并重新打开。声音可能会短暂中断。";
+"Downloading the update…" = "正在下载更新…";
+"Installing the update…" = "正在安装更新…";
 "Feedback" = "反馈";
 "Report a problem or share an idea" = "报告问题或提出想法";
 "No account needed. Opens a short form in your browser." = "无需帐户。在浏览器中打开简短的表单。";
