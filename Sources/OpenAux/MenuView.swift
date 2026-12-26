@@ -181,13 +181,30 @@ struct MenuView: View {
         "\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
+    /// One wave for each third of the slider and none at zero. The slash is only for mute.
+    private var speakerSymbol: String {
+        if audio.isMuted { return "speaker.slash.fill" }
+        // Outputs without a volume control (HDMI, many interfaces) report 0 but play at full volume.
+        guard audio.canSetVolume else { return "speaker.wave.3.fill" }
+        switch audio.volume {
+        case ...0: return "speaker.fill"
+        case ..<(1 / 3): return "speaker.wave.1.fill"
+        case ..<(2 / 3): return "speaker.wave.2.fill"
+        default: return "speaker.wave.3.fill"
+        }
+    }
+
     private var volumeRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) { // the slider starts where the app sliders do
             Button {
                 audio.toggleMute()
             } label: {
-                Image(systemName: audio.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .frame(width: 18)
+                // As large as Control Center's. The width is fixed for the widest icon and the speaker stays at
+                // the left, so neither it nor the slider moves when the waves change.
+                Image(systemName: speakerSymbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(width: 24, height: 22, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             Slider(
@@ -854,7 +871,8 @@ private struct WindowFitter: NSViewRepresentable {
 /// Rounded panel like macOS 26's Control Center: Liquid Glass where available, otherwise a material.
 struct PanelBackground: ViewModifier {
     let enabled: Bool
-    private let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+    /// The same corners as macOS 26's own menu bar menus (Wi-Fi, Battery), measured from screenshots.
+    private let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
     /// Room for the shadow inside the transparent window. It has to fade out completely before the window
     /// ends, or its cut-off edge shows as a faint grey rectangle. Less at the top, where the window
     /// reaches over the menu bar and the shadow is weakest.

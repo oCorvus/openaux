@@ -274,7 +274,7 @@ final class AudioManager: ObservableObject {
             // Sample data only; nothing below touches real audio.
             devices = Demo.outputs; inputDevices = Demo.inputs
             defaultID = Demo.defaultOutput; defaultInputID = Demo.defaultInput
-            volume = 0.65; canSetVolume = true; isMuted = false
+            volume = Demo.volume; canSetVolume = true; isMuted = Demo.isMuted
             pinned = Demo.pinned; connectingAddress = Demo.connecting
             hiddenUIDs = []; hideVirtualDevices = true; keepChosenOutput = true; keepMicOnUIDs = []
             if CommandLine.arguments.contains("--stuck") { // preview of the inline Reset Audio button

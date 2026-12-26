@@ -58,6 +58,9 @@ final class StatusItemController: NSObject {
         statusItem.button?.appearsDisabled = dimmed
     }
 
+    /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).
+    static let menuBarGap: CGFloat = 4
+
     @objc private func toggle() {
         panel.isVisible ? close() : open()
     }
@@ -66,16 +69,16 @@ final class StatusItemController: NSObject {
         guard let button = statusItem.button, let buttonWindow = button.window else { return }
         let buttonFrame = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
         let screen = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
-        // Never taller than this screen (above the Dock), with the same 6 pt below as above.
-        let height = buttonFrame.minY - screen.minY - 12
+        // Never taller than this screen (above the Dock), with 6 pt left below.
+        let height = buttonFrame.minY - screen.minY - Self.menuBarGap - 6
         if room.height != height { room.height = height }
         panel.contentView?.layoutSubtreeIfNeeded()
         let size = panel.contentView?.fittingSize ?? panel.frame.size
         var x = buttonFrame.midX - size.width / 2
-        // The visible panel sits inside its shadow margins, 6 pt from the menu bar and the screen edges.
+        // The visible panel sits inside its shadow margins, 6 pt from the screen edges.
         let margins = PanelBackground.margins
         x = min(max(x, screen.minX - margins.leading + 6), screen.maxX - size.width + margins.trailing - 6)
-        let y = buttonFrame.minY - size.height + margins.top - 6
+        let y = buttonFrame.minY - size.height + margins.top - Self.menuBarGap
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
         room.openings += 1

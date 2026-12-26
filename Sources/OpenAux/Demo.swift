@@ -7,7 +7,8 @@ import SwiftUI
 /// which passes -DAUXBAY_DEMO). Release builds get the stub below, so users never ship it.
 /// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded] [--short]`, or with
 /// `--settings general|devices|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
-/// `--update` previews an available update, `--boost` boosted app sliders.
+/// `--update` previews an available update, `--boost` boosted app sliders,
+/// `-volume 0.2` and `--muted` the main volume.
 /// Shows the real menu UI filled with sample devices and apps covering every icon and badge.
 /// It touches no audio at all: no Core Audio reads for devices, no routes, no listeners, no saved settings.
 /// Runs alongside a normal OpenAux (the single-instance check is skipped) and quits when its window closes.
@@ -93,6 +94,8 @@ enum Demo {
         AudioApp(bundleID: "com.hnc.Discord", name: "Discord", processObjectIDs: [], isPlaying: true, outputDeviceIDs: [speakers]),
     ]
     static let targets: [String: RouteTarget] = ["com.avid.ProTools": .device(outputs[0].uid)]
+    static let volume = UserDefaults.standard.object(forKey: "volume") == nil ? 0.65 : UserDefaults.standard.float(forKey: "volume")
+    static let isMuted = CommandLine.arguments.contains("--muted")
     /// `--boost` turns on Allow volume boost, with apps below, at and above 100%.
     static let boost = CommandLine.arguments.contains("--boost")
     static let volumes: [String: Float] = boost
@@ -155,7 +158,7 @@ private struct SampleDesktop: View {
 
     var body: some View {
         MenuView(audio: AudioManager.shared, isPanel: true, room: Demo.room)
-            .padding(.top, barHeight + 6 - PanelBackground.margins.top)
+            .padding(.top, barHeight + StatusItemController.menuBarGap - PanelBackground.margins.top)
             .padding(.bottom, 28 - PanelBackground.margins.bottom)
             .frame(width: Self.width)
             .overlay(alignment: .top) { menuBar }
@@ -225,7 +228,7 @@ enum Demo {
     static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
-    static let boost = false
+    static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }
     static func showWindow() -> NSWindow? { nil }
