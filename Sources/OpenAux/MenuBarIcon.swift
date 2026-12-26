@@ -18,17 +18,21 @@ enum MenuBarIcon {
     private static let offset: CGFloat = -0.04, spacing: CGFloat = 4.37, lineWidth: CGFloat = 1.2
     private static let bottom: CGFloat = 0.96, height: CGFloat = 11.6
     private static let knob = CGSize(width: 3.2, height: 4.5), knobLine: CGFloat = 0.875
+    /// Track showing under the knobs, as under the symbol's own lowest ones. With none, they look like lollipops.
+    private static let gap: CGFloat = 1.7
 
     private static func fadersDown(size: NSSize) -> NSImage {
         let image = NSImage(size: size, flipped: false) { rect in
             NSColor.black.set()
             for column in -1...1 {
                 let x = rect.midX + offset + CGFloat(column) * spacing
-                let trackBottom = bottom + knob.height - knobLine / 2 // inside the knob's line, so they join
-                NSBezierPath(roundedRect: NSRect(x: x - lineWidth / 2, y: trackBottom,
-                                                 width: lineWidth, height: bottom + height - trackBottom),
-                             xRadius: lineWidth / 2, yRadius: lineWidth / 2).fill()
-                let ring = NSRect(x: x - knob.width / 2, y: bottom, width: knob.width, height: knob.height)
+                let knobBottom = bottom + gap, knobTop = knobBottom + knob.height
+                // Both pieces end inside the knob's line, so they join it and the knob stays hollow.
+                for (from, to) in [(bottom, knobBottom + knobLine / 2), (knobTop - knobLine / 2, bottom + height)] {
+                    NSBezierPath(roundedRect: NSRect(x: x - lineWidth / 2, y: from, width: lineWidth, height: to - from),
+                                 xRadius: lineWidth / 2, yRadius: lineWidth / 2).fill()
+                }
+                let ring = NSRect(x: x - knob.width / 2, y: knobBottom, width: knob.width, height: knob.height)
                     .insetBy(dx: knobLine / 2, dy: knobLine / 2)
                 let path = NSBezierPath(roundedRect: ring, xRadius: ring.width / 2, yRadius: ring.width / 2)
                 path.lineWidth = knobLine
