@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "O macOS voltou para %@.";
 "Sound seems stuck. Try Reset Audio." = "O som parece travado. Tente “Redefinir áudio”.";
 "No sound reaching your output. Reconnecting…" = "O som não está chegando à saída. Reconectando…";
-"No published releases to check yet." = "Ainda não há versões publicadas.";
-"GitHub didn't answer (error %@). Try again later." = "O GitHub não respondeu (erro %@). Tente mais tarde.";
-"Couldn't reach GitHub. Check your connection." = "Não foi possível acessar o GitHub. Verifique sua conexão.";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "Não foi possível capturar o áudio do app (%1$@). Em Ajustes do Sistema › Privacidade e Segurança › Gravação do Áudio do Sistema e da Tela, permita o %2$@.";
 "Couldn't create the routing device (%@)." = "Não foi possível criar o dispositivo de roteamento (%@).";
 "Couldn't set up audio playback (%@)." = "Não foi possível preparar a reprodução de áudio (%@).";
@@ -112,6 +109,14 @@
 "Check Now" = "Verificar Agora";
 "Version %@ is available." = "A versão %@ está disponível.";
 "Download" = "Baixar";
+"Couldn't check for updates. Try again later." = "Não foi possível buscar atualizações. Tente mais tarde.";
+"Move %@ to your Applications folder first, then try again." = "Primeiro mova o %@ para a pasta Aplicativos e tente novamente.";
+"Couldn't install the update. You can download it instead." = "Não foi possível instalar a atualização. Você pode baixá-la.";
+"What's New" = "Novidades";
+"Install Update" = "Instalar";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "O %@ fecha e abre novamente sozinho. O som pode pausar por um instante.";
+"Downloading the update…" = "Baixando a atualização…";
+"Installing the update…" = "Instalando a atualização…";
 "Feedback" = "Comentários";
 "Report a problem or share an idea" = "Relatar um problema ou sugerir uma ideia";
 "No account needed. Opens a short form in your browser." = "Não é preciso ter conta. Abre um formulário curto no navegador.";

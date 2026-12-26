@@ -48,7 +48,7 @@
 3. macOS blocks it the first time, because it isn't notarized with a paid Apple Developer account. Click **Done**, then open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. Confirm with your password.
 4. The first time you route or change the volume of an app, macOS asks to allow **audio recording**. OpenAux needs this to reroute an app's sound. Nothing is recorded or sent anywhere. It asks for **Bluetooth** only if you choose to keep a Bluetooth device in the list.
 
-macOS may ask for these again after you install a new version.
+You only do this once. Later versions install from inside OpenAux: when a blue dot appears on the gear, click it, then **Install Update**.
 
 OpenAux lives in the menu bar (the faders icon). If a full menu bar hides it, open OpenAux again from Spotlight or Finder to get a window.
 
@@ -82,7 +82,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - Compact panel that looks and feels like Control Center, in Light and Dark Mode. Collapse any section you don't use. It always fits your screen: the lists scroll if they need to, and Settings has its own window.
 - Open at login.
 - Speaks English, Spanish, German, French, Japanese, Simplified Chinese and Brazilian Portuguese, following your Mac's language.
-- Check for updates in Settings, plus a quiet daily check that puts a blue dot on the gear when a new version is out.
+- **One-click updates**: a quiet daily check puts a blue dot on the gear when a new version is out. Click **Install Update** and OpenAux updates itself and reopens. It never installs anything without asking.
 
 ### More screenshots
 
@@ -156,4 +156,4 @@ sudo killall coreaudiod
 
 ## License
 
-GPL-3.0. You can use, study, share and modify OpenAux freely. Any modified version you distribute must also be open source under the same licence.
+GPL-3.0, with [Sparkle](https://sparkle-project.org) (MIT licence) for updates. You can use, study, share and modify OpenAux freely. Any modified version you distribute must also be open source under the same licence.

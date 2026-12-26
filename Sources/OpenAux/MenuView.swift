@@ -54,7 +54,7 @@ struct MenuView: View {
     private var footer: some View {
         HStack {
             FooterButton(help: updates.availableUpdate.map { L("Version %@ is available.", $0.version) } ?? L("Settings")) {
-                // The update's download button is in About, so the dot leads straight to it.
+                // The update's Install button is in About, so the dot leads straight to it.
                 SettingsWindow.shared.show(updates.availableUpdate == nil ? nil : .about)
             } label: {
                 Image(systemName: "gearshape")

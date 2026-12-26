@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "macOSが%@に戻しました。";
 "Sound seems stuck. Try Reset Audio." = "音が止まっているようです。「オーディオをリセット」をお試しください。";
 "No sound reaching your output. Reconnecting…" = "出力先に音が届いていません。再接続中…";
-"No published releases to check yet." = "公開済みのバージョンはまだありません。";
-"GitHub didn't answer (error %@). Try again later." = "GitHubから応答がありません（エラー%@）。後でもう一度お試しください。";
-"Couldn't reach GitHub. Check your connection." = "GitHubに接続できませんでした。接続を確認してください。";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "アプリの音声を取り込めませんでした（%1$@）。「システム設定」›「プライバシーとセキュリティ」›「画面収録とシステムオーディオ録音」で%2$@を許可してください。";
 "Couldn't create the routing device (%@)." = "ルーティング用デバイスを作成できませんでした（%@）。";
 "Couldn't set up audio playback (%@)." = "オーディオ再生を準備できませんでした（%@）。";
@@ -112,6 +109,14 @@
 "Check Now" = "今すぐ確認";
 "Version %@ is available." = "バージョン%@を利用できます。";
 "Download" = "ダウンロード";
+"Couldn't check for updates. Try again later." = "アップデートを確認できませんでした。後でもう一度お試しください。";
+"Move %@ to your Applications folder first, then try again." = "先に%@を「アプリケーション」フォルダに移動してから、もう一度お試しください。";
+"Couldn't install the update. You can download it instead." = "アップデートをインストールできませんでした。代わりにダウンロードできます。";
+"What's New" = "新機能";
+"Install Update" = "インストール";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "%@は自動的に終了して再度開きます。音が一瞬途切れることがあります。";
+"Downloading the update…" = "アップデートをダウンロード中…";
+"Installing the update…" = "アップデートをインストール中…";
 "Feedback" = "フィードバック";
 "Report a problem or share an idea" = "問題を報告、アイデアを提案";
 "No account needed. Opens a short form in your browser." = "アカウントは不要です。ブラウザで短いフォームを開きます。";

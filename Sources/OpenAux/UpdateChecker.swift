@@ -1,76 +1,178 @@
 import Foundation
+import Sparkle
 
-/// Checks GitHub Releases for a newer version. Manual from the menu, plus a quiet check at most
-/// once a day that only speaks up when an update exists. Failures (offline, private repo, no
-/// releases yet) are silent for the quiet check and a short message for the manual one.
+/// Finds and installs new versions with Sparkle (https://sparkle-project.org), shown in Settings › About instead of
+/// Sparkle's own windows. A quiet check once a day only speaks up when there is an update. Nothing is downloaded or
+/// installed until the user clicks Install Update; then OpenAux updates itself and reopens.
+/// Sparkle only installs an update signed with our update key (SUPublicEDKey in Info.plist).
 @MainActor
-final class UpdateChecker: ObservableObject {
+final class UpdateChecker: NSObject, ObservableObject {
     static let shared = UpdateChecker()
 
     enum State: Equatable {
         case idle, checking
         case upToDate
-        case available(version: String, url: URL)
+        case available(version: String, page: URL)
+        /// From 0 to 1, or nil until the size is known.
+        case downloading(Double?)
+        case installing
         case failed(String)
+        /// The check worked, the update didn't: offer the download page instead.
+        case installFailed(String)
     }
 
     @Published private(set) var state: State = .idle
 
-    var availableUpdate: (version: String, url: URL)? {
-        if case let .available(v, u) = state { return (v, u) }
-        return nil
+    /// The newest update found, kept while it's being installed.
+    @Published private(set) var availableUpdate: (version: String, page: URL)?
+
+    /// Where every version can be downloaded by hand.
+    static let downloadPage = AppInfo.repositoryURL.appendingPathComponent("releases/latest")
+
+    private lazy var updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: self, delegate: self)
+    private var isStarted = false
+    private var wantsInstall = false
+    private var expectedBytes: UInt64 = 0
+    private var receivedBytes: UInt64 = 0
+
+    private override init() {
+        super.init()
+        if Demo.isOn, CommandLine.arguments.contains("--update") { found("9.9", page: AppInfo.repositoryURL) }
+        if Demo.isOn, CommandLine.arguments.contains("--updating") { state = .downloading(0.6) }
     }
 
-    private init() {
-        if Demo.isOn, CommandLine.arguments.contains("--update") { state = .available(version: "9.9", url: AppInfo.repositoryURL) }
-    }
-
-    private let lastCheckKey = "lastUpdateCheck"
-    private var timer: Timer?
-
-    /// Checks now if a day has passed, then keeps checking while OpenAux stays open (e.g. for weeks with Open at login).
+    /// Starts Sparkle, which checks once a day while OpenAux stays open (e.g. for weeks with Open at login).
     func startDailyChecks() {
-        checkDaily()
-        timer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in
-            Task { @MainActor in UpdateChecker.shared.checkDaily() }
-        }
-    }
-
-    func checkDaily() {
-        let last = UserDefaults.standard.object(forKey: lastCheckKey) as? Date ?? .distantPast
-        guard Date().timeIntervalSince(last) > 24 * 3600 else { return }
-        Task { await check(quiet: true) }
-    }
-
-    func check(quiet: Bool = false) async {
-        guard state != .checking else { return }
-        let previous = state
-        if !quiet { state = .checking }
-        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(AppInfo.repository)/releases/latest")!)
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = 15
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            // Only once GitHub answered: being offline at login shouldn't use up the day's check.
-            UserDefaults.standard.set(Date(), forKey: lastCheckKey)
-            guard status == 200 else {
-                let message = status == 404 ? L("No published releases to check yet.")
-                    : L("GitHub didn't answer (error %@). Try again later.", status)
-                state = quiet ? previous : .failed(message)
-                return
-            }
-            struct Release: Decodable { let tag_name: String; let html_url: String }
-            let release = try JSONDecoder().decode(Release.self, from: data)
-            let latest = release.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-            if latest.compare(AppInfo.version, options: .numeric) == .orderedDescending,
-               let url = URL(string: release.html_url) {
-                state = .available(version: latest, url: url)
-            } else {
-                state = quiet ? previous : .upToDate
-            }
+            try updater.start()
+            isStarted = true
+            #if UPDATE_TEST
+            install() // scripts/test-update.sh
+            #endif
         } catch {
-            state = quiet ? previous : .failed(L("Couldn't reach GitHub. Check your connection."))
+            NSLog("Updates are off: %@", error.localizedDescription) // e.g. a build without an update key
         }
+    }
+
+    func check() {
+        guard !isBusy else { return }
+        wantsInstall = false
+        begin(.checking)
+    }
+
+    func install() {
+        guard !isBusy else { return }
+        wantsInstall = true
+        begin(.downloading(nil))
+    }
+
+    private var isBusy: Bool {
+        switch state {
+        case .checking, .downloading, .installing: return true
+        default: return false
+        }
+    }
+
+    private func begin(_ newState: State) {
+        guard isStarted else {
+            state = .failed(L("Couldn't check for updates. Try again later."))
+            return
+        }
+        state = newState
+        // If a quiet check is running, ours starts when it's done (see didFinishUpdateCycleFor).
+        if !updater.sessionInProgress { updater.checkForUpdates() }
+    }
+
+    private func found(_ version: String, page: URL) {
+        availableUpdate = (version, page)
+        state = .available(version: version, page: page)
+    }
+
+    private func fail(_ error: Error) {
+        let installing = wantsInstall
+        wantsInstall = false
+        let code = (error as NSError).domain == SUSparkleErrorDomain ? (error as NSError).code : 0
+        switch code {
+        case Int(SUError.runningTranslocated.rawValue), Int(SUError.runningFromDiskImageError.rawValue):
+            state = .failed(L("Move %@ to your Applications folder first, then try again.", AppInfo.name))
+        case Int(SUError.installationCanceledError.rawValue): // e.g. the password prompt was cancelled
+            state = availableUpdate.map { .available(version: $0.version, page: $0.page) } ?? .idle
+        default:
+            state = installing ? .installFailed(L("Couldn't install the update. You can download it instead."))
+                : .failed(L("Couldn't check for updates. Try again later."))
+        }
+    }
+}
+
+/// What Sparkle tells and asks the user. Every answer comes from the click already made in Settings.
+extension UpdateChecker: SPUUserDriver {
+    // Not asked: daily checks are set in Info.plist (SUEnableAutomaticChecks).
+    func show(_ request: SPUUpdatePermissionRequest, reply: @escaping (SUUpdatePermissionResponse) -> Void) {
+        reply(SUUpdatePermissionResponse(automaticUpdateChecks: true, sendSystemProfile: false))
+    }
+
+    func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {}
+
+    func showUpdateFound(with item: SUAppcastItem, state: SPUUserUpdateState, reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        let page = item.infoURL ?? Self.downloadPage
+        if wantsInstall, !item.isInformationOnlyUpdate {
+            availableUpdate = (item.displayVersionString, page)
+            reply(.install)
+        } else {
+            // Ends this check, so a later one can find an even newer version. Install Update starts a new one.
+            wantsInstall = false
+            found(item.displayVersionString, page: page)
+            reply(.dismiss)
+        }
+    }
+
+    func showUpdateReleaseNotes(with downloadData: SPUDownloadData) {}
+    func showUpdateReleaseNotesFailedToDownloadWithError(_ error: Error) {}
+
+    func showUpdateNotFoundWithError(_ error: Error, acknowledgement: @escaping () -> Void) {
+        wantsInstall = false
+        availableUpdate = nil
+        state = .upToDate
+        acknowledgement()
+    }
+
+    func showUpdaterError(_ error: Error, acknowledgement: @escaping () -> Void) {
+        fail(error)
+        acknowledgement()
+    }
+
+    func showDownloadInitiated(cancellation: @escaping () -> Void) {
+        expectedBytes = 0
+        receivedBytes = 0
+        state = .downloading(nil)
+    }
+
+    func showDownloadDidReceiveExpectedContentLength(_ expectedContentLength: UInt64) {
+        expectedBytes = expectedContentLength
+    }
+
+    func showDownloadDidReceiveData(ofLength length: UInt64) {
+        receivedBytes += length
+        if expectedBytes > 0 { state = .downloading(min(1, Double(receivedBytes) / Double(expectedBytes))) }
+    }
+
+    func showDownloadDidStartExtractingUpdate() { state = .installing }
+    func showExtractionReceivedProgress(_ progress: Double) {}
+    func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) { reply(.install) }
+
+    func showInstallingUpdate(withApplicationTerminated applicationTerminated: Bool,
+                              retryTerminatingApplication: @escaping () -> Void) {
+        state = .installing
+    }
+
+    func showUpdateInstalledAndRelaunched(_ relaunched: Bool, acknowledgement: @escaping () -> Void) { acknowledgement() }
+
+    func dismissUpdateInstallation() {}
+}
+
+extension UpdateChecker: SPUUpdaterDelegate {
+    func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        // A click made during a quiet check, which doesn't report when it finds nothing or fails: check again for the user.
+        if isBusy, updateCheck != .updates { updater.checkForUpdates() }
     }
 }
