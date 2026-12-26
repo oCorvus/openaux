@@ -82,7 +82,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - Compact panel that looks and feels like Control Center, in Light and Dark Mode. Collapse any section you don't use. It always fits your screen: the lists scroll if they need to, and Settings has its own window.
 - Open at login.
 - Speaks English, Spanish, German, French, Japanese, Simplified Chinese and Brazilian Portuguese, following your Mac's language.
-- **One-click updates**: a quiet daily check puts a blue dot on the gear when a new version is out. Click **Install Update** and OpenAux updates itself and reopens. It never installs anything without asking.
+- **One-click updates**: a quiet daily check puts a blue dot on the gear when a new version is out. See what's new right in OpenAux, click **Install Update**, and it updates itself and reopens. It never installs anything without asking.
 
 ### More screenshots
 

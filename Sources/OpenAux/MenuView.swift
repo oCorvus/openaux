@@ -10,6 +10,7 @@ struct MenuView: View {
     /// How tall the menu may get: the room on the screen it opens on.
     @ObservedObject var room = MenuRoom()
     @ObservedObject private var updates = UpdateChecker.shared
+    @ObservedObject private var whatsNew = WhatsNew.shared
     @ObservedObject private var battery = BatteryMonitor.shared // keepListed follows its list of paired devices
     // Collapsed or expanded sections, remembered across launches.
     @AppStorage("section.output") private var outputOpen = true
@@ -25,8 +26,14 @@ struct MenuView: View {
                 .padding(.horizontal, 20)
                 .frame(height: Self.barHeight)
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
-            FittingScroll(maxHeight: room.height - 2 * Self.barHeight - 2, flash: room.openings) { sections }
+            FittingScroll(maxHeight: room.height - 2 * Self.barHeight - 2 - (showsWhatsNew ? WhatsNewRow.height + 1 : 0),
+                          flash: room.openings) { sections }
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
+            if showsWhatsNew {
+                WhatsNewRow(open: { SettingsWindow.shared.show(.about, whatsNew: true) }, close: whatsNew.markRead)
+                    .padding(.horizontal, 14)
+                Divider().padding(.horizontal, 20)
+            }
             footer
                 .padding(.horizontal, 20)
                 .frame(height: Self.barHeight)
@@ -35,6 +42,9 @@ struct MenuView: View {
         .modifier(PanelBackground(enabled: isPanel))
         .background(WindowFitter(trigger: fitTrigger, isPanel: isPanel))
     }
+
+    /// When there's already a newer version, the dot on the gear leads to that one's notes instead.
+    private var showsWhatsNew: Bool { whatsNew.isUnread && updates.availableUpdate == nil }
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -178,7 +188,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
@@ -315,6 +325,45 @@ private struct FooterButton<Label: View>: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(help)
+    }
+}
+
+/// The line above the footer after an update, until it's clicked or closed. Laid out like the device rows.
+private struct WhatsNewRow: View {
+    static let height: CGFloat = 44
+    let open: () -> Void
+    let close: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button(action: open) {
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(Color.primary.opacity(0.1)))
+                    Text(L("What's New in %1$@ %2$@", AppInfo.name, AppInfo.version)).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button(action: close) {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(L("Dismiss"))
+            }
+            .buttonStyle(.plain)
+            .help(L("Dismiss"))
+        }
+        .padding(.vertical, 3)
+        .padding(.horizontal, 6)
+        .background(RoundedRectangle(cornerRadius: 5).fill(hovering ? Color.primary.opacity(0.08) : .clear))
+        .onHover { hovering = $0 }
+        .frame(height: Self.height)
     }
 }
 

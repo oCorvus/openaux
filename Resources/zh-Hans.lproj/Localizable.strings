@@ -113,6 +113,12 @@
 "Move %@ to your Applications folder first, then try again." = "请先将 %@ 移到“应用程序”文件夹，然后再试一次。";
 "Couldn't install the update. You can download it instead." = "无法安装更新。你可以改为手动下载。";
 "What's New" = "新功能";
+"Show" = "显示";
+"Hide" = "隐藏";
+"Dismiss" = "关闭";
+"Sound on" = "有声音";
+"Muted" = "已静音";
+"What's New in %1$@ %2$@" = "%1$@ %2$@ 的新功能";
 "Install Update" = "安装更新";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@ 会自动退出并重新打开。声音可能会短暂中断。";
 "Downloading the update…" = "正在下载更新…";

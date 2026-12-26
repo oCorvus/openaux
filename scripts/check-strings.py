@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Checks translations: every L("...") in the code exists in every Resources/<language>.lproj, with the
-same placeholders and nothing left over; and every translated manual has the same structure as the
+same placeholders and nothing left over; WhatsNew.json has this version's notes, in every language; and every translated manual has the same structure as the
 English one. Run after changing any text: python3 scripts/check-strings.py"""
-import glob, os, plistlib, re, subprocess, sys
+import glob, json, os, plistlib, re, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 problems = []
 
@@ -37,6 +37,17 @@ for lang in languages:
         if keys[k] and placeholders(k) != placeholders(strings[k]):
             problems.append(f"{lang}: placeholders differ: {k} -> {strings[k]}")
     if set(load(f"Resources/{lang}.lproj/InfoPlist.strings")) != usage: problems.append(f"{lang}: InfoPlist.strings keys differ")
+
+version = info["CFBundleShortVersionString"]
+notes = json.load(open("Resources/WhatsNew.json", encoding="utf-8"))
+if version not in notes: problems.append(f"WhatsNew.json: nothing for {version}")
+for v, texts in notes.items():
+    if sorted(texts) != languages: problems.append(f"WhatsNew.json {v}: languages are {sorted(texts)}, not {languages}")
+    if len({len(items) for items in texts.values()}) != 1 or not all(texts.values()) or not all(
+            set(i) - {"picture"} == {"title", "text"} and all(i.values()) for items in texts.values() for i in items):
+        problems.append(f"WhatsNew.json {v}: every language needs the same number of items, each with a title and a text")
+    if len({tuple(i.get("picture") for i in items) for items in texts.values()}) != 1:
+        problems.append(f"WhatsNew.json {v}: the pictures differ between languages")
 
 def skeleton(path):
     html = open(path, encoding="utf-8").read()

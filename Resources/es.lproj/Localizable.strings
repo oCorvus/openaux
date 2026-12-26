@@ -113,6 +113,12 @@
 "Move %@ to your Applications folder first, then try again." = "Primero mueve %@ a la carpeta Aplicaciones y vuelve a intentarlo.";
 "Couldn't install the update. You can download it instead." = "No se ha podido instalar la actualización. Puedes descargarla.";
 "What's New" = "Novedades";
+"Show" = "Mostrar";
+"Hide" = "Ocultar";
+"Dismiss" = "Cerrar";
+"Sound on" = "Con sonido";
+"Muted" = "Silenciado";
+"What's New in %1$@ %2$@" = "Novedades de %1$@ %2$@";
 "Install Update" = "Instalar";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@ se cierra y se vuelve a abrir automáticamente. El sonido puede interrumpirse un momento.";
 "Downloading the update…" = "Descargando la actualización…";

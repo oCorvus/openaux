@@ -1,0 +1,109 @@
+{
+  "0.4.0": {
+    "en": [
+      {
+        "title": "A new menu bar icon",
+        "text": "Four faders, like the app icon. They glide down when you mute, and back up when the sound returns.",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "What's new, right in OpenAux",
+        "text": "After an update, a line in the menu opens a short list of what changed. Open or close it once and it's gone."
+      },
+      {
+        "title": "Look before you update",
+        "text": "Click What's New next to Install Update to see what a new version brings."
+      }
+    ],
+    "de": [
+      {
+        "title": "Neues Symbol in der Menüleiste",
+        "text": "Vier Fader wie im App-Symbol. Sie gleiten nach unten, wenn du den Ton ausschaltest, und wieder nach oben, wenn er zurückkommt.",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "Neue Funktionen direkt in OpenAux",
+        "text": "Nach einem Update öffnet eine Zeile im Menü eine kurze Liste der Änderungen. Hast du sie einmal geöffnet oder geschlossen, verschwindet sie."
+      },
+      {
+        "title": "Vor dem Update nachsehen",
+        "text": "Klicke neben „Installieren“ auf „Neue Funktionen“, um zu sehen, was eine neue Version bringt."
+      }
+    ],
+    "es": [
+      {
+        "title": "Nuevo icono en la barra de menús",
+        "text": "Cuatro faders, como en el icono de la app. Se deslizan hacia abajo al silenciar el sonido y vuelven a subir cuando regresa.",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "Las novedades, en el propio OpenAux",
+        "text": "Tras una actualización, una línea del menú abre una breve lista de los cambios. Desaparece en cuanto la abres o la cierras."
+      },
+      {
+        "title": "Míralas antes de actualizar",
+        "text": "Haz clic en Novedades, junto a Instalar, para ver qué trae una nueva versión."
+      }
+    ],
+    "fr": [
+      {
+        "title": "Une nouvelle icône dans la barre des menus",
+        "text": "Quatre faders, comme sur l’icône de l’app. Ils glissent vers le bas quand vous coupez le son et remontent quand il revient.",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "Les nouveautés, directement dans OpenAux",
+        "text": "Après une mise à jour, une ligne du menu ouvre une courte liste des changements. Elle disparaît dès que vous l’ouvrez ou la fermez."
+      },
+      {
+        "title": "Un aperçu avant la mise à jour",
+        "text": "Cliquez sur Nouveautés, à côté d’Installer, pour voir ce qu’apporte une nouvelle version."
+      }
+    ],
+    "ja": [
+      {
+        "title": "新しいメニューバーアイコン",
+        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音するとなめらかに下がり、音が戻ると元の位置に上がります。",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "新機能をOpenAuxの中で確認",
+        "text": "アップデート後、メニューに表示される行をクリックすると、変更点の短いリストが開きます。一度開くか閉じると、その行は消えます。"
+      },
+      {
+        "title": "アップデート前に内容を確認",
+        "text": "「インストール」の横にある「新機能」をクリックすると、新しいバージョンの変更点を確認できます。"
+      }
+    ],
+    "pt-BR": [
+      {
+        "title": "Novo ícone na barra de menus",
+        "text": "Quatro faders, como no ícone do app. Eles deslizam para baixo quando você silencia o som e sobem de novo quando ele volta.",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "As novidades, no próprio OpenAux",
+        "text": "Depois de uma atualização, uma linha no menu abre uma lista curta do que mudou. Ela desaparece assim que você a abre ou fecha."
+      },
+      {
+        "title": "Veja antes de atualizar",
+        "text": "Clique em Novidades, ao lado de Instalar, para ver o que uma nova versão traz."
+      }
+    ],
+    "zh-Hans": [
+      {
+        "title": "全新菜单栏图标",
+        "text": "四个推子，与 App 图标一致。静音时推子会平滑滑到底部，恢复声音时再滑回原位。",
+        "picture": "menuBarIcon"
+      },
+      {
+        "title": "直接在 OpenAux 中查看新功能",
+        "text": "更新后，菜单中会出现一行提示，点按即可打开简短的更改列表。打开或关闭一次后，这行提示就会消失。"
+      },
+      {
+        "title": "更新前先了解",
+        "text": "点按“安装更新”旁边的“新功能”，即可查看新版本带来的变化。"
+      }
+    ]
+  }
+}

@@ -48,19 +48,41 @@ final class StatusItemController: NSObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] volume, muted, canSet in
                 // Outputs without a volume control (HDMI, many interfaces) report 0 but aren't silent.
-                self?.updateIcon(dimmed: muted || (canSet && volume == 0))
+                self?.updateIcon(silent: muted || (canSet && volume == 0))
             }
             .store(in: &cancellables)
     }
 
-    /// Menu bar icon: mixer faders, so it's distinct from Apple's speaker. Dimmed when muted.
-    static let iconName = "slider.vertical.3"
+    // MARK: Icon
 
-    private func updateIcon(dimmed: Bool) {
-        let image = NSImage(systemSymbolName: Self.iconName, accessibilityDescription: AppInfo.name)
-        image?.isTemplate = true
-        statusItem.button?.image = image
-        statusItem.button?.appearsDisabled = dimmed
+    private var faders: CGFloat? // where they are now: 0 up, 1 down; nil before the first update
+    private var fadersGoal: CGFloat?
+    private var glide: Timer?
+
+    /// Dimmed, with the faders down, when muted or at zero. They glide there, unless Reduce Motion is on.
+    private func updateIcon(silent: Bool) {
+        let goal: CGFloat = silent ? 1 : 0
+        guard goal != fadersGoal else { return }
+        fadersGoal = goal
+        glide?.invalidate()
+        guard let from = faders, from != goal, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            return showFaders(at: goal)
+        }
+        // Turned around halfway, they go back from where they are, in as much less time.
+        let start = CACurrentMediaTime(), duration = 0.25 * abs(goal - from)
+        let timer = Timer(timeInterval: 1 / 120, repeats: true) { [weak self] timer in
+            guard let self else { return timer.invalidate() }
+            let time = min((CACurrentMediaTime() - start) / duration, 1)
+            if time == 1 { timer.invalidate() }
+            self.showFaders(at: time == 1 ? goal : from + (goal - from) * time * time * (3 - 2 * time))
+        }
+        RunLoop.main.add(timer, forMode: .common) // also while a slider is dragged
+        glide = timer
+    }
+
+    private func showFaders(at position: CGFloat) {
+        faders = position
+        statusItem.button?.image = MenuBarIcon.image(down: position)
     }
 
     /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).

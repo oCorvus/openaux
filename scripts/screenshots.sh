@@ -21,7 +21,8 @@ done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, about),
-# "update" and "updating" the About tab when there's a new version (SHOT_LANG=de for another language),
+# "update" and "updating" the About tab when there's a new version, "updated" the menu after an update and "notes" and
+# "update-notes" the notes in About (SHOT_LANG=de for another language),
 # "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
 [ $# -gt 0 ] && shots=("$@")
 
@@ -51,6 +52,9 @@ for shot in "${shots[@]}"; do
     [ "$tab" = "${tab%-dark}" ] && args+=(--light) ;; esac
   case "$shot" in update|updating) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
     args=(--demo -AppleLanguages "($lang)" --light --settings about "--$shot") ;; esac
+  case "$shot" in updated|notes|update-notes) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
+    args=(--demo -AppleLanguages "($lang)" --light)
+    case "$shot" in updated) args+=(--updated) ;; notes) args+=(--settings about --notes) ;; *) args+=(--settings about --update --notes) ;; esac ;; esac
   case "$shot" in check-*) mkdir -p build/check; out="build/check/$lang.png"
     args+=(--light --expanded -outputPriority "(demo.90002, demo.90005)") ;; esac
   wallpaper="$DARK"
