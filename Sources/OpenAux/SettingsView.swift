@@ -30,6 +30,7 @@ final class SettingsWindow: NSObject {
     private let tabs = SettingsTabs()
 
     /// Opens on `tab`, or where it was left. `whatsNew` also opens the notes in About.
+    @MainActor
     func show(_ tab: Tab? = nil, whatsNew: Bool = false) {
         if whatsNew || window?.isVisible != true { WhatsNew.shared.isShown = whatsNew }
         willShow?()

@@ -112,6 +112,7 @@ enum Demo {
     /// The demo window: the panel under a sample menu bar, on the wallpaper given with `-wallpaper <file>`
     /// (a plain backdrop without one),
     /// or the regular window with `--window`.
+    @MainActor
     static func showWindow() -> NSWindow? {
         let light = CommandLine.arguments.contains("--light")
         let plain = CommandLine.arguments.contains("--window")
@@ -232,6 +233,7 @@ enum Demo {
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }
+    @MainActor
     static func showWindow() -> NSWindow? { nil }
 }
 #endif

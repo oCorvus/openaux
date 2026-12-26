@@ -31,6 +31,7 @@ struct ReleaseNotes: Equatable, Identifiable {
 
 /// Notes for the installed version. After an update the menu shows one line that opens them in Settings › About,
 /// until it's clicked or closed. A first install shows nothing.
+@MainActor
 final class WhatsNew: ObservableObject {
     static let shared = WhatsNew()
 
