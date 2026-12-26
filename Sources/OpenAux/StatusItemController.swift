@@ -25,8 +25,13 @@ final class StatusItemController: NSObject {
         SettingsWindow.shared.willShow = { [weak self] in self?.close() } // like choosing a menu item
 
         if let button = statusItem.button {
-            button.target = self
-            button.action = #selector(toggle)
+            if hasSessions {
+                // macOS 27 and later: the system opens and closes the menu, and highlights the icon meanwhile.
+                statusItem.setValue(self, forKey: "expandedInterfaceDelegate")
+            } else {
+                button.target = self
+                button.action = #selector(toggle)
+            }
             button.toolTip = L("%@: scroll to change volume", AppInfo.name)
         }
         // Scroll over the menu bar icon to change the volume.
@@ -61,6 +66,22 @@ final class StatusItemController: NSObject {
     /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).
     static let menuBarGap: CGFloat = 4
 
+    // MARK: Expanded interface session (macOS 27)
+    // `highlight(true)` draws nothing on macOS 27. Its replacement is `NSStatusItem.expandedInterfaceDelegate`,
+    // looked up at run time so older SDKs can still build the app. These are the delegate's two methods.
+
+    private var hasSessions: Bool { statusItem.responds(to: NSSelectorFromString("setExpandedInterfaceDelegate:")) }
+
+    @objc(statusItem:didBeginExpandedInterfaceSession:)
+    func statusItem(_ statusItem: NSStatusItem, didBegin session: NSObject) {
+        if !panel.isVisible { open() }
+    }
+
+    @objc(statusItemDidEndExpandedInterfaceSession:animated:)
+    func statusItemDidEndSession(_ statusItem: NSStatusItem, animated: Bool) {
+        hide()
+    }
+
     @objc private func toggle() {
         panel.isVisible ? close() : open()
     }
@@ -84,15 +105,20 @@ final class StatusItemController: NSObject {
         room.openings += 1
         BatteryMonitor.shared.refresh()
         LoginItem.shared.refresh()
-        // After this click is over: AppKit removes the highlight when the mouse button comes up.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.panel.isVisible else { return }
-            self.statusItem.button?.highlight(true)
+        if !hasSessions {
+            // After this click is over: AppKit removes the highlight when the mouse button comes up.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.panel.isVisible else { return }
+                self.statusItem.button?.highlight(true)
+            }
         }
 
         // Close when clicking anywhere else, like a real menu.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            self?.close()
+            guard let self else { return }
+            // A click on our icon ends the session by itself. Closing here too would make that click open it again.
+            if self.hasSessions, buttonWindow.frame.contains(NSEvent.mouseLocation) { return }
+            self.close()
         }
         // Clicks on the shadow land in our own window, which the global monitor doesn't see.
         shadowMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
@@ -108,8 +134,15 @@ final class StatusItemController: NSObject {
     }
 
     private func close() {
+        if hasSessions, let session = statusItem.value(forKey: "expandedInterfaceSession") as? NSObject {
+            session.perform(NSSelectorFromString("cancel")) // the system then removes the highlight
+        }
+        hide()
+    }
+
+    private func hide() {
         panel.orderOut(nil)
-        statusItem.button?.highlight(false)
+        if !hasSessions { statusItem.button?.highlight(false) }
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = nil
         if let shadowMonitor { NSEvent.removeMonitor(shadowMonitor) }
