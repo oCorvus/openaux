@@ -26,6 +26,7 @@ cleanup() {
     rm -rf "${HOME:?}/Library/Caches/${ID:?}" "${HOME:?}/Library/HTTPStorages/${ID:?}"
   fi
   security delete-keychain "$KEYCHAIN" 2>/dev/null
+  [ -n "${KEYCHAINS+x}" ] && [ ${#KEYCHAINS[@]} -gt 0 ] && security list-keychains -d user -s "${KEYCHAINS[@]}"
   rm -rf "${WORK:?}"
 }
 trap cleanup EXIT
@@ -50,8 +51,13 @@ CFG
 /usr/bin/openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" -out "$WORK/id.p12" -passout pass:test -name "Update Test"
 security create-keychain -p test "$KEYCHAIN"
 security unlock-keychain -p test "$KEYCHAIN"
+# codesign only finds certificates in keychains on this list. Deleting the keychain takes it off again.
+KEYCHAINS=()
+while IFS= read -r k; do KEYCHAINS+=("$k"); done < <(security list-keychains -d user | sed 's/^ *"//; s/"$//' | grep -vF "$KEYCHAIN")
+security list-keychains -d user -s ${KEYCHAINS[@]+"${KEYCHAINS[@]}"} "$KEYCHAIN"
 security import "$WORK/id.p12" -k "$KEYCHAIN" -P test -T /usr/bin/codesign >/dev/null
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k test "$KEYCHAIN" >/dev/null
+security find-identity -p codesigning "$KEYCHAIN" | grep -q "Update Test" || { echo "The throwaway certificate didn't load."; exit 1; }
 cat > "$WORK/key.swift" <<'SWIFT'
 import CryptoKit
 import Foundation
