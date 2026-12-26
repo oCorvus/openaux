@@ -24,9 +24,9 @@ struct MenuView: View {
             volumeRow
                 .padding(.horizontal, 20)
                 .frame(height: Self.barHeight)
-            Divider().padding(.horizontal, 14)
+            Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
             FittingScroll(maxHeight: room.height - 2 * Self.barHeight - 2, flash: room.openings) { sections }
-            Divider().padding(.horizontal, 14)
+            Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
             footer
                 .padding(.horizontal, 20)
                 .frame(height: Self.barHeight)
@@ -39,9 +39,9 @@ struct MenuView: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: 0) {
             outputSection.modifier(SectionSpacing())
-            Divider()
+            Divider().padding(.horizontal, 6)
             inputSection.modifier(SectionSpacing())
-            Divider()
+            Divider().padding(.horizontal, 6)
             AppsSection(routing: routing, outputs: audio.devices.filter { !$0.isVirtual && !audio.isHidden($0) },
                         allOutputs: audio.devices,
                         isExpanded: $appsOpen)
@@ -80,7 +80,7 @@ struct MenuView: View {
     @ViewBuilder private var outputSection: some View {
         SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name)
         if outputOpen {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) { // rows 32 pt apart, like macOS's
             ForEach(audio.visibleDevices) { device in
                 DeviceRow(device: device, isSelected: device.id == (audio.switchingTo ?? audio.defaultID), isHidden: false,
                           setRate: { audio.setSampleRate(device, $0) },
@@ -133,7 +133,7 @@ struct MenuView: View {
         SectionHeader(L("Input"), isExpanded: $inputOpen,
                       summary: audio.inputDevices.first { $0.id == audio.defaultInputID }?.name)
         if inputOpen {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) { // rows 32 pt apart, like macOS's
             ForEach(audio.visibleInputDevices) { device in
                 DeviceRow(device: device, isSelected: device.id == audio.defaultInputID, isHidden: false,
                           symbolOverride: device.isBluetooth ? nil : (device.transportType == kAudioDeviceTransportTypeBuiltIn ? "laptopcomputer" : "mic"),
@@ -382,7 +382,6 @@ private struct DeviceRow: View {
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(isSelected ? Color.accentColor : Color.primary.opacity(0.1)))
                     Text(device.name).lineLimit(1).truncationMode(.middle)
-                        .fontWeight(isSelected ? .semibold : .regular)
                     ConnectionBadge(transportType: device.transportType, isHeadphoneJack: device.isHeadphoneJack)
                         .help(device.name) // full name on hover when it's cut off
                     Spacer(minLength: 0)
@@ -914,7 +913,7 @@ private struct SectionHeader: View {
         HStack(spacing: 6) {
             toggleButton {
                 HStack(spacing: 6) {
-                    Text(title).font(.system(size: 13, weight: .semibold))
+                    Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer(minLength: 8)
                     if !isExpanded, let summaryView {
                         summaryView

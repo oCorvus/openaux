@@ -84,7 +84,11 @@ final class StatusItemController: NSObject {
         room.openings += 1
         BatteryMonitor.shared.refresh()
         LoginItem.shared.refresh()
-        statusItem.button?.highlight(true)
+        // After this click is over: AppKit removes the highlight when the mouse button comes up.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.panel.isVisible else { return }
+            self.statusItem.button?.highlight(true)
+        }
 
         // Close when clicking anywhere else, like a real menu.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
