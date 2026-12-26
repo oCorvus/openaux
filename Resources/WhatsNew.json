@@ -3,7 +3,7 @@
     "en": [
       {
         "title": "A new menu bar icon",
-        "text": "Four faders, like the app icon. When the sound is muted or at zero, they all drop to the bottom.",
+        "text": "Four faders, like the app icon. They glide down when you mute, and back up when the sound returns.",
         "picture": "menuBarIcon"
       },
       {
@@ -18,7 +18,7 @@
     "de": [
       {
         "title": "Neues Symbol in der Menüleiste",
-        "text": "Vier Fader wie im App-Symbol. Ist der Ton stummgeschaltet oder die Lautstärke auf null, stehen alle ganz unten.",
+        "text": "Vier Fader wie im App-Symbol. Sie gleiten nach unten, wenn du den Ton ausschaltest, und wieder nach oben, wenn er zurückkommt.",
         "picture": "menuBarIcon"
       },
       {
@@ -33,7 +33,7 @@
     "es": [
       {
         "title": "Nuevo icono en la barra de menús",
-        "text": "Cuatro faders, como en el icono de la app. Cuando el sonido está silenciado o a cero, bajan todos hasta el fondo.",
+        "text": "Cuatro faders, como en el icono de la app. Se deslizan hacia abajo al silenciar el sonido y vuelven a subir cuando regresa.",
         "picture": "menuBarIcon"
       },
       {
@@ -48,7 +48,7 @@
     "fr": [
       {
         "title": "Une nouvelle icône dans la barre des menus",
-        "text": "Quatre faders, comme sur l’icône de l’app. Lorsque le son est coupé ou à zéro, ils descendent tous en bas.",
+        "text": "Quatre faders, comme sur l’icône de l’app. Ils glissent vers le bas quand vous coupez le son et remontent quand il revient.",
         "picture": "menuBarIcon"
       },
       {
@@ -63,7 +63,7 @@
     "ja": [
       {
         "title": "新しいメニューバーアイコン",
-        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音中や音量がゼロのときは、すべて一番下まで下がります。",
+        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音するとなめらかに下がり、音が戻ると元の位置に上がります。",
         "picture": "menuBarIcon"
       },
       {
@@ -78,7 +78,7 @@
     "pt-BR": [
       {
         "title": "Novo ícone na barra de menus",
-        "text": "Quatro faders, como no ícone do app. Quando o som está mudo ou em zero, todos descem até o fim.",
+        "text": "Quatro faders, como no ícone do app. Eles deslizam para baixo quando você silencia o som e sobem de novo quando ele volta.",
         "picture": "menuBarIcon"
       },
       {
@@ -93,7 +93,7 @@
     "zh-Hans": [
       {
         "title": "全新菜单栏图标",
-        "text": "四个推子，与 App 图标一致。静音或音量为零时，推子会全部降到底部。",
+        "text": "四个推子，与 App 图标一致。静音时推子会平滑滑到底部，恢复声音时再滑回原位。",
         "picture": "menuBarIcon"
       },
       {

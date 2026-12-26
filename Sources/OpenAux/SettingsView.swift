@@ -328,7 +328,7 @@ private struct NotesPicture: View {
 
     private func icon(silent: Bool, _ label: String) -> some View {
         VStack(spacing: 6) {
-            Image(nsImage: MenuBarIcon.image(silent: silent, scale: 2.5)).foregroundStyle(.primary).opacity(silent ? 0.4 : 1)
+            Image(nsImage: MenuBarIcon.image(down: silent ? 1 : 0, scale: 2.5)).foregroundStyle(.primary)
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
     }
