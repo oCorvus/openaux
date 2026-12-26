@@ -64,9 +64,6 @@
 "macOS switched back to %@." = "macOS volvió a cambiar a %@.";
 "Sound seems stuck. Try Reset Audio." = "El sonido parece bloqueado. Prueba con «Restablecer audio».";
 "No sound reaching your output. Reconnecting…" = "No llega sonido a la salida. Reconectando…";
-"No published releases to check yet." = "Aún no hay versiones publicadas.";
-"GitHub didn't answer (error %@). Try again later." = "GitHub no respondió (error %@). Inténtalo más tarde.";
-"Couldn't reach GitHub. Check your connection." = "No se pudo conectar con GitHub. Comprueba tu conexión.";
 "Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@." = "No se pudo capturar el audio de la app (%1$@). En Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y del audio del sistema, permite %2$@.";
 "Couldn't create the routing device (%@)." = "No se pudo crear el dispositivo de enrutamiento (%@).";
 "Couldn't set up audio playback (%@)." = "No se pudo preparar la reproducción de audio (%@).";
@@ -112,6 +109,14 @@
 "Check Now" = "Buscar ahora";
 "Version %@ is available." = "La versión %@ está disponible.";
 "Download" = "Descargar";
+"Couldn't check for updates. Try again later." = "No se han podido buscar actualizaciones. Inténtalo más tarde.";
+"Move %@ to your Applications folder first, then try again." = "Primero mueve %@ a la carpeta Aplicaciones y vuelve a intentarlo.";
+"Couldn't install the update. You can download it instead." = "No se ha podido instalar la actualización. Puedes descargarla.";
+"What's New" = "Novedades";
+"Install Update" = "Instalar actualización";
+"%@ closes and reopens by itself. Sound can pause for a moment." = "%@ se cierra y se vuelve a abrir automáticamente. El sonido puede interrumpirse un momento.";
+"Downloading the update…" = "Descargando la actualización…";
+"Installing the update…" = "Instalando la actualización…";
 "Feedback" = "Comentarios";
 "Report a problem or share an idea" = "Informar de un problema o proponer una idea";
 "No account needed. Opens a short form in your browser." = "No necesitas una cuenta. Abre un formulario breve en el navegador.";

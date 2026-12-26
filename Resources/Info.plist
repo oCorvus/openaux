@@ -10,11 +10,15 @@
     <key>CFBundleIconName</key><string>AppIcon</string>
     <key>CFBundleExecutable</key><string>OpenAux</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.2.2</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.3.0</string>
+    <key>CFBundleVersion</key><string>0.3.0</string>
     <key>LSMinimumSystemVersion</key><string>14.2</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    <key>SUFeedURL</key><string>https://github.com/oCorvus/openaux/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>UPDATE_KEY</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUAllowsAutomaticUpdates</key><false/>
     <key>NSMicrophoneUsageDescription</key>
     <string>OpenAux opens your microphone only when you turn on “Keep mic on”, so it's ready instantly for dictation. The audio is never recorded or sent anywhere.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>

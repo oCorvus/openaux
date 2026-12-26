@@ -5,4 +5,5 @@ build/
 xcuserdata/
 .DS_Store
 .build-demo/
+.build-update-test/
 .private-terms

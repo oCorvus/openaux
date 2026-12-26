@@ -210,18 +210,7 @@ private struct AboutSettings: View {
             }
         }
         Section {
-            if let update = updates.availableUpdate {
-                SettingRow(L("Updates"), note: L("Version %@ is available.", update.version)) {
-                    Button(L("Download")) { NSWorkspace.shared.open(update.url) }
-                        .buttonStyle(.borderedProminent)
-                        .help(L("Opens the download page on GitHub"))
-                }
-            } else {
-                SettingRow(L("Updates"), note: updateNote) {
-                    Button(L("Check Now")) { Task { await updates.check() } }
-                        .disabled(updates.state == .checking)
-                }
-            }
+            SettingRow(L("Updates"), note: updateNote) { updateControl }
             SettingRow(L("User Manual")) {
                 Button(L("Open")) {
                     if let url = Bundle.main.url(forResource: "\(AppInfo.name) User Manual", withExtension: "pdf") {
@@ -249,12 +238,37 @@ private struct AboutSettings: View {
         }
     }
 
+    @ViewBuilder private var updateControl: some View {
+        switch updates.state {
+        case .available(_, let page):
+            HStack {
+                Button(L("What's New")) { NSWorkspace.shared.open(page) }
+                Button(L("Install Update")) { updates.install() }
+                    .buttonStyle(.borderedProminent)
+                    .help(L("%@ closes and reopens by itself. Sound can pause for a moment.", AppInfo.name))
+            }
+        case .downloading(let done?):
+            ProgressView(value: done).frame(width: 120)
+        case .downloading, .installing:
+            ProgressView().controlSize(.small)
+        case .installFailed:
+            Button(L("Download")) { NSWorkspace.shared.open(UpdateChecker.downloadPage) }
+                .help(L("Opens the download page on GitHub"))
+        default:
+            Button(L("Check Now")) { updates.check() }
+                .disabled(updates.state == .checking)
+        }
+    }
+
     private var updateNote: String {
         switch updates.state {
         case .checking: return L("Checking for Updates…")
         case .upToDate: return L("You're up to date.")
-        case .failed(let message): return message
-        default: return L("Checked automatically once a day.")
+        case .available(let version, _): return L("Version %@ is available.", version)
+        case .downloading: return L("Downloading the update…")
+        case .installing: return L("Installing the update…")
+        case .failed(let message), .installFailed(let message): return message
+        case .idle: return L("Checked automatically once a day.")
         }
     }
 }

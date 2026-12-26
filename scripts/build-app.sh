@@ -3,6 +3,7 @@
 # Usage: scripts/build-app.sh [--open | --install]
 #   --open     launch the build from ./build
 #   --install  copy to /Applications and launch from there (use this for "Open at login")
+#   --update-test  build that installs an update by itself (build/update-test/, see scripts/test-update.sh)
 #   --demo     screenshot build with sample data (build/demo/, never installed; see scripts/screenshots.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,6 +15,9 @@ APP="build/$NAME.app"
 if [ "${1:-}" = "--demo" ]; then
   FLAGS+=(-Xswiftc -DAUXBAY_DEMO --build-path .build-demo)
   APP="build/demo/$NAME.app"
+elif [ "${1:-}" = "--update-test" ]; then
+  FLAGS+=(-Xswiftc -DUPDATE_TEST --build-path .build-update-test)
+  APP="build/update-test/$NAME.app"
 fi
 # UNIVERSAL=1 builds for Apple silicon and Intel (used for releases; needs full Xcode).
 [ -n "${UNIVERSAL:-}" ] && FLAGS+=(--arch arm64 --arch x86_64)
@@ -21,8 +25,13 @@ swift build "${FLAGS[@]}"
 BIN="$(swift build "${FLAGS[@]}" --show-bin-path)/$NAME"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/$NAME"
+# Sparkle installs updates. Its XPC services are left out, because only sandboxed apps need them.
+swift package resolve
+rsync -a --exclude XPCServices .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework \
+  "$APP/Contents/Frameworks/"
+cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/Sparkle License.txt"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 if [ "${1:-}" = "--demo" ]; then
   # Own bundle ID, so the demo never reads or writes the real app's saved settings.
@@ -44,15 +53,7 @@ for dir in Resources/*.lproj; do
   cp "$manual" "$APP/Contents/Resources/$lang.lproj/$NAME User Manual.pdf"
 done
 
-# Sign with the local self-signed identity if it exists (scripts/create-signing-cert.sh), so macOS
-# remembers permissions across rebuilds. Otherwise fall back to an ad-hoc signature.
-# (The identity keeps its original name after a rename, so existing certificates keep working.)
-IDENTITY="AuxBay Local Signing"
-if security find-identity -p codesigning 2>/dev/null | grep -q "$IDENTITY"; then
-  codesign --force --deep --sign "$IDENTITY" "$APP"
-else
-  codesign --force --deep --sign - "$APP"
-fi
+scripts/sign-app.sh "$APP"
 
 echo "Built $APP"
 if [ "${1:-}" = "--install" ]; then
