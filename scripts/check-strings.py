@@ -44,8 +44,10 @@ if version not in notes: problems.append(f"WhatsNew.json: nothing for {version}"
 for v, texts in notes.items():
     if sorted(texts) != languages: problems.append(f"WhatsNew.json {v}: languages are {sorted(texts)}, not {languages}")
     if len({len(items) for items in texts.values()}) != 1 or not all(texts.values()) or not all(
-            set(i) == {"title", "text"} and all(i.values()) for items in texts.values() for i in items):
+            set(i) - {"picture"} == {"title", "text"} and all(i.values()) for items in texts.values() for i in items):
         problems.append(f"WhatsNew.json {v}: every language needs the same number of items, each with a title and a text")
+    if len({tuple(i.get("picture") for i in items) for items in texts.values()}) != 1:
+        problems.append(f"WhatsNew.json {v}: the pictures differ between languages")
 
 def skeleton(path):
     html = open(path, encoding="utf-8").read()

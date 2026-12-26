@@ -116,6 +116,8 @@
 "Show" = "表示";
 "Hide" = "隠す";
 "Dismiss" = "閉じる";
+"Sound on" = "音あり";
+"Muted" = "消音中";
 "What's New in %1$@ %2$@" = "%1$@ %2$@の新機能";
 "Install Update" = "インストール";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@は自動的に終了して再度開きます。音が一瞬途切れることがあります。";

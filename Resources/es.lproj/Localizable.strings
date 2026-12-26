@@ -116,6 +116,8 @@
 "Show" = "Mostrar";
 "Hide" = "Ocultar";
 "Dismiss" = "Cerrar";
+"Sound on" = "Con sonido";
+"Muted" = "Silenciado";
 "What's New in %1$@ %2$@" = "Novedades de %1$@ %2$@";
 "Install Update" = "Instalar";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@ se cierra y se vuelve a abrir automáticamente. El sonido puede interrumpirse un momento.";

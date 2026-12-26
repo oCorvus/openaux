@@ -11,8 +11,10 @@ enum MenuBarIcon {
     private static let cap = NSSize(width: 4, height: 2.5)
     private static let playing: [CGFloat] = [5, 3, 7, 4], silent: [CGFloat] = [9.5, 9.5, 9.5, 9.5] // tops of the caps
 
-    static func image(silent isSilent: Bool) -> NSImage {
-        let image = NSImage(size: size, flipped: true) { _ in
+    /// `scale` draws it larger, for What's New.
+    static func image(silent isSilent: Bool, scale: CGFloat = 1) -> NSImage {
+        let image = NSImage(size: NSSize(width: size.width * scale, height: size.height * scale), flipped: true) { _ in
+            NSAffineTransform(transform: AffineTransform(scale: scale)).concat()
             NSColor.black.setFill()
             for (x, y) in zip(columns, isSilent ? silent : playing) {
                 NSBezierPath(roundedRect: NSRect(x: x - track.width / 2, y: track.top, width: track.width, height: track.height),
@@ -23,7 +25,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.alignmentRect = alignment
+        if scale == 1 { image.alignmentRect = alignment }
         image.accessibilityDescription = AppInfo.name
         return image
     }

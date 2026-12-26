@@ -6,6 +6,8 @@ struct ReleaseNotes: Equatable, Identifiable {
     struct Item: Equatable, Decodable {
         let title: String
         let text: String
+        /// Names a picture drawn by the app (see NotesPicture). An older version, which doesn't know it, shows only the text.
+        let picture: String?
     }
 
     let version: String

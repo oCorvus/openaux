@@ -298,6 +298,7 @@ private struct NotesView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.title).fontWeight(.semibold)
                     Text(item.text).font(.callout).foregroundStyle(.secondary)
+                    if let picture = item.picture { NotesPicture(name: picture) }
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -305,6 +306,31 @@ private struct NotesView: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)
+    }
+}
+
+/// A picture in the notes, by its name in WhatsNew.json. Drawn by the app, so it's sharp and follows Dark Mode.
+private struct NotesPicture: View {
+    let name: String
+
+    var body: some View {
+        if name == "menuBarIcon" {
+            HStack(spacing: 48) {
+                icon(silent: false, L("Sound on"))
+                icon(silent: true, L("Muted"))
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .padding(.top, 6)
+        }
+    }
+
+    private func icon(silent: Bool, _ label: String) -> some View {
+        VStack(spacing: 6) {
+            Image(nsImage: MenuBarIcon.image(silent: silent, scale: 2.5)).foregroundStyle(.primary).opacity(silent ? 0.4 : 1)
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 

@@ -116,6 +116,8 @@
 "Show" = "显示";
 "Hide" = "隐藏";
 "Dismiss" = "关闭";
+"Sound on" = "有声音";
+"Muted" = "已静音";
 "What's New in %1$@ %2$@" = "%1$@ %2$@ 的新功能";
 "Install Update" = "安装更新";
 "%@ closes and reopens by itself. Sound can pause for a moment." = "%@ 会自动退出并重新打开。声音可能会短暂中断。";

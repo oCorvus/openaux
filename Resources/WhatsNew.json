@@ -2,19 +2,25 @@
   "0.4.0": {
     "en": [
       {
+        "title": "A new menu bar icon",
+        "text": "Four faders, like the app icon. When the sound is muted or at zero, they all drop to the bottom.",
+        "picture": "menuBarIcon"
+      },
+      {
         "title": "What's new, right in OpenAux",
         "text": "After an update, a line in the menu opens a short list of what changed. Open or close it once and it's gone."
       },
       {
         "title": "Look before you update",
         "text": "Click What's New next to Install Update to see what a new version brings."
-      },
-      {
-        "title": "A new menu bar icon",
-        "text": "Four faders, like the app icon. When the sound is muted or at zero, they all drop to the bottom."
       }
     ],
     "de": [
+      {
+        "title": "Neues Symbol in der Menüleiste",
+        "text": "Vier Fader wie im App-Symbol. Ist der Ton stummgeschaltet oder die Lautstärke auf null, stehen alle ganz unten.",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "Neue Funktionen direkt in OpenAux",
         "text": "Nach einem Update öffnet eine Zeile im Menü eine kurze Liste der Änderungen. Hast du sie einmal geöffnet oder geschlossen, verschwindet sie."
@@ -22,13 +28,14 @@
       {
         "title": "Vor dem Update nachsehen",
         "text": "Klicke neben „Installieren“ auf „Neue Funktionen“, um zu sehen, was eine neue Version bringt."
-      },
-      {
-        "title": "Neues Symbol in der Menüleiste",
-        "text": "Vier Fader wie im App-Symbol. Ist der Ton stummgeschaltet oder die Lautstärke auf null, stehen alle ganz unten."
       }
     ],
     "es": [
+      {
+        "title": "Nuevo icono en la barra de menús",
+        "text": "Cuatro faders, como en el icono de la app. Cuando el sonido está silenciado o a cero, bajan todos hasta el fondo.",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "Las novedades, en el propio OpenAux",
         "text": "Tras una actualización, una línea del menú abre una breve lista de los cambios. Desaparece en cuanto la abres o la cierras."
@@ -36,13 +43,14 @@
       {
         "title": "Míralas antes de actualizar",
         "text": "Haz clic en Novedades, junto a Instalar, para ver qué trae una nueva versión."
-      },
-      {
-        "title": "Nuevo icono en la barra de menús",
-        "text": "Cuatro faders, como en el icono de la app. Cuando el sonido está silenciado o a cero, bajan todos hasta el fondo."
       }
     ],
     "fr": [
+      {
+        "title": "Une nouvelle icône dans la barre des menus",
+        "text": "Quatre faders, comme sur l’icône de l’app. Lorsque le son est coupé ou à zéro, ils descendent tous en bas.",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "Les nouveautés, directement dans OpenAux",
         "text": "Après une mise à jour, une ligne du menu ouvre une courte liste des changements. Elle disparaît dès que vous l’ouvrez ou la fermez."
@@ -50,13 +58,14 @@
       {
         "title": "Un aperçu avant la mise à jour",
         "text": "Cliquez sur Nouveautés, à côté d’Installer, pour voir ce qu’apporte une nouvelle version."
-      },
-      {
-        "title": "Une nouvelle icône dans la barre des menus",
-        "text": "Quatre faders, comme sur l’icône de l’app. Lorsque le son est coupé ou à zéro, ils descendent tous en bas."
       }
     ],
     "ja": [
+      {
+        "title": "新しいメニューバーアイコン",
+        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音中や音量がゼロのときは、すべて一番下まで下がります。",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "新機能をOpenAuxの中で確認",
         "text": "アップデート後、メニューに表示される行をクリックすると、変更点の短いリストが開きます。一度開くか閉じると、その行は消えます。"
@@ -64,13 +73,14 @@
       {
         "title": "アップデート前に内容を確認",
         "text": "「インストール」の横にある「新機能」をクリックすると、新しいバージョンの変更点を確認できます。"
-      },
-      {
-        "title": "新しいメニューバーアイコン",
-        "text": "アプリアイコンと同じ4本のフェーダーになりました。消音中や音量がゼロのときは、すべて一番下まで下がります。"
       }
     ],
     "pt-BR": [
+      {
+        "title": "Novo ícone na barra de menus",
+        "text": "Quatro faders, como no ícone do app. Quando o som está mudo ou em zero, todos descem até o fim.",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "As novidades, no próprio OpenAux",
         "text": "Depois de uma atualização, uma linha no menu abre uma lista curta do que mudou. Ela desaparece assim que você a abre ou fecha."
@@ -78,13 +88,14 @@
       {
         "title": "Veja antes de atualizar",
         "text": "Clique em Novidades, ao lado de Instalar, para ver o que uma nova versão traz."
-      },
-      {
-        "title": "Novo ícone na barra de menus",
-        "text": "Quatro faders, como no ícone do app. Quando o som está mudo ou em zero, todos descem até o fim."
       }
     ],
     "zh-Hans": [
+      {
+        "title": "全新菜单栏图标",
+        "text": "四个推子，与 App 图标一致。静音或音量为零时，推子会全部降到底部。",
+        "picture": "menuBarIcon"
+      },
       {
         "title": "直接在 OpenAux 中查看新功能",
         "text": "更新后，菜单中会出现一行提示，点按即可打开简短的更改列表。打开或关闭一次后，这行提示就会消失。"
@@ -92,10 +103,6 @@
       {
         "title": "更新前先了解",
         "text": "点按“安装更新”旁边的“新功能”，即可查看新版本带来的变化。"
-      },
-      {
-        "title": "全新菜单栏图标",
-        "text": "四个推子，与 App 图标一致。静音或音量为零时，推子会全部降到底部。"
       }
     ]
   }
