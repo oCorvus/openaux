@@ -23,8 +23,15 @@ ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margi
 .warn b:first-child { color: #c93400; }
 .row { display: flex; gap: 22pt; align-items: flex-start; }
 .row .text { flex: 1; }
-.shot { width: 2.8in; border-radius: 12pt; box-shadow: 0 2pt 10pt rgba(0,0,0,.12); }
-.shot.small { width: 2.3in; }
+.shot { display: block; width: 2.8in; border-radius: 12pt; }
+.shot.small, .shot.small + .caption { width: 2.3in; }
+.text .pic + .caption { width: 195pt; margin-bottom: 8pt; }
+/* Cropped pictures, all at the same scale: the number is the width in the app, in points. */
+.pic { display: block; border-radius: 7pt; border: 0.5pt solid var(--line); break-inside: avoid; }
+.w300 { width: 195pt; } .w330 { width: 214pt; } .w366 { width: 238pt; } .w590 { width: 383pt; } .win { width: 235pt; }
+.pics { display: flex; gap: 18pt; margin: 8pt 0 10pt; break-inside: avoid; align-items: flex-start; }
+.keep { break-inside: avoid; margin-bottom: 8pt; }
+.keep > .pic { margin-top: 12pt; }
 .caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: 4pt; }
 table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; break-inside: avoid; }
 td, th { text-align: left; padding: 3pt 6pt; border-bottom: 0.5pt solid var(--line); vertical-align: middle; }

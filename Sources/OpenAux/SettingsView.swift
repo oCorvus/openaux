@@ -49,6 +49,7 @@ final class SettingsWindow: NSObject {
             w.center()
         }
         if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
+        if Demo.inBackground { window?.orderBack(nil); return }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }

@@ -124,6 +124,27 @@ enum Demo {
         return setting
     }
 
+    /// `--background` stays behind other windows without taking the keyboard, but draws as if in front.
+    static let inBackground = CommandLine.arguments.contains("--background")
+
+    /// Makes every window of the demo draw its switches and sliders in colour, although another app is in front.
+    /// Uses AppKit's internals, which is fine here: this file's demo code is never in a release.
+    private static func drawAsActive() {
+        let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+        for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasKeyAppearance", "_hasMainAppearance",
+                     "_hasActiveAppearance", "_hasActiveAppearanceIgnoringKeyFocus", "_hasActiveControls"] {
+            let selector = NSSelectorFromString(name)
+            for type in [NSWindow.self, NSPanel.self] as [AnyClass] {
+                if let method = class_getInstanceMethod(type, selector) {
+                    class_replaceMethod(type, selector, imp_implementationWithBlock(yes), method_getTypeEncoding(method))
+                }
+            }
+        }
+        if let method = class_getInstanceMethod(NSApplication.self, NSSelectorFromString("isActive")) {
+            method_setImplementation(method, imp_implementationWithBlock(yes))
+        }
+    }
+
     /// Borderless windows can't become key by default, which greys out switches.
     private final class DemoWindow: NSWindow {
         override var canBecomeKey: Bool { true }
@@ -142,11 +163,13 @@ enum Demo {
     /// or the regular window with `--window`.
     @MainActor
     static func showWindow() -> NSWindow? {
+        if inBackground { drawAsActive() }
         let light = CommandLine.arguments.contains("--light")
         let plain = CommandLine.arguments.contains("--window")
-        // Section states for the shot: the usual layout, or everything collapsed with --collapsed.
+        // Section states for the shot: the usual layout, everything collapsed with --collapsed, or only Apps open with --apps-only.
         let collapsed = CommandLine.arguments.contains("--collapsed")
-        let open = ["output": !collapsed, "input": !collapsed, "apps": !collapsed]
+        let appsOnly = CommandLine.arguments.contains("--apps-only")
+        let open = ["output": !collapsed && !appsOnly, "input": !collapsed && !appsOnly, "apps": !collapsed]
         for (key, value) in open { UserDefaults.standard.set(value, forKey: "section.\(key)") }
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
@@ -174,8 +197,12 @@ enum Demo {
         if let screen {
             w.setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - w.frame.width / 2, y: screen.visibleFrame.midY - w.frame.height / 2))
         }
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        if inBackground {
+            w.orderBack(nil)
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+            w.makeKeyAndOrderFront(nil)
+        }
         if let clickPoint {
             let at = NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: w.frame.height - clickPoint.y)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -200,6 +227,7 @@ private struct SampleDesktop: View {
 
     var body: some View {
         MenuView(audio: AudioManager.shared, isPanel: true, room: Demo.room)
+            .environment(\.controlActiveState, .key)
             .padding(.top, barHeight + StatusItemController.menuBarGap - PanelBackground.margins.top)
             .padding(.bottom, 28 - PanelBackground.margins.bottom)
             .frame(width: Self.width)
@@ -264,7 +292,7 @@ private struct SampleDesktop: View {
 
 /// Release builds: demo mode compiled out.
 enum Demo {
-    static let isOn = false
+    static let isOn = false, inBackground = false
     struct DeviceInfo { var rate: Double; var rates: [Double]; var headphoneJack = false }
     static let info: [AudioObjectID: DeviceInfo] = [:]
     static let pinned: [PinnedDevice] = []
