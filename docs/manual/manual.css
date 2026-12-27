@@ -17,7 +17,8 @@ p { margin: 0 0 8pt; }
 .lede { color: var(--muted); font-size: 11.5pt; margin-bottom: 14pt; }
 section { break-before: page; }
 section.cont { break-before: auto; margin-top: 26pt; }
-ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margin-bottom: 3pt; }
+ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margin-bottom: 3pt; break-inside: avoid; }
+.nowrap { white-space: nowrap; }
 .tip { background: var(--soft); border-radius: 10pt; padding: 9pt 12pt; margin: 10pt 0; break-inside: avoid; }
 .tip b:first-child { color: var(--accent); }
 .warn b:first-child { color: #c93400; }
