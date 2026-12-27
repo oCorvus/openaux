@@ -62,3 +62,33 @@ enum CA {
         return cf as String
     }
 }
+
+extension CA {
+    /// Don't open the output device's own inputs (e.g. an interface's or the AirPods mic). Using the mic would
+    /// drop Bluetooth headphones into low-quality call mode.
+    static func disableInputs(of device: AudioObjectID, for proc: AudioDeviceIOProcID) {
+        let count = getArray(device, address(kAudioDevicePropertyStreams, scope: kAudioObjectPropertyScopeInput),
+                                of: AudioStreamID.self).count
+        guard count > 0 else { return }
+        let headerSize = MemoryLayout<UnsafeMutableRawPointer>.size + MemoryLayout<UInt32>.size
+        let size = headerSize + count * MemoryLayout<UInt32>.size
+        let raw = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: MemoryLayout<UnsafeMutableRawPointer>.alignment)
+        defer { raw.deallocate() }
+        raw.storeBytes(of: unsafeBitCast(proc, to: UnsafeMutableRawPointer.self), as: UnsafeMutableRawPointer.self)
+        raw.storeBytes(of: UInt32(count), toByteOffset: MemoryLayout<UnsafeMutableRawPointer>.size, as: UInt32.self)
+        for i in 0..<count { raw.storeBytes(of: UInt32(0), toByteOffset: headerSize + i * MemoryLayout<UInt32>.size, as: UInt32.self) }
+        var address = address(kAudioDevicePropertyIOProcStreamUsage, scope: kAudioObjectPropertyScopeInput)
+        AudioObjectSetPropertyData(device, &address, 0, nil, UInt32(size), raw)
+    }
+
+    /// Asks for shorter pieces of sound, if the device allows them. Never makes them longer.
+    static func setCycle(_ seconds: Double, of device: AudioObjectID, rate: Double) {
+        let range = get(device, address(kAudioDevicePropertyBufferFrameSizeRange), default: AudioValueRange())
+        var frames: UInt32 = 32
+        while Double(frames * 2) <= seconds * rate { frames *= 2 }
+        frames = max(frames, UInt32(range?.mMinimum ?? 0))
+        guard frames < get(device, address(kAudioDevicePropertyBufferFrameSize), default: UInt32(0)) ?? 0 else { return }
+        var a = address(kAudioDevicePropertyBufferFrameSize)
+        AudioObjectSetPropertyData(device, &a, 0, nil, UInt32(MemoryLayout<UInt32>.size), &frames)
+    }
+}

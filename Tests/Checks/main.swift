@@ -1,0 +1,284 @@
+import Foundation
+// Checks that need no sound: the EQ file reader, the filters and the drift buffer. Run scripts/check-audio-code.sh.
+
+func L(_ key: String, _ args: Any...) -> String { args.isEmpty ? key : String(format: key, arguments: args.map { "\($0)" }) }
+var failures = 0
+func check(_ ok: Bool, _ what: String) { print(ok ? "ok    \(what)" : "FAIL  \(what)"); if !ok { failures += 1 } }
+func error(_ text: String) -> EQProfile.ImportError? {
+    do { _ = try EQProfile(name: "x", text: text); return nil } catch { return error as? EQProfile.ImportError }
+}
+/// Level of one frequency in dBFS (Hann window).
+func level(_ x: [Float], _ f: Double, _ rate: Double) -> Double {
+    var re = 0.0, im = 0.0, sum = 0.0
+    for i in x.indices {
+        let w = 0.5 - 0.5 * cos(2 * .pi * Double(i) / Double(x.count)), p = 2 * .pi * f / rate * Double(i)
+        re += w * Double(x[i]) * cos(p); im += w * Double(x[i]) * sin(p); sum += w
+    }
+    return 20 * log10(max(1e-12, 2 * (re * re + im * im).squareRoot() / sum))
+}
+
+let sample = """
+Preamp: -6.0 dB
+Filter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70
+Filter 2: ON PK Fc 220 Hz Gain -3.0 dB Q 0.60
+Filter 3: ON PK Fc 1000 Hz Gain 2.0 dB Q 1.41
+Filter 4: OFF PK Fc 2000 Hz Gain 20.0 dB Q 1.00
+Filter 5: ON PK Fc 3200 Hz Gain -4.5 dB Q 2.50
+Filter 6: ON HSC Fc 10000 Hz Gain -3.5 dB Q 0.70
+"""
+do { // Reading files
+    let p = try EQProfile(name: "a", text: sample)
+    check(p.preamp == -6 && p.bands.count == 5, "reads preamp and filters, skips OFF")
+    check(p.bands[0] == .init(kind: .lowShelf, frequency: 105, gain: 5.5, q: 0.7), "low shelf values")
+    check(p.bands[4].kind == .highShelf, "high shelf")
+    let windows = try EQProfile(name: "b", text: "\u{FEFF}" + sample.replacingOccurrences(of: "\n", with: "\r\n"))
+    check(windows.bands == p.bands, "Windows line endings and byte order mark")
+    let odd = try EQProfile(name: "c", text: "# note\n\nfilter: on peq fc 1,000.5 hz gain -3,5 db q 1\nFilter 2: ON NONE\nFilter 3: ON LS Fc 80 Hz Gain 2 dB")
+    check(odd.bands.count == 2 && odd.bands[0].frequency == 1000.5 && odd.bands[0].gain == -3.5, "comments, lower case, commas, NONE, shelf without Q")
+    check(error("") == .noFilters && error("Preamp: -3 dB") == .noFilters, "no filters")
+    check(error("Preamp: -3 dB\r\nhello\r\n") == .badLine(2), "names the bad line")
+    check(error("Filter 1: ON LPQ Fc 100 Hz Q 0.7") == .unsupported("LPQ", 1), "unsupported type")
+    for bad in ["Filter 1: ON PK Fc nan Hz Gain 1 dB Q 1", "Filter 1: ON PK Fc 100 Hz Gain inf dB Q 1", "Filter 1: ON PK Fc 100 Hz Gain 1 dB Q 0",
+                "Filter 1: ON PK Fc -5 Hz Gain 1 dB Q 1", "Filter 1: ON PK Fc 100 Hz Gain 900 dB Q 1", "Filter 1: ON PK Fc", "Filter 1: ON",
+                "Filter 1:", "Filter 1: ON PK Fc 100 Hz Gain 1 dB", "Preamp:", "Preamp: x dB", "Filter 1: ON PK Fc 1e999 Hz Gain 1 dB Q 1"] {
+        check(error(bad) == .badLine(1), "rejects “\(bad)”")
+    }
+    check(error((1...65).map { "Filter \($0): ON PK Fc 100 Hz Gain 1 dB Q 1" }.joined(separator: "\n")) == .tooMany, "too many filters")
+    var generator = SystemRandomNumberGenerator()
+    let pieces = ["Filter", ":", "ON", "PK", "Fc", "Hz", "Gain", "dB", "Q", "1", "-", ".", ",", "\n", "\r", " ", "é", "\u{0}", "9e9", "Preamp", "LSC", "😀"]
+    for _ in 0..<50_000 { _ = try? EQProfile(name: "r", text: (0..<Int.random(in: 0...30, using: &generator)).map { _ in pieces.randomElement()! + (Bool.random() ? " " : "") }.joined()) }
+    check(true, "50,000 random files without a crash")
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let file = folder.appendingPathComponent("My EQ.txt")
+    try Data((0..<5000).map { _ in UInt8.random(in: 0...255) }).write(to: file)
+    check((try? EQProfile(contentsOf: file)) == nil, "rejects a binary file")
+    try Data(count: 300_000).write(to: file)
+    check((try? EQProfile(contentsOf: file)) == nil && (try? EQProfile(contentsOf: folder)) == nil, "rejects a large file and a folder")
+    try sample.data(using: .utf16)!.write(to: file)
+    check((try? EQProfile(contentsOf: file))?.name == "My EQ", "reads UTF-16, named after the file")
+}
+do { // Filters, against the analog filter they stand for (seen through the bilinear transform)
+    func analog(_ b: EQProfile.Band, _ x: Double) -> Double {
+        let a = pow(10, b.gain / 40), s = a.squareRoot() / b.q * x
+        func db(_ re: Double, _ im: Double) -> Double { 10 * log10(re * re + im * im) }
+        switch b.kind {
+        case .peak: return db(1 - x * x, x * a / b.q) - db(1 - x * x, x / (a * b.q))
+        case .lowShelf: return 20 * log10(a) + db(a - x * x, s) - db(1 - a * x * x, s)
+        case .highShelf: return 20 * log10(a) + db(1 - a * x * x, s) - db(a - x * x, s)
+        }
+    }
+    let p = try EQProfile(name: "a", text: sample)
+    for rate in [24_000.0, 44_100, 48_000, 96_000, 192_000] {
+        let effect = EffectProcessor(SoundEffect(eq: p), rate: rate), n = Int(rate)
+        let tones = [40.0, 105, 220, 1000, 3200, 6000, 10_000].filter { $0 < rate * 0.45 }
+        var x = (0..<2 * n).map { i in Float(tones.reduce(0) { $0 + 0.001 * sin(2 * .pi * $1 * Double(i) / rate) }) }, y = x
+        let before = Array(x[n...])
+        effect.process(left: &x, right: &y, frames: 2 * n)
+        let worst = tones.map { f in
+            let theory = p.safePreamp(rate: rate) + p.bands.filter { $0.frequency < rate * 0.499 }.reduce(0) { $0 + analog($1, tan(.pi * f / rate) / tan(.pi * $1.frequency / rate)) }
+            return abs(level(Array(x[n...]), f, rate) - level(before, f, rate) - theory)
+        }.max()!
+        check(worst < 0.01 && x == y, "EQ at \(Int(rate)) Hz within \(String(format: "%.4f", worst)) dB of theory")
+    }
+    let loud = EQProfile(name: "l", preamp: 0, bands: [.init(kind: .peak, frequency: 60, gain: 12, q: 1), .init(kind: .peak, frequency: 70, gain: 6, q: 1)])
+    let peak = (20...20_000).map { loud.response(at: Double($0), rate: 48_000) }.max()! + loud.safePreamp(rate: 48_000)
+    check(abs(peak) < 0.05, "a boosting profile without preamp peaks at \(String(format: "%.3f", peak)) dB")
+    var l: [Float] = [0.5, -0.25], r: [Float] = [0.1, 0.75]
+    EffectProcessor(SoundEffect(isMono: true), rate: 48_000).process(left: &l, right: &r, frames: 2)
+    check(l == r && abs(l[0] - 0.3) < 1e-7 && abs(l[1] - 0.25) < 1e-7, "mono is the average of both sides")
+    var a: [Float] = [0.3, 0.2], b: [Float] = [-0.1, 0.9]
+    EffectProcessor(nil, rate: 48_000).process(left: &a, right: &b, frames: 2)
+    check(a == [0.3, 0.2] && b == [-0.1, 0.9], "no effect changes nothing")
+    // Switching while a tone plays: the largest step between samples stays that of the tone itself.
+    let e = EffectProcessor(nil, rate: 48_000)
+    var out: [Float] = []
+    for block in 0..<200 {
+        if block % 20 == 10 { e.set(block % 40 == 10 ? SoundEffect(isMono: true, eq: p) : nil) }
+        var u = (0..<512).map { Float(0.25 * sin(2 * .pi * 200 * Double(block * 512 + $0) / 48_000)) }, v = u.map { $0 * 0.5 }
+        e.process(left: &u, right: &v, frames: 512); out += u
+    }
+    let step = zip(out, out.dropFirst()).map { abs($1 - $0) }.max()!
+    check(step < 0.25 * 2 * .pi * 200 / 48_000 * 1.6, "no clicks when switching (largest step \(step))")
+}
+/// Runs the buffer with simulated clocks: `ppm` is how much faster the source runs, `jitter` how late callbacks may come.
+func simulate(_ source: Double, _ output: Double, ppm: Double, seconds: Double, jitter: Double = 0.0015) -> (sound: [Float], underruns: Int, delays: [Double]) {
+    let buffer = DriftBuffer(channels: 2, sourceRate: source, outputRate: output)
+    let real = source * (1 + ppm / 1e6), f = 1000.0
+    var sound: [Float] = [], delays: [Double] = [], piece = [Float](repeating: 0, count: 1024), out = piece
+    var n = 0, m = 0, nextWrite = 0.0, nextRead = 0.003
+    var started = 0
+    while nextRead < seconds {
+        if nextWrite <= nextRead {
+            for i in 0..<512 { let v = Float(0.1 * sin(2 * .pi * (f / source * Double(n + i)).truncatingRemainder(dividingBy: 1))); piece[2 * i] = v; piece[2 * i + 1] = v }
+            // The tap's own time stamps, 8 ms ahead of the callback's end like the real ones.
+            buffer.write(piece, frames: 512, at: Double(n) / real, now: nextWrite)
+            n += 512; nextWrite = Double(n) / real + 0.003 + Double.random(in: 0...jitter)
+        } else {
+            if buffer.read(into: &out, frames: 512, now: nextRead, playedAt: Double(m) * 512 / output + 0.014 + Double.random(in: 0...0.00002)) {
+                started += 1
+                if nextRead > seconds - 12 { for i in 0..<512 { sound.append(out[2 * i]) } }
+                delays.append(buffer.delay)
+            }
+            m += 1; nextRead = Double(m) * 512 / output + 0.003 + Double.random(in: 0...jitter)
+        }
+    }
+    return (sound, buffer.underruns, delays)
+}
+for (source, output, ppm, seconds) in [(48_000.0, 48_000.0, 0.0, 60.0), (48_000, 48_000, 80, 900), (48_000, 48_000, -80, 900), (44_100, 48_000, 50, 300),
+                                       (48_000, 44_100, -50, 300), (96_000, 48_000, 30, 300), (48_000, 24_000, 30, 300), (24_000, 48_000, -30, 300)] {
+    let r = simulate(source, output, ppm: ppm, seconds: seconds)
+    let x = Array(r.sound.prefix(Int(output) * 10))
+    // The tone comes out shifted by the clock difference, so fit that frequency and look at what's left.
+    let f = 1000 * (1 + ppm / 1e6)
+    var best = 0.0, total = 0.0
+    let block = Int(output / 10)
+    for start in stride(from: 0, to: x.count - block, by: block) {
+        var c = 0.0, s = 0.0, e = 0.0
+        for i in 0..<block { let p = 2 * .pi * f / output * Double(i), v = Double(x[start + i]); c += v * cos(p); s += v * sin(p) }
+        c *= 2 / Double(block); s *= 2 / Double(block)
+        for i in 0..<block { let p = 2 * .pi * f / output * Double(i); let d = Double(x[start + i]) - c * cos(p) - s * sin(p); e += d * d }
+        best += e; total += (c * c + s * s) / 2 * Double(block)
+    }
+    let noise = 10 * log10(best / total), tail = r.delays.suffix(200), spread = tail.max()! - tail.min()!
+    check(r.underruns == 0 && noise < -75, "\(Int(source)) → \(Int(output)) Hz, clocks \(Int(ppm)) ppm apart, \(Int(seconds)) s: no dropouts, delay \(String(format: "%.1f ms (moves %.2f)", tail.last! * 1000, spread * 1000)), residue \(String(format: "%.0f", noise)) dB")
+}
+do { // Same clock: bit for bit
+    let buffer = DriftBuffer(channels: 2, sourceRate: 48_000, outputRate: 48_000)
+    var put: [Float] = [], got: [Float] = [], out = [Float](repeating: 0, count: 1024)
+    for k in 0..<2000 {
+        let piece = (0..<1024).map { _ in Float.random(in: -1...1) }; put += piece
+        let t = Double(k) * 512 / 48_000
+        buffer.write(piece, frames: 512, at: t, now: t + 0.003)
+        if buffer.read(into: &out, frames: 512, now: t + 0.005, playedAt: t + 0.015) { got += out }
+    }
+    let first = Array(got.prefix(64)), at = stride(from: 0, to: 20_000, by: 2).first { Array(put[$0..<$0 + 64]) == first }
+    check(at.map { Array(put[$0..<$0 + got.count]) == got } == true && got.count > 1_900_000, "same clock and rate passes through bit for bit")
+}
+do { // The capture skips 18 ms: the sound after it is still in time, with no extra delay
+    let buffer = DriftBuffer(channels: 1, sourceRate: 48_000, outputRate: 48_000)
+    var out = [Float](repeating: 0, count: 512), sent = 0, ok = true, zeros = 0, before = 0.0
+    var writes: [(Double, Int)] = (0..<400).map { (Double($0) * 512 / 48_000 + 0.003 + ($0 >= 100 ? 0.018 : 0), $0) }
+    for m in 0..<390 {
+        let t = Double(m) * 512 / 48_000 + 0.005
+        while let w = writes.first, w.0 <= t {
+            let start = w.1 * 512 + (w.1 >= 100 ? 864 : 0)
+            buffer.write((0..<512).map { Float(start + $0 + 1) }, frames: 512, at: Double(start) / 48_000, now: w.0); writes.removeFirst()
+        }
+        if buffer.read(into: &out, frames: 512, now: t, playedAt: t + 0.01) {
+            sent += 1
+            zeros += out.filter { $0 == 0 }.count
+            let shift = out.last! == 0 ? nil : Double(m * 512 + 511) - Double(out.last!)
+            if let shift { if before != 0, abs(shift - before) > 1 { ok = false }; before = shift }
+        } else if sent > 0 { zeros += 512 }
+    }
+    check(ok && zeros >= 864 && zeros <= 2100, "a skipped moment stays a short gap (\(zeros) frames for 864) and adds no delay")
+}
+do { // Pauses, each followed by a late first piece, mustn't add up to a longer delay
+    let buffer = DriftBuffer(channels: 1, sourceRate: 48_000, outputRate: 48_000)
+    var out = [Float](repeating: 0, count: 512), delays: [Double] = [], n = 0
+    for round in 0..<20 {
+        let begin = Double(round) * 3
+        for k in 0..<100 {
+            let t = begin + Double(k) * 512 / 48_000
+            buffer.write([Float](repeating: 1, count: 512), frames: 512, at: t, now: t + (k == 0 ? 0.045 : 0.0107)); n += 512
+            _ = buffer.read(into: &out, frames: 512, now: t + 0.0115 + (k == 0 ? 0.034 : 0), playedAt: t + 0.022 + (k == 0 ? 0.034 : 0))
+        }
+        delays.append(buffer.delay)
+    }
+    check(delays[0] > 0.01 && abs(delays.last! - delays[0]) < 0.004, "20 pauses leave the delay at \(String(format: "%.1f, then %.1f ms", delays[0] * 1000, delays.last! * 1000))")
+}
+do { // The output rests as well, and stops a little before the capture does: that sound mustn't stay in the buffer
+    let buffer = DriftBuffer(channels: 1, sourceRate: 48_000, outputRate: 48_000)
+    var out = [Float](repeating: 0, count: 512), delays: [Double] = []
+    for round in 0..<10 {
+        for k in 0..<200 {
+            let t = Double(round) * 10 + Double(k) * 512 / 48_000
+            buffer.write([Float](repeating: 1, count: 512), frames: 512, at: t, now: t + 0.0107)
+            if k < 198 { _ = buffer.read(into: &out, frames: 512, now: t + 0.0115, playedAt: t + 0.022) }
+        }
+        delays.append(buffer.delay)
+    }
+    check(delays[0] > 0.01 && abs(delays.last! - delays[0]) < 0.002, "10 rests leave the delay at \(String(format: "%.1f, then %.1f ms", delays[0] * 1000, delays.last! * 1000))")
+}
+do { // Saved profiles
+    let band = EQProfile.Band(kind: .peak, frequency: 1000, gain: 3, q: 1)
+    var s = DeviceEffectsFile.Setting()
+    let a = s.add(EQProfile(name: "Warm", preamp: -3, bands: [band])), b = s.add(EQProfile(name: "warm", preamp: -4, bands: [band]))
+    let c = s.add(EQProfile(name: "Flat", preamp: 0, bands: [band]))
+    check(s.chosenID == a && !s.isEQOn && s.profiles.map(\.profile.name) == ["Warm", "warm 2", "Flat"], "the first profile is chosen but off, and names stay unique")
+    s.rename(c, to: " Warm "); check(s.profiles[2].profile.name == "Warm 3", "renaming to a taken name")
+    s.rename(c, to: "Warm 3"); check(s.profiles[2].profile.name == "Warm 3", "renaming to its own name")
+    s.rename(c, to: "  "); check(s.profiles[2].profile.name == "Warm 3", "an empty name changes nothing")
+    s.isEQOn = true; s.remove(b); check(s.isEQOn && s.chosenID == a, "removing another profile leaves EQ on")
+    s.remove(a); check(!s.isEQOn && s.chosenID == c, "removing the chosen one turns EQ off and chooses the next")
+    s.isEQOn = true; s.remove(c); check(!s.isEQOn && s.chosenID == nil && s.chosen == nil, "removing the last one")
+    for (from, to) in [("AirPods Max ParametricEQ", "AirPods Max"), ("HD 600_parametric_eq", "HD 600"), ("ParametricEQ", "ParametricEQ"), ("Studio", "Studio")] {
+        check(EQProfile.shortName(from) == to, "\(from) is called \(EQProfile.shortName(from))") }
+
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), file = folder.appending(path: "a/b.json")
+    let suite = "checks.\(UUID().uuidString)", defaults = UserDefaults(suiteName: suite)!
+    defer { try? FileManager.default.removeItem(at: folder); defaults.removePersistentDomain(forName: suite) }
+    check(DeviceEffectsFile.load(from: file, defaults: defaults).isEmpty && !FileManager.default.fileExists(atPath: file.path), "nothing saved yet")
+    // Exactly how the first test build saved it.
+    let old = #"{"uid-1":{"isMono":true,"isEQOn":true,"name":"Headphones","profile":{"name":"AirPods Max ParametricEQ","preamp":-6.5,"bands":[{"kind":"lowShelf","frequency":105,"gain":4,"q":0.7}]}},"uid-2":{"isMono":true,"isEQOn":false,"name":"Speakers"}}"#
+    defaults.set(Data(old.utf8), forKey: "deviceEffects")
+    let moved = DeviceEffectsFile.load(from: file, defaults: defaults), one = moved["uid-1"]
+    check(one?.isMono == true && one?.isEQOn == true && one?.chosen == EQProfile(name: "AirPods Max", preamp: -6.5, bands: [.init(kind: .lowShelf, frequency: 105, gain: 4, q: 0.7)])
+          && moved["uid-2"]?.isMono == true && moved["uid-2"]?.profiles.isEmpty == true, "the test build's profile is carried over")
+    check(defaults.data(forKey: "deviceEffects") != nil, "and stays in the old place too")
+    defaults.removeObject(forKey: "deviceEffects")
+    check(DeviceEffectsFile.load(from: file, defaults: defaults) == moved, "reads back what it saved")
+    try! Data("{broken".utf8).write(to: file)
+    check(DeviceEffectsFile.load(from: file, defaults: defaults).isEmpty
+          && FileManager.default.fileExists(atPath: folder.appending(path: "a/Device Effects (unreadable).json").path), "a damaged file is put aside, not lost")
+}
+do { // Short names in menus
+    for name in ["MacBook Pro Microphone", "MacBook Pro Speakers", "Alexandra Morgan's AirPods", "Jordan Taylor’s AirPods Pro", "Alexandra Montgomery’s AirPods", "ヘッドフォン", ""] {
+        check(ShortName.shorten(name) == name, "stays whole: \(name) (\(Int(ShortName.width(name))) pt)")
+    }
+    for name in ["Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset", "ロジクール ワイヤレス ゲーミング ヘッドセット プロ エックス ツー",
+                 "罗技专业级无线游戏耳机麦克风套装第二代特别版黑色款", "👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦", String(repeating: "e\u{301}", count: 60)] {
+        for limit in [ShortName.line, 120] {
+            let short = ShortName.shorten(name, to: limit), ends = short.components(separatedBy: "…"), all = Array(name)
+            let whole = ends.count == 2 && all.starts(with: Array(ends[0])) && all.reversed().starts(with: Array(ends[1]).reversed())
+            check(whole && ShortName.width(short) <= limit && ShortName.width(short) > limit * 0.7, "\(short) fits \(Int(limit)) pt, cut between characters")
+        }
+    }
+    let similar = ["Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset", "Logitech G PRO X 2 LIGHTSPEED Wireless Studio Gaming Headset", "HomePod"]
+    let short = ShortName.shorten(similar)
+    check(Set(short).count == 3 && short[2] == "HomePod" && short[0].contains("…"), "similar names stay different: \(short[0]) | \(short[1])")
+    check(ShortName.shorten([similar[0], similar[0]])[1] == ShortName.shorten(similar[0]), "the same name twice is shortened the same way")
+}
+do { // The device an app plays to by itself, while its volume is changed here
+    func goes(_ own: OwnOutput, _ main: String, without gone: String? = nil) -> String? { own.destination(main: main) { $0 != gone } }
+    var daw = OwnOutput()
+    daw.update(devices: ["speakers"], main: "airpods", isPlaying: true, isSettled: true)
+    check(goes(daw, "airpods") == "speakers", "an app on its own device stays there")
+    check(goes(daw, "airpods", without: "speakers") == "airpods" && goes(daw, "airpods") == "speakers", "its device unplugged: main output, then back")
+    daw.update(devices: [""], main: "airpods", isPlaying: true, isSettled: true)
+    check(goes(daw, "airpods") == "speakers", "a device that's gone doesn't change what was chosen")
+    daw.update(devices: ["speakers"], main: "speakers", isPlaying: true, isSettled: true)
+    check(goes(daw, "airpods") == "speakers", "stays there when the main output was the same for a while")
+    daw.update(devices: ["interface"], main: "airpods", isPlaying: true, isSettled: true)
+    check(goes(daw, "airpods") == "interface", "follows when another device is chosen in the app")
+    daw.update(devices: ["airpods"], main: "airpods", isPlaying: true, isSettled: true)
+    check(goes(daw, "tv") == "tv", "follows the main output once the app does")
+
+    var player = OwnOutput()
+    player.update(devices: ["airpods"], main: "airpods", isPlaying: true, isSettled: true)
+    player.update(devices: ["airpods"], main: "speakers", isPlaying: true, isSettled: false)
+    check(goes(player, "speakers") == "speakers", "an app that follows isn't sent back just after the output changed")
+    player.update(devices: ["airpods"], main: "speakers", isPlaying: false, isSettled: true)
+    check(goes(player, "speakers") == "speakers", "nor while it's silent and still reports the old device")
+    player.update(devices: ["speakers", "tv"], main: "speakers", isPlaying: true, isSettled: true)
+    check(goes(player, "speakers") == "speakers", "several devices: the main output")
+    var silent = OwnOutput()
+    silent.update(devices: ["speakers"], main: "airpods", isPlaying: false, isSettled: true)
+    check(goes(silent, "airpods") == "speakers", "a silent app never heard before: the device it reports")
+    silent.update(devices: ["airpods"], main: "airpods", isPlaying: true, isSettled: true)
+    check(goes(silent, "airpods") == "airpods", "corrected once it plays")
+}
+print(failures == 0 ? "All checks passed" : "\(failures) FAILED")
+exit(failures == 0 ? 0 : 1)

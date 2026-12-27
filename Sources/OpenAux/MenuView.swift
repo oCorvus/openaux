@@ -5,6 +5,8 @@ import SwiftUI
 struct MenuView: View {
     @ObservedObject var audio: AudioManager
     @ObservedObject private var routing = RoutingManager.shared
+    @ObservedObject private var side = SideOutputs.shared
+    @ObservedObject private var effects = DeviceEffects.shared
     /// True in the menu bar panel (draws its own rounded glass), false in the regular window.
     var isPanel = true
     /// How tall the menu may get: the room on the screen it opens on.
@@ -78,6 +80,10 @@ struct MenuView: View {
                 }
             }
             Spacer()
+            if let device = audio.defaultDevice {
+                EffectButtons(device: device)
+                Spacer()
+            }
             FooterButton(help: L("Quit %@", AppInfo.name)) {
                 NSApplication.shared.terminate(nil)
             } label: {
@@ -137,6 +143,11 @@ struct MenuView: View {
             }
             .padding(.horizontal, 6)
         }
+        if let device = audio.defaultDevice, let error = effects.problem(for: device.uid) {
+            Text(error).font(.caption).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 6)
+        }
     }
 
     @ViewBuilder private var inputSection: some View {
@@ -188,15 +199,18 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
     private var speakerSymbol: String {
-        if audio.isMuted { return "speaker.slash.fill" }
         // Outputs without a volume control (HDMI, many interfaces) report 0 but play at full volume.
-        guard audio.canSetVolume else { return "speaker.wave.3.fill" }
-        switch audio.volume {
+        Self.speakerSymbol(volume: audio.canSetVolume ? audio.volume : 1, isMuted: audio.isMuted)
+    }
+
+    fileprivate static func speakerSymbol(volume: Float, isMuted: Bool) -> String {
+        if isMuted { return "speaker.slash.fill" }
+        switch volume {
         case ...0: return "speaker.fill"
         case ..<(1 / 3): return "speaker.wave.1.fill"
         case ..<(2 / 3): return "speaker.wave.2.fill"
@@ -314,17 +328,137 @@ private struct OverlayScroller: NSViewRepresentable {
 /// Grey capsule or circle in the footer, a little darker under the pointer.
 private struct FooterButton<Label: View>: View {
     let help: String
+    /// Blue, for buttons that switch something on and off.
+    var isOn = false
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            label.background(Capsule().fill(Color.primary.opacity(hovering ? 0.18 : 0.1))).contentShape(Capsule())
+            label.foregroundStyle(isOn ? Color.white : Color.primary)
+                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(help)
+    }
+}
+
+/// Mono and EQ for one device. Each button is there only if it was added in Settings › Advanced, and EQ only
+/// for a device with a profile.
+private struct EffectButtons: View {
+    let device: AudioDevice
+    @ObservedObject private var effects = DeviceEffects.shared
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if effects.showsMono {
+                button(L("Mono"), help: L("Mono for %@", device.name), isOn: effects.isMono(device)) { effects.toggleMono(device) }
+            }
+            if effects.showsEQ, let profile = effects.settings[device.uid]?.chosen {
+                EQButton(device: device, profile: profile, effects: effects)
+            }
+        }
+    }
+
+    private func button(_ title: String, help: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        FooterButton(help: help, isOn: isOn, action: action) {
+            Text(title).font(.system(size: 12, weight: .medium)).fixedSize()
+                .padding(.horizontal, 12).frame(height: 26)
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Turns EQ on and off, with an arrow to pick one of the device's profiles.
+private struct EQButton: View {
+    let device: AudioDevice
+    let profile: EQProfile
+    @ObservedObject var effects: DeviceEffects
+    @State private var overToggle = false
+    @State private var overArrow = false
+
+    var body: some View {
+        let isOn = effects.isEQOn(device)
+        HStack(spacing: 0) {
+            Button { effects.toggleEQ(device) } label: {
+                Text(L("EQ")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.leading, 12).padding(.trailing, 8).frame(height: 26)
+                    .background(overToggle && !isOn ? Color.primary.opacity(0.08) : .clear)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { overToggle = $0 }
+            .help(L("EQ for %1$@: %2$@", device.name, profile.name))
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 14)
+            Menu {
+                let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
+                Section(ShortName.shorten(device.name)) {
+                    ForEach(profiles) { saved in
+                        Toggle(short[saved.profile.name] ?? saved.profile.name, isOn: Binding(get: { effects.chosenID(for: device.uid) == saved.id },
+                                                                 set: { _ in effects.choose(saved.id, uid: device.uid, turnOn: true) }))
+                            .accessibilityLabel(saved.profile.name)
+                    }
+                }
+                Divider()
+                Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
+            } label: {
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(isOn ? Color.white : Color.primary)
+                    .padding(.leading, 6).padding(.trailing, 9).frame(height: 26)
+                    .background(overArrow && !isOn ? Color.primary.opacity(0.08) : .clear)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .onHover { overArrow = $0 }
+            .help(L("EQ profiles for %@", device.name))
+            .accessibilityLabel(L("EQ profiles for %@", device.name))
+        }
+        .foregroundStyle(isOn ? Color.white : Color.primary)
+        .background(isOn ? Color.accentColor : Color.primary.opacity(0.1))
+        .clipShape(Capsule())
+    }
+}
+
+/// The system volume of an output that apps play to besides the Mac's own.
+private struct SideOutputRow: View {
+    let output: SideOutputs.Output
+
+    var body: some View {
+        let name = output.device.name
+        VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                Text(name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 0)
+                if output.isMuted { Text(L("Muted")).foregroundStyle(.secondary).fixedSize() }
+                else if output.isAtZero { Text(L("Volume is at zero")).foregroundStyle(.orange).fixedSize() }
+            }
+            .font(.caption)
+            HStack(spacing: 8) { // lined up with the app sliders
+                Button { SideOutputs.shared.toggleMute(output) } label: {
+                    Image(systemName: MenuView.speakerSymbol(volume: output.isAtZero ? 0 : output.volume, isMuted: output.isMuted))
+                        .font(.system(size: 10, weight: .medium))
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(Color.primary.opacity(0.1)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(output.isMuted ? L("%@ (muted). Click to unmute.", name) : L("%@. Click to mute.", name))
+                Slider(value: Binding(get: { Double(output.volume) },
+                                      set: { SideOutputs.shared.setVolume(Float($0), of: output) }), in: 0...1)
+                    .controlSize(.small)
+                    .opacity(output.isMuted ? 0.5 : 1)
+                    .help(L("%1$@ volume: %2$@%%", name, Int((output.volume * 100).rounded())))
+                    .accessibilityLabel(name)
+            }
+        }
+        .padding(.horizontal, 6)
     }
 }
 
@@ -526,6 +660,7 @@ private struct DisconnectedRow: View {
 /// Per-app output routing, e.g. sending a DAW to AirPods without touching its own audio settings.
 private struct AppsSection: View {
     @ObservedObject var routing: RoutingManager
+    @ObservedObject private var side = SideOutputs.shared
     let outputs: [AudioDevice]
     /// Including hidden and virtual ones: an app can still be routed to a device hidden later.
     let allOutputs: [AudioDevice]
@@ -542,9 +677,15 @@ private struct AppsSection: View {
         return L("%1$@ is playing to %2$@, which can disconnect. In %1$@'s audio settings, choose your Mac's built-in speakers (or any device that's always there), then pick your listening device here.", app.name, unstable.name)
     }
 
-    /// The device an unrouted app plays to on its own (its own setting, else the Mac output).
+    /// The device the app is playing to by itself, if that's certain: nothing while it's silent or uses several.
+    private func knownOwnDevice(for app: AudioApp) -> AudioDevice? {
+        if routing.target(for: app) == .none { return routing.ownDevice(of: app) }
+        return app.outputDeviceIDs.count == 1 ? AudioDevice(id: app.outputDeviceIDs[0]) : nil
+    }
+
+    /// Same, for the icon, which always needs something to show: else the main output.
     private func ownDevice(for app: AudioApp) -> AudioDevice? {
-        app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
+        knownOwnDevice(for: app) ?? app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
             ?? AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0) }
     }
 
@@ -553,9 +694,9 @@ private struct AppsSection: View {
     private func destinationName(for app: AudioApp) -> String {
         switch routing.target(for: app) {
         case .none:
-            return ownDevice(for: app).map { L("Plays to its own output (%@). Click to send it elsewhere.", $0.name) }
-                ?? L("Plays to its own output. Click to send it elsewhere.")
-        case .systemOutput: return macOutput().map { L("Sent to Mac output (%@)", $0.name) } ?? L("Sent to Mac output")
+            return knownOwnDevice(for: app).map { L("Set by the app (%@). Click to send it elsewhere.", $0.name) }
+                ?? L("Set by the app. Click to send it elsewhere.")
+        case .systemOutput: return macOutput().map { L("Follows the main output (%@)", $0.name) } ?? L("Follows the main output")
         case .device(let uid):
             return allOutputs.first { $0.uid == uid }.map { L("Sent to %@", $0.name) } ?? L("Sent to a disconnected device")
         }
@@ -571,7 +712,7 @@ private struct AppsSection: View {
         }
     }
 
-    /// One click sends every app back to the Mac output (instead of re-picking each one).
+    /// One click sends every app back to the main output (instead of re-picking each one).
     private var syncButton: some View {
         Button { routing.syncAllToMacOutput() } label: {
             Text(L("Sync All"))
@@ -580,7 +721,7 @@ private struct AppsSection: View {
                 .background(Capsule().fill(Color.primary.opacity(0.1)))
         }
         .buttonStyle(.plain)
-        .help(macOutput().map { L("Send every app to %@", $0.name) } ?? L("Send every app to the Mac output"))
+        .help(macOutput().map { L("Send every app to %@", $0.name) } ?? L("Send every app to the main output"))
     }
 
     private func volumeHelp(for app: AudioApp) -> String {
@@ -593,18 +734,27 @@ private struct AppsSection: View {
     /// Compact output picker: shows the destination's icon; full name on hover and in the menu.
     private func destinationMenu(for app: AudioApp) -> some View {
         let current = routing.target(for: app)
+        let own = knownOwnDevice(for: app)?.name, main = macOutput()?.name
+        let short = ShortName.map(outputs.map(\.name) + [own, main].compactMap { $0 })
+        let byApp = own.map { L("Set by the app (%@)", short[$0] ?? $0) } ?? L("Set by the app")
+        let followMain = main.map { L("Follow main output (%@)", short[$0] ?? $0) } ?? L("Follow main output")
         return Menu {
             Button { routing.setTarget(.none, for: app) } label: {
-                if current == .none { Label(L("App's own output"), systemImage: "checkmark") } else { Text(L("App's own output")) }
+                if current == .none { Label(byApp, systemImage: "checkmark") } else { Text(byApp) }
             }
+            .accessibilityLabel(own.map { L("Set by the app (%@)", $0) } ?? byApp)
             Button { routing.setTarget(.systemOutput, for: app) } label: {
-                if current == .systemOutput { Label(L("Mac output"), systemImage: "checkmark") } else { Text(L("Mac output")) }
+                if current == .systemOutput { Label(followMain, systemImage: "checkmark") } else { Text(followMain) }
             }
+            .accessibilityLabel(main.map { L("Follow main output (%@)", $0) } ?? followMain)
             Divider()
-            ForEach(outputs) { device in
-                Button { routing.setTarget(.device(device.uid), for: app) } label: {
-                    if current == .device(device.uid) { Label(device.name, systemImage: "checkmark") }
-                    else { Text(device.name) }
+            Section(L("Always send to:")) {
+                ForEach(outputs) { device in
+                    Button { routing.setTarget(.device(device.uid), for: app) } label: {
+                        let name = short[device.name] ?? device.name
+                        if current == .device(device.uid) { Label(name, systemImage: "checkmark") } else { Text(name) }
+                    }
+                    .accessibilityLabel(device.name)
                 }
             }
         } label: {
@@ -679,6 +829,8 @@ private struct AppsSection: View {
                 }
             }
         }
+        // Also with the section collapsed: this may be why an app is silent.
+        ForEach(side.outputs) { SideOutputRow(output: $0) }
     }
 
     /// Small icons of the listed apps, shown in the header while the section is collapsed.

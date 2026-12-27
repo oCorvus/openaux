@@ -1,17 +1,18 @@
 import AppKit
 import SwiftUI
 
-/// The Settings window: a normal macOS one with General, Devices and About in its toolbar. It opens from the gear
+/// The Settings window: a normal macOS one with General, Devices, Advanced and About in its toolbar. It opens from the gear
 /// in the menu and holds everything that isn't needed day to day, so the menu stays short.
 final class SettingsWindow: NSObject {
     static let shared = SettingsWindow()
 
     enum Tab: Int, CaseIterable {
-        case general, devices, about
+        case general, devices, advanced, about
         var title: String {
             switch self {
             case .general: return L("General")
             case .devices: return L("Devices")
+            case .advanced: return L("Advanced")
             case .about: return L("About")
             }
         }
@@ -19,6 +20,7 @@ final class SettingsWindow: NSObject {
             switch self {
             case .general: return "gearshape"
             case .devices: return "headphones"
+            case .advanced: return "slider.horizontal.3"
             case .about: return "info.circle"
             }
         }
@@ -47,6 +49,7 @@ final class SettingsWindow: NSObject {
             w.center()
         }
         if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
+        if Demo.inBackground { window?.orderBack(nil); return }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
@@ -122,6 +125,7 @@ private struct SettingsPage: View {
                 switch tab {
                 case .general: GeneralSettings()
                 case .devices: DeviceSettings(audio: .shared)
+                case .advanced: AdvancedSettings(audio: .shared)
                 case .about: AboutSettings()
                 }
             }
@@ -193,6 +197,92 @@ private struct DeviceSettings: View {
                 Text(L("Keep in list when disconnected"))
                     .help(L("Click a disconnected device in the list to bring it over to this Mac, for example from your phone."))
             }
+        }
+    }
+}
+
+/// Extras most people don't need. The switches only add buttons to the menu; those change the sound.
+private struct AdvancedSettings: View {
+    @ObservedObject var audio: AudioManager
+    @ObservedObject private var effects = DeviceEffects.shared
+    /// What went wrong with the last import, and for which device.
+    @State private var problem: (uid: String, text: String)?
+    @State private var renaming: (uid: String, id: UUID)?
+    @State private var newName = ""
+
+    private struct Output: Identifiable { let id, name: String }
+
+    /// The outputs in the menu, then others that have profiles, for example headphones that aren't connected.
+    private var outputs: [Output] {
+        let shown = audio.visibleDevices.map { Output(id: $0.uid, name: $0.name) }
+        let others = effects.settings.filter { uid, setting in !setting.profiles.isEmpty && !shown.contains { $0.id == uid } }
+            .map { uid, setting in Output(id: uid, name: audio.devices.first { $0.uid == uid }?.name ?? setting.name) }
+        return shown + others.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        Section(L("Show in menu")) {
+            SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
+            SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
+        }
+        let outputs = outputs
+        ForEach(outputs) { output in
+            Section {
+                LabeledContent {
+                    Button(L("Import…")) { importFiles(for: output) }
+                        .help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
+                } label: {
+                    Text(output.name).lineLimit(1).truncationMode(.middle)
+                    if let problem, problem.uid == output.id {
+                        Text(problem.text).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    } else if effects.profiles(for: output.id).isEmpty {
+                        Text(L("No profile"))
+                    }
+                }
+                ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
+            } header: {
+                if output.id == outputs.first?.id { Text(L("EQ profiles")) }
+            }
+        }
+        .alert(L("Rename profile"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(L("Name"), text: $newName)
+            Button(L("Rename")) { if let renaming { effects.rename(renaming.id, uid: renaming.uid, to: newName) } }
+            Button(L("Cancel"), role: .cancel) {}
+        }
+    }
+
+    private func row(_ saved: DeviceEffects.SavedProfile, uid: String) -> some View {
+        let isChosen = effects.chosenID(for: uid) == saved.id
+        return HStack(spacing: 8) {
+            Button { effects.choose(saved.id, uid: uid) } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Color.accentColor).opacity(isChosen ? 1 : 0)
+                    Text(saved.profile.name).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
+            Menu {
+                Button(L("Rename…")) { newName = saved.profile.name; renaming = (uid, saved.id) }
+                Button(L("Remove"), role: .destructive) { effects.remove(saved.id, uid: uid) }
+            } label: {
+                Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+            }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .accessibilityLabel(L("Options for %@", saved.profile.name))
+        }
+    }
+
+    private func importFiles(for output: Output) {
+        ProfileImport.choose(over: SettingsWindow.shared.nsWindow) { profiles, error in
+            var error = error
+            if !profiles.isEmpty {
+                do { try effects.add(profiles, uid: output.id, name: output.name) } catch let failure { error = error ?? failure }
+            }
+            problem = error.map { (output.id, $0.localizedDescription) }
         }
     }
 }

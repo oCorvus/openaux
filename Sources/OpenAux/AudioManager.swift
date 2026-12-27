@@ -333,6 +333,12 @@ final class AudioManager: ObservableObject {
         rememberVolume()
     }
 
+    /// The volume an output gets when it becomes the Mac's output, if it was changed while it wasn't.
+    func rememberVolume(_ value: Float, of device: AudioDevice) {
+        deviceVolumes[device.uid] = value
+        UserDefaults.standard.set(deviceVolumes.mapValues { Double($0) }, forKey: "deviceVolumes")
+    }
+
     func toggleMute() {
         guard let device = defaultDevice else { return }
         device.setMuted(!isMuted)

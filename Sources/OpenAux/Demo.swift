@@ -6,7 +6,7 @@ import SwiftUI
 /// Demo mode for README screenshots, compiled only into screenshot builds (`scripts/screenshots.sh`,
 /// which passes -DAUXBAY_DEMO). Release builds get the stub below, so users never ship it.
 /// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded] [--short]`, or with
-/// `--settings general|devices|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
+/// `--settings general|devices|advanced|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
 /// `--update` previews an available update, `--updated` the line in the menu after one, `--notes` the notes in About, `--boost` boosted app sliders,
 /// `-volume 0.2` and `--muted` the main volume.
 /// Shows the real menu UI filled with sample devices and apps covering every icon and badge.
@@ -39,6 +39,9 @@ enum Demo {
 
     static let batteries: [String: BatteryMonitor.Level] = ["AirPods Max": .init(main: 80)]
 
+    /// `--long-names` gives two devices and a profile very long names, to see how menus shorten them.
+    static let longNames = CommandLine.arguments.contains("--long-names")
+
     // One sample for every connection badge the app draws.
     static let outputs: [AudioDevice] = [
         AudioDevice(demoID: airpods, name: "AirPods Max", transport: kAudioDeviceTransportTypeBluetooth),
@@ -46,8 +49,8 @@ enum Demo {
         AudioDevice(demoID: displayPort, name: "ASUS ProArt", transport: kAudioDeviceTransportTypeDisplayPort),
         AudioDevice(demoID: jack, name: "External Headphones", transport: kAudioDeviceTransportTypeBuiltIn),
         AudioDevice(demoID: airplay, name: "HomePod", transport: kAudioDeviceTransportTypeAirPlay),
-        AudioDevice(demoID: speakers, name: "MacBook Pro Speakers", transport: kAudioDeviceTransportTypeBuiltIn),
-        AudioDevice(demoID: hdmi, name: "Sony BRAVIA", transport: kAudioDeviceTransportTypeHDMI),
+        AudioDevice(demoID: speakers, name: longNames ? "Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset" : "MacBook Pro Speakers", transport: kAudioDeviceTransportTypeBuiltIn),
+        AudioDevice(demoID: hdmi, name: longNames ? "Logitech G PRO X 2 LIGHTSPEED Wireless Studio Headset" : "Sony BRAVIA", transport: kAudioDeviceTransportTypeHDMI),
     ]
     static let inputs: [AudioDevice] = [
         AudioDevice(demoID: airpodsMic, name: "AirPods Max", transport: kAudioDeviceTransportTypeBluetooth),
@@ -102,6 +105,45 @@ enum Demo {
         ? ["com.avid.ProTools": 1, "com.apple.Music": 1.6, "com.apple.Safari": 1.3, "com.google.Chrome": 0.6, "com.hnc.Discord": 1.1]
         : ["com.avid.ProTools": 1, "com.apple.Music": 0.7, "com.apple.Safari": 0.85, "com.google.Chrome": 0.6, "com.hnc.Discord": 1]
     static let muted: Set<String> = ["com.apple.Safari"]
+    /// The volume of the speakers, which some apps play to by themselves: `-sideVolume 0`, `--side-muted`.
+    static let sideVolume = UserDefaults.standard.object(forKey: "sideVolume") == nil ? 0.4 : UserDefaults.standard.float(forKey: "sideVolume")
+    static let isSideMuted = CommandLine.arguments.contains("--side-muted")
+    /// `--effects` adds the Mono and EQ buttons, with EQ on.
+    static let effects = CommandLine.arguments.contains("--effects")
+    /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
+    static let isBlocked = CommandLine.arguments.contains("--blocked")
+    static let effectSettings: [String: DeviceEffects.Setting] = [
+        outputs[0].uid: sample([longNames ? "AirPods Max Harman over-ear 2018 without bass shelf" : "Flat for mixing", "Warm", "Late night"], isOn: true, name: outputs[0].name),
+        outputs[3].uid: sample(["Studio headphones"], isOn: false, name: outputs[3].name),
+    ]
+
+    private static func sample(_ names: [String], isOn: Bool, name: String) -> DeviceEffects.Setting {
+        var setting = DeviceEffects.Setting(name: name)
+        for name in names { _ = setting.add(EQProfile(name: name, preamp: -6, bands: [])) }
+        setting.isEQOn = isOn
+        return setting
+    }
+
+    /// `--background` stays behind other windows without taking the keyboard, but draws as if in front.
+    static let inBackground = CommandLine.arguments.contains("--background")
+
+    /// Makes every window of the demo draw its switches and sliders in colour, although another app is in front.
+    /// Uses AppKit's internals, which is fine here: this file's demo code is never in a release.
+    private static func drawAsActive() {
+        let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+        for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasKeyAppearance", "_hasMainAppearance",
+                     "_hasActiveAppearance", "_hasActiveAppearanceIgnoringKeyFocus", "_hasActiveControls"] {
+            let selector = NSSelectorFromString(name)
+            for type in [NSWindow.self, NSPanel.self] as [AnyClass] {
+                if let method = class_getInstanceMethod(type, selector) {
+                    class_replaceMethod(type, selector, imp_implementationWithBlock(yes), method_getTypeEncoding(method))
+                }
+            }
+        }
+        if let method = class_getInstanceMethod(NSApplication.self, NSSelectorFromString("isActive")) {
+            method_setImplementation(method, imp_implementationWithBlock(yes))
+        }
+    }
 
     /// Borderless windows can't become key by default, which greys out switches.
     private final class DemoWindow: NSWindow {
@@ -109,30 +151,41 @@ enum Demo {
         override var canBecomeMain: Bool { true }
     }
 
+    /// `-click x,y` clicks there (from the top left of the sample desktop), to show an open menu. The sample
+    /// desktop then fills the screen, so nothing real shows next to the menu or through its glass.
+    private static let clickPoint: NSPoint? = {
+        let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap { Double($0) } ?? []
+        return at.count == 2 ? NSPoint(x: at[0], y: at[1]) : nil
+    }()
+
     /// The demo window: the panel under a sample menu bar, on the wallpaper given with `-wallpaper <file>`
     /// (a plain backdrop without one),
     /// or the regular window with `--window`.
     @MainActor
     static func showWindow() -> NSWindow? {
+        if inBackground { drawAsActive() }
         let light = CommandLine.arguments.contains("--light")
         let plain = CommandLine.arguments.contains("--window")
-        // Section states for the shot: the usual layout, or everything collapsed with --collapsed.
+        // Section states for the shot: the usual layout, everything collapsed with --collapsed, or only Apps open with --apps-only.
         let collapsed = CommandLine.arguments.contains("--collapsed")
-        let open = ["output": !collapsed, "input": !collapsed, "apps": !collapsed]
+        let appsOnly = CommandLine.arguments.contains("--apps-only")
+        let open = ["output": !collapsed && !appsOnly, "input": !collapsed && !appsOnly, "apps": !collapsed]
         for (key, value) in open { UserDefaults.standard.set(value, forKey: "section.\(key)") }
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
-            SettingsWindow.shared.show(["general": .general, "devices": .devices, "about": .about][settings ?? ""] ?? .general,
+            SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
             return SettingsWindow.shared.nsWindow
         }
+        // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
+        let screen = NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor }
         let w: NSWindow
         if plain {
             w = NSWindow(contentViewController: NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false, room: room)))
             w.styleMask = [.titled, .closable]
         } else {
-            let view = SampleDesktop(light: light, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
+            let view = SampleDesktop(light: light, size: clickPoint == nil ? nil : screen?.visibleFrame.size, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
             w = DemoWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
             w.contentViewController = NSHostingController(rootView: view)
             w.hasShadow = false
@@ -141,12 +194,24 @@ enum Demo {
         w.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
         w.isReleasedWhenClosed = false
         w.center()
-        // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
-        if let screen = NSScreen.screens.max(by: { $0.backingScaleFactor < $1.backingScaleFactor }) {
+        if let screen {
             w.setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - w.frame.width / 2, y: screen.visibleFrame.midY - w.frame.height / 2))
         }
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        if inBackground {
+            w.orderBack(nil)
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+            w.makeKeyAndOrderFront(nil)
+        }
+        if let clickPoint {
+            let at = NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: w.frame.height - clickPoint.y)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                      windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(event, atStart: false) }
+                }
+            }
+        }
         return w
     }
 }
@@ -154,16 +219,20 @@ enum Demo {
 /// open below its icon, spaced as in the real app. Nothing in it is read from the Mac.
 private struct SampleDesktop: View {
     let light: Bool
+    /// Larger than the panel needs when a menu will open over it.
+    let size: CGSize?
     let wallpaper: NSImage?
     static let width: CGFloat = 440
     private let barHeight: CGFloat = 30
 
     var body: some View {
         MenuView(audio: AudioManager.shared, isPanel: true, room: Demo.room)
+            .environment(\.controlActiveState, .key)
             .padding(.top, barHeight + StatusItemController.menuBarGap - PanelBackground.margins.top)
             .padding(.bottom, 28 - PanelBackground.margins.bottom)
             .frame(width: Self.width)
             .overlay(alignment: .top) { menuBar }
+            .frame(width: size?.width, height: size?.height, alignment: .top)
             .background(alignment: .topTrailing) {
                 if let wallpaper {
                     // As large as on a real display, whatever the height of the panel. Moved up so the menu bar
@@ -223,13 +292,15 @@ private struct SampleDesktop: View {
 
 /// Release builds: demo mode compiled out.
 enum Demo {
-    static let isOn = false
+    static let isOn = false, inBackground = false
     struct DeviceInfo { var rate: Double; var rates: [Double]; var headphoneJack = false }
     static let info: [AudioObjectID: DeviceInfo] = [:]
     static let pinned: [PinnedDevice] = []
     static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
+    static let sideVolume: Float = 0, isSideMuted = false
+    static let effects = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }

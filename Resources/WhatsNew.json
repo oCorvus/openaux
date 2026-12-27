@@ -1,4 +1,160 @@
 {
+  "0.5.0": {
+    "en": [
+      {
+        "title": "Headphone EQ and mono",
+        "text": "Add the buttons in Settings, under Advanced. Import an EQ profile for your headphones, or play the same sound on both sides."
+      },
+      {
+        "title": "Volume for a second device",
+        "text": "When an app plays on a device that isn't your main output, that device's volume slider appears under Apps."
+      },
+      {
+        "title": "Less delay on Bluetooth",
+        "text": "Apps you send to Bluetooth headphones now play with much less added delay."
+      },
+      {
+        "title": "Clearer output menu",
+        "text": "Set by the app and Follow main output now show which device that is."
+      },
+      {
+        "title": "A new app icon",
+        "text": "Four raised channel strips, each with its own colour."
+      }
+    ],
+    "de": [
+      {
+        "title": "Kopfhörer-EQ und Mono",
+        "text": "Füge die Tasten in den Einstellungen unter „Erweitert“ hinzu. Importiere ein EQ-Profil für deine Kopfhörer oder höre auf beiden Seiten denselben Ton."
+      },
+      {
+        "title": "Lautstärke für ein zweites Gerät",
+        "text": "Spielt eine App auf einem anderen Gerät als deiner Hauptausgabe, erscheint dessen Lautstärkeregler unter „Apps“."
+      },
+      {
+        "title": "Weniger Verzögerung über Bluetooth",
+        "text": "Apps, die du an Bluetooth-Kopfhörer sendest, werden jetzt mit viel weniger zusätzlicher Verzögerung wiedergegeben."
+      },
+      {
+        "title": "Klareres Ausgabemenü",
+        "text": "„Von der App festgelegt“ und „Hauptausgabe folgen“ zeigen jetzt, welches Gerät das ist."
+      },
+      {
+        "title": "Neues App-Symbol",
+        "text": "Vier erhabene Kanalzüge, jeder mit eigener Farbe."
+      }
+    ],
+    "es": [
+      {
+        "title": "Ecualizador para auriculares y mono",
+        "text": "Añade los botones en Ajustes, en Avanzado. Importa un perfil de ecualización para tus auriculares o escucha el mismo sonido en ambos lados."
+      },
+      {
+        "title": "Volumen de un segundo dispositivo",
+        "text": "Cuando una app suena en un dispositivo que no es tu salida principal, su control de volumen aparece en Apps."
+      },
+      {
+        "title": "Menos retardo por Bluetooth",
+        "text": "Las apps que envías a auriculares Bluetooth ahora suenan con mucho menos retardo añadido."
+      },
+      {
+        "title": "Un menú de salida más claro",
+        "text": "«Elegida por la app» y «Seguir la salida principal» ahora muestran qué dispositivo es."
+      },
+      {
+        "title": "Nuevo icono de la app",
+        "text": "Cuatro canales en relieve, cada uno con su color."
+      }
+    ],
+    "fr": [
+      {
+        "title": "Égaliseur pour casque et mono",
+        "text": "Ajoutez les boutons dans Réglages, sous Avancé. Importez un profil d’égalisation pour votre casque, ou écoutez le même son des deux côtés."
+      },
+      {
+        "title": "Le volume d’un deuxième appareil",
+        "text": "Quand une app joue sur un appareil autre que votre sortie principale, le curseur de volume de cet appareil apparaît sous Apps."
+      },
+      {
+        "title": "Moins de retard en Bluetooth",
+        "text": "Les apps envoyées vers un casque Bluetooth sont désormais lues avec beaucoup moins de retard ajouté."
+      },
+      {
+        "title": "Un menu de sortie plus clair",
+        "text": "« Définie par l’app » et « Suivre la sortie principale » indiquent maintenant de quel appareil il s’agit."
+      },
+      {
+        "title": "Une nouvelle icône d’app",
+        "text": "Quatre tranches en relief, chacune avec sa couleur."
+      }
+    ],
+    "ja": [
+      {
+        "title": "ヘッドフォン用EQとモノラル",
+        "text": "「設定」の「詳細」でボタンを追加できます。ヘッドフォン用のEQプロファイルを読み込んだり、左右で同じ音を再生したりできます。"
+      },
+      {
+        "title": "2台目のデバイスの音量",
+        "text": "メイン出力以外のデバイスでアプリが再生しているとき、そのデバイスの音量スライダが「アプリ」の下に表示されます。"
+      },
+      {
+        "title": "Bluetoothの遅延を短縮",
+        "text": "Bluetoothヘッドフォンに送ったアプリの音に加わる遅延が、大幅に短くなりました。"
+      },
+      {
+        "title": "出力メニューをわかりやすく",
+        "text": "「アプリの設定に従う」と「メイン出力に合わせる」に、実際のデバイス名が表示されるようになりました。"
+      },
+      {
+        "title": "新しいアプリアイコン",
+        "text": "浮き上がった4本のチャンネルに、それぞれの色が付きました。"
+      }
+    ],
+    "pt-BR": [
+      {
+        "title": "Equalizador para fones e mono",
+        "text": "Adicione os botões em Ajustes, em Avançado. Importe um perfil de equalização para seus fones ou ouça o mesmo som dos dois lados."
+      },
+      {
+        "title": "Volume de um segundo dispositivo",
+        "text": "Quando um app toca em um dispositivo que não é a sua saída principal, o controle de volume dele aparece em Apps."
+      },
+      {
+        "title": "Menos atraso no Bluetooth",
+        "text": "Os apps que você envia para fones Bluetooth agora tocam com muito menos atraso adicional."
+      },
+      {
+        "title": "Um menu de saída mais claro",
+        "text": "“Definida pelo app” e “Seguir a saída principal” agora mostram qual é o dispositivo."
+      },
+      {
+        "title": "Novo ícone do app",
+        "text": "Quatro canais em relevo, cada um com a sua cor."
+      }
+    ],
+    "zh-Hans": [
+      {
+        "title": "耳机均衡器和单声道",
+        "text": "在“设置”的“高级”中添加按钮。你可以为耳机导入均衡器描述文件，也可以让左右两侧播放相同的声音。"
+      },
+      {
+        "title": "第二台设备的音量",
+        "text": "当 App 在主输出以外的设备上播放时，该设备的音量滑块会显示在“App”下方。"
+      },
+      {
+        "title": "蓝牙延迟更低",
+        "text": "发送到蓝牙耳机的 App，额外增加的延迟大幅减少。"
+      },
+      {
+        "title": "更清晰的输出菜单",
+        "text": "“由 App 决定”和“跟随主输出”现在会显示具体是哪台设备。"
+      },
+      {
+        "title": "全新 App 图标",
+        "text": "四条凸起的通道，每条都有自己的颜色。"
+      }
+    ]
+  },
   "0.4.0": {
     "en": [
       {
