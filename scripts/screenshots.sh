@@ -20,7 +20,8 @@ for dir in Resources/*.lproj; do
 done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
-# "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, about),
+# "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, advanced, about),
+# "effects", "effects-dark" and "effects-collapsed" the Mono and EQ buttons,
 # "update" and "updating" the About tab when there's a new version, "updated" the menu after an update and "notes" and
 # "update-notes" the notes in About (SHOT_LANG=de for another language),
 # "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
@@ -36,7 +37,7 @@ front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | tr -cd
 
 for shot in "${shots[@]}"; do
   lang=en
-  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|settings-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
+  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|effects*|settings-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
   out="docs/images/panel-$shot.png"
   args=(--demo -AppleLanguages "($lang)")
   case "$shot" in light*) args+=(--light) ;; esac
@@ -46,9 +47,12 @@ for shot in "${shots[@]}"; do
   case "$shot" in connecting) mkdir -p build/check; out="build/check/connecting.png"; args+=(--connecting) ;; esac
   case "$shot" in short) mkdir -p build/check; out="build/check/short.png"; args+=(--light --expanded --short --update) ;; esac
   case "$shot" in boost*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--boost); [ "$shot" = boost ] && args+=(--light) ;; esac
+  case "$shot" in effects*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--effects)
+    case "$shot" in *-dark) ;; *) args+=(--light) ;; esac ;; esac
   case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README
     tab="${shot#settings-}"; args+=(--settings "${tab%-dark}" --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)")
+    [ "${tab%-dark}" = advanced ] && args+=(--effects)
     [ "$tab" = "${tab%-dark}" ] && args+=(--light) ;; esac
   case "$shot" in update|updating) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
     args=(--demo -AppleLanguages "($lang)" --light --settings about "--$shot") ;; esac

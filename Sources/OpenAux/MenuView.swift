@@ -78,6 +78,10 @@ struct MenuView: View {
                 }
             }
             Spacer()
+            if let device = audio.defaultDevice {
+                EffectButtons(device: device)
+                Spacer()
+            }
             FooterButton(help: L("Quit %@", AppInfo.name)) {
                 NSApplication.shared.terminate(nil)
             } label: {
@@ -137,6 +141,11 @@ struct MenuView: View {
             }
             .padding(.horizontal, 6)
         }
+        if let error = routing.effectError {
+            Text(error).font(.caption).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 6)
+        }
     }
 
     @ViewBuilder private var inputSection: some View {
@@ -188,7 +197,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(routing.effectError ?? "")-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
@@ -314,17 +323,47 @@ private struct OverlayScroller: NSViewRepresentable {
 /// Grey capsule or circle in the footer, a little darker under the pointer.
 private struct FooterButton<Label: View>: View {
     let help: String
+    /// Blue, for buttons that switch something on and off.
+    var isOn = false
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            label.background(Capsule().fill(Color.primary.opacity(hovering ? 0.18 : 0.1))).contentShape(Capsule())
+            label.foregroundStyle(isOn ? Color.white : Color.primary)
+                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(help)
+    }
+}
+
+/// Mono and EQ for one device. Each button is there only if it was added in Settings › Advanced, and EQ only
+/// for a device with a profile.
+private struct EffectButtons: View {
+    let device: AudioDevice
+    @ObservedObject private var effects = DeviceEffects.shared
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if effects.showsMono {
+                button(L("Mono"), help: L("Mono for %@", device.name), isOn: effects.isMono(device)) { effects.toggleMono(device) }
+            }
+            if effects.showsEQ, let profile = effects.profile(for: device.uid) {
+                button(L("EQ"), help: L("EQ for %1$@: %2$@", device.name, profile.name), isOn: effects.isEQOn(device)) { effects.toggleEQ(device) }
+            }
+        }
+    }
+
+    private func button(_ title: String, help: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        FooterButton(help: help, isOn: isOn, action: action) {
+            Text(title).font(.system(size: 12, weight: .medium)).fixedSize()
+                .padding(.horizontal, 12).frame(height: 26)
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

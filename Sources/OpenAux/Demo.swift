@@ -6,7 +6,7 @@ import SwiftUI
 /// Demo mode for README screenshots, compiled only into screenshot builds (`scripts/screenshots.sh`,
 /// which passes -DAUXBAY_DEMO). Release builds get the stub below, so users never ship it.
 /// Run: `OpenAux --demo [--light] [--window] [--collapsed | --expanded] [--short]`, or with
-/// `--settings general|devices|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
+/// `--settings general|devices|advanced|about` for the Settings window. `--short` is a screen the menu doesn't fit on,
 /// `--update` previews an available update, `--updated` the line in the menu after one, `--notes` the notes in About, `--boost` boosted app sliders,
 /// `-volume 0.2` and `--muted` the main volume.
 /// Shows the real menu UI filled with sample devices and apps covering every icon and badge.
@@ -102,6 +102,12 @@ enum Demo {
         ? ["com.avid.ProTools": 1, "com.apple.Music": 1.6, "com.apple.Safari": 1.3, "com.google.Chrome": 0.6, "com.hnc.Discord": 1.1]
         : ["com.avid.ProTools": 1, "com.apple.Music": 0.7, "com.apple.Safari": 0.85, "com.google.Chrome": 0.6, "com.hnc.Discord": 1]
     static let muted: Set<String> = ["com.apple.Safari"]
+    /// `--effects` adds the Mono and EQ buttons, with EQ on.
+    static let effects = CommandLine.arguments.contains("--effects")
+    static let effectSettings: [String: DeviceEffects.Setting] = [
+        outputs[0].uid: .init(isEQOn: true, profile: EQProfile(name: "AirPods Max ParametricEQ", preamp: -6, bands: []), name: outputs[0].name),
+        outputs[3].uid: .init(profile: EQProfile(name: "Studio headphones", preamp: -4, bands: []), name: outputs[3].name),
+    ]
 
     /// Borderless windows can't become key by default, which greys out switches.
     private final class DemoWindow: NSWindow {
@@ -123,7 +129,7 @@ enum Demo {
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
-            SettingsWindow.shared.show(["general": .general, "devices": .devices, "about": .about][settings ?? ""] ?? .general,
+            SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
             return SettingsWindow.shared.nsWindow
         }
@@ -230,6 +236,7 @@ enum Demo {
     static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
+    static let effects = false, effectSettings: [String: DeviceEffects.Setting] = [:]
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }

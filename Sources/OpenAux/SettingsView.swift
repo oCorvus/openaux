@@ -1,17 +1,19 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The Settings window: a normal macOS one with General, Devices and About in its toolbar. It opens from the gear
+/// The Settings window: a normal macOS one with General, Devices, Advanced and About in its toolbar. It opens from the gear
 /// in the menu and holds everything that isn't needed day to day, so the menu stays short.
 final class SettingsWindow: NSObject {
     static let shared = SettingsWindow()
 
     enum Tab: Int, CaseIterable {
-        case general, devices, about
+        case general, devices, advanced, about
         var title: String {
             switch self {
             case .general: return L("General")
             case .devices: return L("Devices")
+            case .advanced: return L("Advanced")
             case .about: return L("About")
             }
         }
@@ -19,6 +21,7 @@ final class SettingsWindow: NSObject {
             switch self {
             case .general: return "gearshape"
             case .devices: return "headphones"
+            case .advanced: return "slider.horizontal.3"
             case .about: return "info.circle"
             }
         }
@@ -122,6 +125,7 @@ private struct SettingsPage: View {
                 switch tab {
                 case .general: GeneralSettings()
                 case .devices: DeviceSettings(audio: .shared)
+                case .advanced: AdvancedSettings(audio: .shared)
                 case .about: AboutSettings()
                 }
             }
@@ -194,6 +198,75 @@ private struct DeviceSettings: View {
                     .help(L("Click a disconnected device in the list to bring it over to this Mac, for example from your phone."))
             }
         }
+    }
+}
+
+/// Extras most people don't need. The switches only add buttons to the menu; those change the sound.
+private struct AdvancedSettings: View {
+    @ObservedObject var audio: AudioManager
+    @ObservedObject private var effects = DeviceEffects.shared
+    /// What went wrong with the last import, and for which device.
+    @State private var problem: (uid: String, text: String)?
+
+    private struct Output: Identifiable { let id, name: String }
+
+    /// The outputs in the menu, then others that have a profile, for example headphones that aren't connected.
+    private var outputs: [Output] {
+        let shown = audio.visibleDevices.map { Output(id: $0.uid, name: $0.name) }
+        let others = effects.settings.filter { uid, setting in setting.profile != nil && !shown.contains { $0.id == uid } }
+            .map { uid, setting in Output(id: uid, name: audio.devices.first { $0.uid == uid }?.name ?? setting.name) }
+        return shown + others.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        Section(L("Show in menu")) {
+            SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
+            SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
+        }
+        Section {
+            ForEach(outputs) { output in
+                let profile = effects.profile(for: output.id)
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        Button(profile == nil ? L("Import…") : L("Change…")) { chooseFile(for: output) }
+                        if profile != nil {
+                            Button {
+                                problem = nil
+                                effects.setProfile(nil, uid: output.id, name: output.name)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                                    .accessibilityLabel(L("Remove profile"))
+                            }
+                            .buttonStyle(.plain)
+                            .help(L("Remove profile"))
+                        }
+                    }
+                } label: {
+                    Text(output.name).lineLimit(1).truncationMode(.middle)
+                    if let problem, problem.uid == output.id {
+                        Text(problem.text).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(profile?.name ?? L("No profile")).lineLimit(1).truncationMode(.middle)
+                    }
+                }
+            }
+        } header: {
+            Text(L("EQ profiles")).help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
+        }
+    }
+
+    private func chooseFile(for output: Output) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.plainText]
+        panel.message = L("Import a ParametricEQ.txt file, the format of Equalizer APO.")
+        let done: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            do {
+                effects.setProfile(try EQProfile(contentsOf: url), uid: output.id, name: output.name)
+                problem = nil
+            } catch { problem = (output.id, error.localizedDescription) }
+        }
+        if let window = SettingsWindow.shared.nsWindow { panel.beginSheetModal(for: window, completionHandler: done) } else { done(panel.runModal()) }
     }
 }
 

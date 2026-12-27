@@ -68,6 +68,15 @@ final class RoutingManager: ObservableObject {
     private var preparation = 0
     private var routeProcesses: [String: [AudioObjectID]] = [:]
     private var routeDevices: [String: AudioObjectID] = [:]
+    /// EQ and Mono for whatever plays on a device by itself, by device UID. Routes to that device apply them too.
+    private var deviceRoutes: [String: (route: AppRoute, device: AudioObjectID)] = [:]
+    /// Device routes whose EQ and Mono were turned off, and since when. They pass the sound through for a while.
+    private var idleDevices: [String: Date] = [:]
+    private let fullVolume: UnsafeMutablePointer<Float32> = {
+        let p = UnsafeMutablePointer<Float32>.allocate(capacity: 1); p.initialize(to: 1); return p
+    }()
+    /// Why EQ or Mono couldn't be turned on.
+    @Published private(set) var effectError: String?
     private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     private var pending: DispatchWorkItem?
 
@@ -86,6 +95,7 @@ final class RoutingManager: ObservableObject {
             UserDefaults.standard.set(volumes.mapValues { Double($0) }, forKey: "appVolumes")
         }
         muted = Set(UserDefaults.standard.stringArray(forKey: "appMuted") ?? [])
+        DeviceEffects.shared.changed = { [weak self] in self?.effectsChanged() }
         refreshAppList()
         // Start saved routes after launch finishes: the first tap can wait on macOS's
         // audio-recording permission prompt, which shouldn't hold up the menu and window.
@@ -95,6 +105,7 @@ final class RoutingManager: ObservableObject {
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             self?.refreshAppList()
             self?.releaseIdleRoutes()
+            self?.releaseIdleDevices()
         }
     }
 
@@ -259,6 +270,7 @@ final class RoutingManager: ObservableObject {
         for key in Set(routes.keys).union(retiring.keys) { stopRoute(key) }
         fading.forEach { $0.stop() }
         fading.removeAll()
+        for uid in deviceRoutes.keys { stopDeviceRoute(uid) }
     }
 
     // MARK: Internals
@@ -354,8 +366,8 @@ final class RoutingManager: ObservableObject {
 
             // The old route plays on until the new one is ready. Stopping it first would cut the sound off,
             // and let the app play from its own device (e.g. the speakers) in between.
-            let route: Route = AppRoute(processObjectIDs: app.processObjectIDs, outputUID: wantedUID,
-                                        gain: gainPointer(app.bundleID))
+            let route: Route = AppRoute(source: .processes(app.processObjectIDs), outputUID: wantedUID,
+                                        gain: gainPointer(app.bundleID), effect: DeviceEffects.shared.effect(for: wantedUID))
             do {
                 try route.start()
                 if let old = routes[app.bundleID] { retiring[app.bundleID, default: []].append(old) }
@@ -378,6 +390,75 @@ final class RoutingManager: ObservableObject {
         let running = Set(apps.map(\.bundleID))
         for key in routes.keys where !running.contains(key) { stopRoute(key) }
         for key in errors.keys where !running.contains(key) { errors[key] = nil }
+        refreshDeviceRoutes(devices, isEarly: isEarly)
+    }
+
+    // MARK: EQ and Mono
+
+    private func effectsChanged() {
+        guard !Demo.isOn, !isPaused else { return }
+        for route in Array(routes.values) + retiring.values.flatMap({ $0 }) {
+            (route as? AppRoute)?.setEffect(DeviceEffects.shared.effect(for: route.outputUID))
+        }
+        refreshDeviceRoutes(AudioDevice.allOutputDevices(), isEarly: false)
+    }
+
+    /// Every connected device with EQ or Mono on gets a route for what plays on it. Apps with their own route are left
+    /// out, or they would play twice. With nothing on, there are no such routes at all.
+    private func refreshDeviceRoutes(_ devices: [AudioDevice], isEarly: Bool) {
+        for (uid, entry) in deviceRoutes where !devices.contains(where: { $0.uid == uid && $0.id == entry.device }) { stopDeviceRoute(uid) }
+        var problem: String?
+        for device in devices {
+            let effect = DeviceEffects.shared.effect(for: device.uid)
+            if let entry = deviceRoutes[device.uid] {
+                entry.route.setEffect(effect)
+                if effect != nil { idleDevices[device.uid] = nil } else if idleDevices[device.uid] == nil { idleDevices[device.uid] = Date() }
+                continue
+            }
+            // Without our own process in the list, the route would capture itself.
+            guard effect != nil, let except = routedProcesses() else { continue }
+            let route = AppRoute(source: .device(except: except), outputUID: device.uid, gain: fullVolume, effect: effect)
+            do {
+                try route.start()
+                deviceRoutes[device.uid] = (route, device.id)
+            } catch {
+                route.stop()
+                if isEarly { scheduleRefresh() } else { problem = error.localizedDescription }
+            }
+        }
+        if effectError != problem { effectError = problem }
+        leaveOutRoutedApps()
+    }
+
+    /// Our own process and every app with a route of its own; nil while macOS doesn't know our process yet.
+    private func routedProcesses() -> [AudioObjectID]? {
+        var pid = ProcessInfo.processInfo.processIdentifier, own = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = CA.address(kAudioHardwarePropertyTranslatePIDToProcessObject)
+        guard AudioObjectGetPropertyData(CA.system, &address, UInt32(MemoryLayout<pid_t>.size), &pid, &size, &own) == noErr,
+              own != kAudioObjectUnknown else { return nil }
+        let all = Array(routes.values) + retiring.values.flatMap { $0 } + fading
+        return [own] + Set(all.compactMap { $0 as? AppRoute }.flatMap(\.processes)).sorted()
+    }
+
+    private func leaveOutRoutedApps() {
+        guard !deviceRoutes.isEmpty, let except = routedProcesses() else { return }
+        deviceRoutes.values.forEach { $0.route.setExcept(except) }
+    }
+
+    /// Ends device routes that no longer change anything: when nothing plays there, or after half a minute.
+    /// Until then EQ can be switched on and off to compare, without a pause each time.
+    private func releaseIdleDevices() {
+        for (uid, since) in idleDevices {
+            guard let entry = deviceRoutes[uid] else { idleDevices[uid] = nil; continue }
+            let age = Date().timeIntervalSince(since)
+            if age > 30 || (age > 2 && !entry.route.isActive) { stopDeviceRoute(uid) }
+        }
+    }
+
+    private func stopDeviceRoute(_ uid: String) {
+        deviceRoutes.removeValue(forKey: uid)?.route.stop()
+        idleDevices[uid] = nil
     }
 
     func isRouted(_ app: AudioApp) -> Bool { routes[app.bundleID] != nil }
@@ -412,6 +493,7 @@ final class RoutingManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             old.forEach { $0.stop() }
             self?.fading.removeAll { route in old.contains { $0 === route } }
+            self?.leaveOutRoutedApps()
         }
     }
 
@@ -423,5 +505,6 @@ final class RoutingManager: ObservableObject {
         idle[bundleID] = nil
         routeProcesses[bundleID] = nil
         routeDevices[bundleID] = nil
+        leaveOutRoutedApps()
     }
 }
