@@ -1,6 +1,5 @@
 #!/bin/bash
-# Regenerates the README screenshots (docs/images/panel-{light,dark}[-collapsed].jpg), and one per
-# language for the translated manuals (panel-light-<language>.jpg), from a demo build:
+# Regenerates the README screenshots (docs/images/*.jpg) from a demo build (the manuals' are made by manual-shots.sh):
 # the real menu UI filled with sample devices and apps, under a sample menu bar on the macOS Tahoe wallpaper
 # (WALLPAPER_LIGHT and WALLPAPER_DARK override the files; without one it's a plain backdrop). The demo stays behind your windows. Demo mode is compiled
 # only into this build (own bundle ID), so release builds never include it. Touches no audio.
@@ -14,10 +13,6 @@ pid=""
 trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null || true' EXIT  # never leave a demo window behind
 
 shots=(light dark light-collapsed dark-collapsed settings-devices feature-apps feature-eq feature-output)
-for dir in Resources/*.lproj; do
-  lang="$(basename "$dir" .lproj)"
-  [ "$lang" = en ] || shots+=("light-$lang")
-done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, advanced, about),

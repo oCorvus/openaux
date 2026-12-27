@@ -50,6 +50,9 @@ crop() {
 
 for lang in "${@:-en}"; do
   mkdir -p "docs/manual/img/$lang"
+  # Where the text makes something wider or taller than in English.
+  arrow=257 pop=590 mic=76 list=330
+  case $lang in de) pop=622 ;; es|pt-BR) mic=90 ;; ja) list=384 ;; zh-Hans) arrow=268 ;; esac
   capture menu 0 -wallpaper "$WALLPAPER"
   capture collapsed 0 --collapsed -wallpaper "$WALLPAPER"
   capture plain 0 --pinned --effects
@@ -59,7 +62,7 @@ for lang in "${@:-en}"; do
   capture boost 0 --boost
   capture rate 880 --pinned -click 335,172
   capture output 560 --apps-only -click 349,251
-  capture eq 341 --collapsed --effects -click 257,288
+  capture eq 341 --collapsed --effects -click $arrow,288
   for tab in general devices advanced about; do
     extra=(); [ $tab = advanced ] && extra=(--effects); [ $tab = about ] && extra=(--notes)
     capture "settings-$tab" 0 --settings $tab --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)" ${extra[@]+"${extra[@]}"}
@@ -72,16 +75,16 @@ for lang in "${@:-en}"; do
   crop disconnected plain    70 348 300  32
   crop connecting connecting 70 348 300  32
   crop rate rate             60 124 366 222
-  crop keep-mic mic          70 528 300  76
+  crop keep-mic mic          70 528 300  $mic
   crop apps plain            70 612 300 162
-  crop output output         60 176 590 360
+  crop output output         60 176 $pop 360
   crop side plain            70 777 300  44
   crop side-zero zero        70 713 300  44
   crop sync plain            70 612 300  30
   crop daw plain             70 642 300  30
   crop boost boost           70 578 300 134
   crop buttons plain         70 836 300  38
-  crop eq eq                 60 266 330 194
+  crop eq eq                 60 266 $list 194
   crop settings-general settings-general
   crop settings-devices settings-devices
   crop settings-advanced settings-advanced 0 0 439 442
