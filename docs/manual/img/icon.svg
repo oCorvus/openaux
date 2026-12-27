@@ -1,39 +1,144 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="190" height="190" viewBox="100 100 824 824">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdcac2"/><stop offset="1" stop-color="#8c8a85"/></linearGradient>
-    </defs>
-    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
-    <!-- strips: x 156..868, width 166, gutter 16; y (top-down) 156..868; outer corners r=129, inner r=24 -->
-    <g fill="#a39f99">
-      <path d="M156 285 A129 129 0 0 1 285 156 L298 156 A24 24 0 0 1 322 180 L322 844 A24 24 0 0 1 298 868 L285 868 A129 129 0 0 1 156 739 Z"/>
-      <rect x="338" y="156" width="166" height="712" rx="24"/>
-      <rect x="520" y="156" width="166" height="712" rx="24"/>
-      <path d="M868 285 A129 129 0 0 0 739 156 L726 156 A24 24 0 0 0 702 180 L702 844 A24 24 0 0 0 726 868 L739 868 A129 129 0 0 0 868 739 Z"/>
-    </g>
-    <!-- knob section (top 156..382) lighter -->
-    <clipPath id="top"><rect x="156" y="156" width="712" height="226"/></clipPath>
-    <g fill="#b8b5ad" clip-path="url(#top)">
-      <path d="M156 285 A129 129 0 0 1 285 156 L298 156 A24 24 0 0 1 322 180 L322 868 L156 868 Z"/>
-      <rect x="338" y="156" width="166" height="712" rx="24"/>
-      <rect x="520" y="156" width="166" height="712" rx="24"/>
-      <path d="M868 285 A129 129 0 0 0 739 156 L726 156 A24 24 0 0 0 702 180 L702 868 L868 868 Z"/>
-    </g>
-    <g fill="rgba(0,0,0,.4)">
-      <rect x="231" y="438" width="16" height="374" rx="8"/><rect x="413" y="438" width="16" height="374" rx="8"/>
-      <rect x="595" y="438" width="16" height="374" rx="8"/><rect x="777" y="438" width="16" height="374" rx="8"/>
-    </g>
-    <g>
-      <circle cx="239" cy="269" r="36" fill="#db3333"/><circle cx="421" cy="269" r="36" fill="#339e52"/>
-      <circle cx="603" cy="269" r="36" fill="#386bcc"/><circle cx="785" cy="269" r="36" fill="#8c613d"/>
-    </g>
-    <g stroke="rgba(255,255,255,.85)" stroke-width="6" stroke-linecap="round">
-      <line x1="239" y1="269" x2="219" y2="246"/><line x1="421" y1="269" x2="414" y2="242"/>
-      <line x1="603" y1="269" x2="610" y2="242"/><line x1="785" y1="269" x2="805" y2="246"/>
-    </g>
-    <g>
-      <rect x="191" y="560" width="96" height="56" rx="16" fill="#f7f7f7"/>
-      <rect x="373" y="491" width="96" height="56" rx="16" fill="#ed4238"/>
-      <rect x="555" y="625" width="96" height="56" rx="16" fill="#ffcc2e"/>
-      <rect x="737" y="527" width="96" height="56" rx="16" fill="#575757"/>
-    </g>
-  </svg>
+<!-- Same drawing as scripts/make-icon.swift, light version -->
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#c5c1b8"/>
+<stop offset="1" stop-color="#b1ada4"/>
+</linearGradient>
+<linearGradient id="st" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#cac6be"/>
+<stop offset="1" stop-color="#bebab1"/>
+</linearGradient>
+<linearGradient id="hd" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#dcd9d2"/>
+<stop offset="1" stop-color="#d3cfc7"/>
+</linearGradient>
+<linearGradient id="ed" gradientUnits="userSpaceOnUse" x1="0" y1="156" x2="0" y2="868">
+<stop offset="0" stop-color="#fff" stop-opacity="0.38"/>
+<stop offset=".3" stop-color="#fff" stop-opacity="0.095"/>
+<stop offset=".8" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.2"/>
+</linearGradient>
+<filter id="r" x="-30%" y="-10%" width="160%" height="125%">
+<feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.14"/>
+<feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#000" flood-opacity="0.084"/>
+</filter>
+<linearGradient id="k0" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#e7e6e3"/>
+</linearGradient>
+<linearGradient id="k1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ff5b4c"/>
+<stop offset="1" stop-color="#e23a30"/>
+</linearGradient>
+<linearGradient id="k2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffd54a"/>
+<stop offset="1" stop-color="#f7b916"/>
+</linearGradient>
+<linearGradient id="k3" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#5c5c60"/>
+<stop offset="1" stop-color="#3c3c3f"/>
+</linearGradient>
+<linearGradient id="f0" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#e7e6e3"/>
+</linearGradient>
+<linearGradient id="f1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ff5b4c"/>
+<stop offset="1" stop-color="#e23a30"/>
+</linearGradient>
+<linearGradient id="f2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffd54a"/>
+<stop offset="1" stop-color="#f7b916"/>
+</linearGradient>
+<linearGradient id="f3" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#5c5c60"/>
+<stop offset="1" stop-color="#3c3c3f"/>
+</linearGradient>
+<filter id="s" x="-50%" y="-50%" width="200%" height="250%">
+<feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#000" flood-opacity="0.28"/>
+<feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.196"/>
+</filter>
+<clipPath id="p0">
+<path d="M156 285A129 129 0 0 1 285 156H298A24 24 0 0 1 322 180V844A24 24 0 0 1 298 868H285A129 129 0 0 1 156 739Z"/>
+</clipPath>
+<clipPath id="p1">
+<path d="M338 180A24 24 0 0 1 362 156H480A24 24 0 0 1 504 180V844A24 24 0 0 1 480 868H362A24 24 0 0 1 338 844Z"/>
+</clipPath>
+<clipPath id="p2">
+<path d="M520 180A24 24 0 0 1 544 156H662A24 24 0 0 1 686 180V844A24 24 0 0 1 662 868H544A24 24 0 0 1 520 844Z"/>
+</clipPath>
+<clipPath id="p3">
+<path d="M702 180A24 24 0 0 1 726 156H739A129 129 0 0 1 868 285V739A129 129 0 0 1 739 868H726A24 24 0 0 1 702 844Z"/>
+</clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#b)"/>
+<g filter="url(#r)">
+<path d="M156 285A129 129 0 0 1 285 156H298A24 24 0 0 1 322 180V844A24 24 0 0 1 298 868H285A129 129 0 0 1 156 739Z" fill="#bebab1"/>
+</g>
+<g clip-path="url(#p0)">
+<rect x="156" y="382" width="166" height="486" fill="url(#st)"/>
+<rect x="156" y="156" width="166" height="226" fill="url(#hd)"/>
+<path d="M156 285A129 129 0 0 1 285 156H298A24 24 0 0 1 322 180V844A24 24 0 0 1 298 868H285A129 129 0 0 1 156 739Z" fill="none" stroke="url(#ed)" stroke-width="5"/>
+</g>
+<rect x="231" y="438" width="16" height="374" rx="8" fill="#6b6862"/>
+<g filter="url(#s)">
+<circle cx="239" cy="269" r="39" fill="url(#k0)"/>
+</g>
+<rect x="235.5" y="237" width="7" height="25" rx="3.5" fill="#3a3a3c" transform="rotate(-42.9 239 269)"/>
+<g filter="url(#s)">
+<rect x="185" y="573.3" width="108" height="66" rx="18" fill="url(#f0)"/>
+</g>
+<rect x="201" y="603.8" width="76" height="5" rx="2.5" fill="#000" fill-opacity="0.2"/>
+<g filter="url(#r)">
+<path d="M338 180A24 24 0 0 1 362 156H480A24 24 0 0 1 504 180V844A24 24 0 0 1 480 868H362A24 24 0 0 1 338 844Z" fill="#bebab1"/>
+</g>
+<g clip-path="url(#p1)">
+<rect x="338" y="382" width="166" height="486" fill="url(#st)"/>
+<rect x="338" y="156" width="166" height="226" fill="url(#hd)"/>
+<path d="M338 180A24 24 0 0 1 362 156H480A24 24 0 0 1 504 180V844A24 24 0 0 1 480 868H362A24 24 0 0 1 338 844Z" fill="none" stroke="url(#ed)" stroke-width="5"/>
+</g>
+<rect x="413" y="438" width="16" height="374" rx="8" fill="#6b6862"/>
+<g filter="url(#s)">
+<circle cx="421" cy="269" r="39" fill="url(#k1)"/>
+</g>
+<rect x="417.5" y="237" width="7" height="25" rx="3.5" fill="#fff" transform="rotate(-14.3 421 269)"/>
+<g filter="url(#s)">
+<rect x="367" y="509.72" width="108" height="66" rx="18" fill="url(#f1)"/>
+</g>
+<rect x="383" y="540.22" width="76" height="5" rx="2.5" fill="#000" fill-opacity="0.2"/>
+<g filter="url(#r)">
+<path d="M520 180A24 24 0 0 1 544 156H662A24 24 0 0 1 686 180V844A24 24 0 0 1 662 868H544A24 24 0 0 1 520 844Z" fill="#bebab1"/>
+</g>
+<g clip-path="url(#p2)">
+<rect x="520" y="382" width="166" height="486" fill="url(#st)"/>
+<rect x="520" y="156" width="166" height="226" fill="url(#hd)"/>
+<path d="M520 180A24 24 0 0 1 544 156H662A24 24 0 0 1 686 180V844A24 24 0 0 1 662 868H544A24 24 0 0 1 520 844Z" fill="none" stroke="url(#ed)" stroke-width="5"/>
+</g>
+<rect x="595" y="438" width="16" height="374" rx="8" fill="#6b6862"/>
+<g filter="url(#s)">
+<circle cx="603" cy="269" r="39" fill="url(#k2)"/>
+</g>
+<rect x="599.5" y="237" width="7" height="25" rx="3.5" fill="#3a3a3c" transform="rotate(14.3 603 269)"/>
+<g filter="url(#s)">
+<rect x="549" y="629.4" width="108" height="66" rx="18" fill="url(#f2)"/>
+</g>
+<rect x="565" y="659.9" width="76" height="5" rx="2.5" fill="#000" fill-opacity="0.2"/>
+<g filter="url(#r)">
+<path d="M702 180A24 24 0 0 1 726 156H739A129 129 0 0 1 868 285V739A129 129 0 0 1 739 868H726A24 24 0 0 1 702 844Z" fill="#bebab1"/>
+</g>
+<g clip-path="url(#p3)">
+<rect x="702" y="382" width="166" height="486" fill="url(#st)"/>
+<rect x="702" y="156" width="166" height="226" fill="url(#hd)"/>
+<path d="M702 180A24 24 0 0 1 726 156H739A129 129 0 0 1 868 285V739A129 129 0 0 1 739 868H726A24 24 0 0 1 702 844Z" fill="none" stroke="url(#ed)" stroke-width="5"/>
+</g>
+<rect x="777" y="438" width="16" height="374" rx="8" fill="#6b6862"/>
+<g filter="url(#s)">
+<circle cx="785" cy="269" r="39" fill="url(#k3)"/>
+</g>
+<rect x="781.5" y="237" width="7" height="25" rx="3.5" fill="#fff" transform="rotate(42.9 785 269)"/>
+<g filter="url(#s)">
+<rect x="731" y="547.12" width="108" height="66" rx="18" fill="url(#f3)"/>
+</g>
+<rect x="747" y="577.62" width="76" height="5" rx="2.5" fill="#000" fill-opacity="0.4"/>
+</svg>

@@ -4,9 +4,10 @@
 //   swift scripts/make-icon.swift --preview <out.png> [styles…] styles side by side at 256/64/32 px, light and dark
 import AppKit
 
-/// Console styles: a little mixing-desk channel section with knobs, meters and coloured fader caps.
-/// `dark` picks a charcoal body; otherwise a warm mid-grey one.
-/// Console icon layout, built from one spacing unit so every margin, gutter and gap is a multiple of it.
+/// Console styles: a little mixing desk with four raised channel strips on a lower body. Each strip has one
+/// colour for its knob and fader cap. `dark` picks a charcoal body; otherwise a warm light-grey one.
+/// Console icon layout, built from one spacing unit so every margin, gutter and gap is a multiple of it
+/// (the knobs and caps are sized by eye).
 /// All values are in 1024-pt icon space (y up). Apple's macOS grid: 824-pt body centred, ~185-pt corners.
 struct ConsoleGrid {
     static let u: CGFloat = 8                       // spacing unit
@@ -18,7 +19,7 @@ struct ConsoleGrid {
     static let plateRadius = bodyRadius - margin    // strip group's outer corners: concentric with the icon
     static let stripRadius = 3 * u                  // inner corners of strips
     static let stripWidth = (plate.width - 3 * gutter) / 4
-    static let knob = 9 * u
+    static let knob: CGFloat = 78
     // Knobs sit just below where the outer corner curve begins, so the outer knobs clear the
     // curve by about the same distance as they clear the strip sides. Same height in every strip.
     static let knobCenterY = plate.maxY - plateRadius + 2 * u
@@ -27,7 +28,8 @@ struct ConsoleGrid {
     static let trackTop = splitY - gap
     static let trackBottom = plate.minY + gap
     static let trackWidth = 2 * u
-    static let cap = NSSize(width: 12 * u, height: 7 * u)
+    static let cap = NSSize(width: 108, height: 66)
+    static let capRadius: CGFloat = 18
     static func strip(_ i: Int) -> NSRect {
         NSRect(x: plate.minX + CGFloat(i) * (stripWidth + gutter), y: plate.minY, width: stripWidth, height: plate.height)
     }
@@ -64,88 +66,92 @@ func drawConsole(dark: Bool, size: CGFloat, grid: Bool = false, fullBleed: Bool 
         func sc(_ rect: NSRect) -> NSRect { NSRect(x: rect.minX * s, y: rect.minY * s, width: rect.width * s, height: rect.height * s) }
         func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect { NSRect(x: x * s, y: y * s, width: w * s, height: h * s) }
         func rounded(_ rect: NSRect, _ radius: CGFloat) -> NSBezierPath { NSBezierPath(roundedRect: rect, xRadius: radius * s, yRadius: radius * s) }
+        func hex(_ v: Int, _ alpha: CGFloat = 1) -> NSColor {
+            NSColor(srgbRed: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: alpha)
+        }
+        // Shadows ignore the drawing scale, so they're scaled here: otherwise small icons get huge, blurry ones.
+        let cg = NSGraphicsContext.current!.cgContext
+        let k = s * abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 1)).height)
         func shadowed(_ alpha: CGFloat, _ blur: CGFloat, _ dy: CGFloat, _ draw: () -> Void) {
             NSGraphicsContext.saveGraphicsState()
             let sh = NSShadow(); sh.shadowColor = NSColor(white: 0, alpha: alpha)
-            sh.shadowBlurRadius = blur * s; sh.shadowOffset = NSSize(width: 0, height: -dy * s); sh.set()
+            sh.shadowBlurRadius = blur * k; sh.shadowOffset = NSSize(width: 0, height: -dy * k); sh.set()
             draw()
             NSGraphicsContext.restoreGraphicsState()
         }
+        func fill(_ path: NSBezierPath, _ colors: (Int, Int)) {
+            NSGradient(starting: hex(colors.0), ending: hex(colors.1))!.draw(in: path, angle: -90)
+        }
 
-        // Body.
-        // Full-bleed art fills the canvas square; macOS applies its own rounded mask.
+        // Body. Full-bleed art fills the canvas square; macOS applies its own rounded mask.
         let shape = fullBleed ? NSBezierPath(rect: sc(G.body)) : rounded(sc(G.body), G.bodyRadius)
-        let top = dark ? NSColor(white: 0.34, alpha: 1) : NSColor(calibratedRed: 0.80, green: 0.79, blue: 0.76, alpha: 1)
-        let bottom = dark ? NSColor(white: 0.13, alpha: 1) : NSColor(calibratedRed: 0.55, green: 0.54, blue: 0.52, alpha: 1)
-        if !fullBleed { shadowed(0.35, 28, 12) { bottom.setFill(); shape.fill() } }
-        NSGradient(starting: top, ending: bottom)!.draw(in: shape, angle: -90)
+        let body = dark ? (0x3F3F43, 0x303033) : (0xC5C1B8, 0xB1ADA4)
+        if !fullBleed { shadowed(0.35, 28, 12) { hex(body.1).setFill(); shape.fill() } }
+        fill(shape, body)
+        if dark && !fullBleed {
+            // Thin light edge so it reads on dark backgrounds.
+            NSColor(white: 1, alpha: 0.16).setStroke()
+            let edge = rounded(sc(G.body.insetBy(dx: 2, dy: 2)), G.bodyRadius - 2); edge.lineWidth = 4 * s; edge.stroke()
+        }
 
-        // Four equal channel strips. The group's outer corners follow the icon curve so the margin is even all round.
-        let stripColor = dark ? NSColor(white: 0.17, alpha: 1) : NSColor(calibratedRed: 0.64, green: 0.63, blue: 0.60, alpha: 1)
-        let panelColor = dark ? NSColor(white: 0.25, alpha: 1) : NSColor(calibratedRed: 0.72, green: 0.71, blue: 0.68, alpha: 1)
+        // Four equal channel strips, standing a little above the body. The group's outer corners follow
+        // the icon curve so the margin is even all round.
+        let stripColors = dark ? (0x46464B, 0x3A3A3E) : (0xCAC6BE, 0xBEBAB1)
+        let panelColors = dark ? (0x56565B, 0x4F4F54) : (0xDCD9D2, 0xD3CFC7)
+        let lift: CGFloat = dark ? 0.26 : 0.14
+        let shine: CGFloat = dark ? 0.10 : 0.38
+        let edgeLight = NSGradient(colorsAndLocations: (NSColor(white: 1, alpha: shine), 0), (NSColor(white: 1, alpha: shine / 4), 0.3),
+                                   (NSColor(white: 1, alpha: 0), 0.75), (NSColor(white: 0, alpha: 0), 0.8),
+                                   (NSColor(white: 0, alpha: dark ? 0.4 : 0.2), 1))!
         for i in 0..<4 {
-            let big = G.plateRadius * s, small = G.stripRadius * s
-            let path = roundedRect(sc(G.strip(i)),
+            let strip = G.strip(i), big = G.plateRadius * s, small = G.stripRadius * s
+            let path = roundedRect(sc(strip),
                                    tl: i == 0 ? big : small, tr: i == 3 ? big : small,
                                    br: i == 3 ? big : small, bl: i == 0 ? big : small)
-            stripColor.setFill(); path.fill()
+            hex(stripColors.1).setFill()
+            shadowed(lift, 10, 4) { path.fill() }
+            shadowed(lift * 0.6, 3, 2) { path.fill() }
             NSGraphicsContext.saveGraphicsState()
             path.addClip()
-            panelColor.setFill()
-            sc(NSRect(x: G.strip(i).minX, y: G.splitY, width: G.stripWidth, height: G.plate.maxY - G.splitY)).fill()
-            NSColor(white: 0, alpha: 0.22).setFill()
-            sc(NSRect(x: G.strip(i).minX, y: G.splitY - 2, width: G.stripWidth, height: 4)).fill()
+            fill(NSBezierPath(rect: sc(NSRect(x: strip.minX, y: strip.minY, width: strip.width, height: G.splitY - strip.minY))), stripColors)
+            fill(NSBezierPath(rect: sc(NSRect(x: strip.minX, y: G.splitY, width: strip.width, height: strip.maxY - G.splitY))), panelColors)
+            // Rounded-over edge: light along the top, a little shade along the bottom.
+            cg.addPath(path.cgPath); cg.setLineWidth(5 * s); cg.replacePathWithStrokedPath(); cg.clip()
+            edgeLight.draw(in: sc(strip), angle: -90)
             NSGraphicsContext.restoreGraphicsState()
-            // Faint inner edge so strips read as recessed modules.
-            NSColor(white: 0, alpha: dark ? 0.35 : 0.18).setStroke()
-            path.lineWidth = 2 * s; path.stroke()
         }
 
-        // Glassy top highlight and thin light edge so it reads on dark backgrounds.
-        NSGraphicsContext.saveGraphicsState()
-        shape.addClip()
-        NSGradient(starting: NSColor(white: 1, alpha: 0.18), ending: NSColor(white: 1, alpha: 0))!
-            .draw(in: r(100, 600, 824, 324), angle: -90)
-        NSGraphicsContext.restoreGraphicsState()
-        if !fullBleed {
-            NSColor(white: 1, alpha: dark ? 0.22 : 0.35).setStroke()
-            let edge = rounded(sc(G.body).insetBy(dx: 1.5 * s, dy: 1.5 * s), G.bodyRadius - 1.5); edge.lineWidth = 3 * s; edge.stroke()
-        }
-
-        let knobColors: [NSColor] = [
-            NSColor(calibratedRed: 0.86, green: 0.20, blue: 0.20, alpha: 1), // red
-            NSColor(calibratedRed: 0.20, green: 0.62, blue: 0.32, alpha: 1), // green
-            NSColor(calibratedRed: 0.22, green: 0.42, blue: 0.80, alpha: 1), // blue
-            NSColor(calibratedRed: 0.55, green: 0.38, blue: 0.24, alpha: 1), // brown
-        ]
-        let capColors: [NSColor] = [
-            NSColor(white: 0.97, alpha: 1),
-            NSColor(calibratedRed: 0.93, green: 0.26, blue: 0.22, alpha: 1),
-            NSColor(calibratedRed: 1.0, green: 0.80, blue: 0.18, alpha: 1),
-            NSColor(white: dark ? 0.62 : 0.34, alpha: 1),
-        ]
-        let levels: [CGFloat] = [0.55, 0.72, 0.40, 0.62]
+        // One colour per channel: white, red, yellow, black (light grey on the dark body).
+        let knobColors = [(0xFFFFFF, 0xE7E6E3), (0xFF5B4C, 0xE23A30), (0xFFD54A, 0xF7B916), dark ? (0xA9A9AE, 0x838388) : (0x5C5C60, 0x3C3C3F)]
+        let levels: [CGFloat] = [0.55, 0.72, 0.40, 0.62] // the menu bar icon uses the same heights
+        let drop: CGFloat = dark ? 0.5 : 0.28
 
         for i in 0..<4 {
-            let cx = G.strip(i).midX
-            // Knob, centred in the strip's top section, with a pointer line.
-            let knob = r(cx - G.knob / 2, G.knobCenterY - G.knob / 2, G.knob, G.knob)
-            shadowed(0.35, 6, 3) { knobColors[i].setFill(); NSBezierPath(ovalIn: knob).fill() }
-            NSColor(white: 1, alpha: 0.85).setStroke()
+            let cx = G.strip(i).midX, colors = knobColors[i]
+            // Knob, centred in the strip's top section, with a pointer line fanning outwards.
+            let knob = NSBezierPath(ovalIn: r(cx - G.knob / 2, G.knobCenterY - G.knob / 2, G.knob, G.knob))
+            hex(colors.1).setFill()
+            shadowed(drop, 18, 12) { knob.fill() }
+            shadowed(drop * 0.7, 4, 2) { knob.fill() }
+            fill(knob, colors)
+            (i == 0 || i == 2 ? hex(0x3A3A3C) : NSColor.white).setStroke()
+            let angle = CGFloat.pi / 2 - (CGFloat(i) - 1.5) * 0.5
+            func along(_ d: CGFloat) -> NSPoint { NSPoint(x: (cx + cos(angle) * d) * s, y: (G.knobCenterY + sin(angle) * d) * s) }
             let pointer = NSBezierPath()
-            let angle = CGFloat.pi / 2 + (CGFloat(i) - 1.5) * 0.5
-            pointer.move(to: NSPoint(x: knob.midX, y: knob.midY))
-            pointer.line(to: NSPoint(x: knob.midX + cos(angle) * 0.38 * G.knob * s, y: knob.midY + sin(angle) * 0.38 * G.knob * s))
-            pointer.lineWidth = 6 * s; pointer.lineCapStyle = .round; pointer.stroke()
+            pointer.move(to: along(10.5)); pointer.line(to: along(28.5))
+            pointer.lineWidth = 7 * s; pointer.lineCapStyle = .round; pointer.stroke()
 
             // Fader track and cap.
-            NSColor(white: 0, alpha: dark ? 0.55 : 0.40).setFill()
+            (dark ? hex(0x121213) : hex(0x6B6862)).setFill()
             rounded(r(cx - G.trackWidth / 2, G.trackBottom, G.trackWidth, G.trackTop - G.trackBottom), G.trackWidth / 2).fill()
             let y = G.trackBottom + (G.trackTop - G.trackBottom) * levels[i]
-            let cap = r(cx - G.cap.width / 2, y - G.cap.height / 2, G.cap.width, G.cap.height)
-            shadowed(0.4, 10, 5) { capColors[i].setFill(); rounded(cap, 2 * G.u).fill() }
-            NSColor(white: 0, alpha: 0.35).setFill()
-            r(cx - G.cap.width / 2 + 12, y - 2, G.cap.width - 24, 4).fill() // cap centre line
+            let cap = rounded(r(cx - G.cap.width / 2, y - G.cap.height / 2, G.cap.width, G.cap.height), G.capRadius)
+            hex(colors.1).setFill()
+            shadowed(drop, 18, 12) { cap.fill() }
+            shadowed(drop * 0.7, 4, 2) { cap.fill() }
+            fill(cap, colors)
+            NSColor(white: 0, alpha: i == 3 && !dark ? 0.4 : 0.2).setFill()
+            rounded(r(cx - G.cap.width / 2 + 16, y - 2.5, G.cap.width - 32, 5), 2.5).fill() // cap centre line
         }
 
         if grid {
