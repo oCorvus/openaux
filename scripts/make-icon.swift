@@ -4,6 +4,21 @@
 //   swift scripts/make-icon.swift --preview <out.png> [styles…] styles side by side at 256/64/32 px, light and dark
 import AppKit
 
+/// Something to draw at any size. Not an NSImage: that turns the shadows upside down.
+struct Drawing {
+    let size: NSSize
+    let paint: () -> Void
+    func draw(in rect: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        let t = NSAffineTransform()
+        t.translateX(by: rect.minX, yBy: rect.minY)
+        t.scaleX(by: rect.width / size.width, yBy: rect.height / size.height)
+        t.concat()
+        paint()
+        NSGraphicsContext.restoreGraphicsState()
+    }
+}
+
 /// Console styles: a little mixing desk with four raised channel strips on a lower body. Each strip has one
 /// colour for its knob and fader cap. `dark` picks a charcoal body; otherwise a warm light-grey one.
 /// Console icon layout, built from one spacing unit so every margin, gutter and gap is a multiple of it
@@ -53,8 +68,8 @@ func roundedRect(_ r: NSRect, tl: CGFloat, tr: CGFloat, br: CGFloat, bl: CGFloat
 
 /// fullBleed: art for an Icon Composer layer. The body fills the whole canvas and macOS draws the
 /// rounded shape, edge and shadow itself, so ours are left out.
-func drawConsole(dark: Bool, size: CGFloat, grid: Bool = false, fullBleed: Bool = false) -> NSImage {
-    NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
+func drawConsole(dark: Bool, size: CGFloat, grid: Bool = false, fullBleed: Bool = false) -> Drawing {
+    Drawing(size: NSSize(width: size, height: size)) {
         if fullBleed {
             let t = NSAffineTransform()
             t.scale(by: 1024 / ConsoleGrid.body.width)
@@ -176,14 +191,13 @@ func drawConsole(dark: Bool, size: CGFloat, grid: Bool = false, fullBleed: Bool 
             let note = "unit \(Int(G.u))  margin \(Int(G.margin))  gutter \(Int(G.gutter))  strip \(Int(G.stripWidth))  gap \(Int(G.gap))" as NSString
             note.draw(at: NSPoint(x: 24 * s, y: 30 * s), withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 22 * s, weight: .medium), .foregroundColor: key])
         }
-        return true
     }
 }
 
-func drawIcon(style: String, size: CGFloat) -> NSImage {
+func drawIcon(style: String, size: CGFloat) -> Drawing {
     if style == "console" { return drawConsole(dark: false, size: size) }
     if style == "console-dark" { return drawConsole(dark: true, size: size) }
-    return NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
+    return Drawing(size: NSSize(width: size, height: size)) {
         let s = size / 1024
         // macOS icon grid: 824pt rounded square centred in 1024 with ~185pt corner radius.
         let rect = NSRect(x: 100 * s, y: 100 * s, width: 824 * s, height: 824 * s)
@@ -245,20 +259,19 @@ func drawIcon(style: String, size: CGFloat) -> NSImage {
             NSBezierPath(roundedRect: cap, xRadius: 18 * s, yRadius: 18 * s).fill()
             NSGraphicsContext.restoreGraphicsState()
         }
-        return true
     }
 }
 
-func png(_ image: NSImage, pixels: Int, height: Int? = nil) -> Data {
+func png(_ image: Drawing, pixels: Int, height: Int? = nil) -> Data {
     let h = height ?? pixels
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: h, bitsPerSample: 8,
-                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                               bytesPerRow: 0, bitsPerPixel: 0)!
-    rep.size = NSSize(width: pixels, height: h)
+    let cg = CGContext(data: nil, width: pixels, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    cg.interpolationQuality = .high
     NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: false)
     image.draw(in: NSRect(x: 0, y: 0, width: pixels, height: h))
     NSGraphicsContext.restoreGraphicsState()
+    let rep = NSBitmapImageRep(cgImage: cg.makeImage()!)
     return rep.representation(using: .png, properties: [:])!
 }
 
@@ -266,7 +279,7 @@ let args = CommandLine.arguments
 if args.count >= 3, args[1] == "--preview" {
     let styles = args.count >= 4 ? Array(args[3...]) : ["console", "console-dark"]
     let width = CGFloat(styles.count) * 500
-    let sheet = NSImage(size: NSSize(width: width, height: 700), flipped: false) { _ in
+    let sheet = Drawing(size: NSSize(width: width, height: 700)) {
         for (row, bg) in [NSColor(white: 0.93, alpha: 1), NSColor(white: 0.12, alpha: 1)].enumerated() {
             bg.setFill(); NSRect(x: 0, y: CGFloat(row) * 350, width: width, height: 350).fill()
             for (i, style) in styles.enumerated() {
@@ -281,7 +294,6 @@ if args.count >= 3, args[1] == "--preview" {
                                             .foregroundColor: row == 0 ? NSColor.black : NSColor.white])
             }
         }
-        return true
     }
     try! png(sheet, pixels: Int(width), height: 700).write(to: URL(fileURLWithPath: args[2]))
 } else if args.count >= 4, args[1] == "--layer" {
@@ -290,12 +302,11 @@ if args.count >= 3, args[1] == "--preview" {
         .write(to: URL(fileURLWithPath: args[3]))
 } else if args.count >= 3, args[1] == "--grid" {
     // Large light + dark renders side by side with the layout grid drawn on top.
-    let sheet = NSImage(size: NSSize(width: 2048, height: 1024), flipped: false) { _ in
+    let sheet = Drawing(size: NSSize(width: 2048, height: 1024)) {
         NSColor(white: 0.93, alpha: 1).setFill(); NSRect(x: 0, y: 0, width: 1024, height: 1024).fill()
         NSColor(white: 0.12, alpha: 1).setFill(); NSRect(x: 1024, y: 0, width: 1024, height: 1024).fill()
         drawConsole(dark: false, size: 1024, grid: true).draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024))
         drawConsole(dark: true, size: 1024, grid: true).draw(in: NSRect(x: 1024, y: 0, width: 1024, height: 1024))
-        return true
     }
     try! png(sheet, pixels: 2048, height: 1024).write(to: URL(fileURLWithPath: args[2]))
 } else if args.count >= 4, args[1] == "--iconset" {
