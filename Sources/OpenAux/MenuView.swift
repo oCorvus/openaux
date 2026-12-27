@@ -5,6 +5,7 @@ import SwiftUI
 struct MenuView: View {
     @ObservedObject var audio: AudioManager
     @ObservedObject private var routing = RoutingManager.shared
+    @ObservedObject private var effects = DeviceEffects.shared
     /// True in the menu bar panel (draws its own rounded glass), false in the regular window.
     var isPanel = true
     /// How tall the menu may get: the room on the screen it opens on.
@@ -141,7 +142,7 @@ struct MenuView: View {
             }
             .padding(.horizontal, 6)
         }
-        if let error = routing.effectError {
+        if let device = audio.defaultDevice, let error = effects.problem(for: device.uid) {
             Text(error).font(.caption).foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 6)
@@ -197,7 +198,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(routing.effectError ?? "")-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.

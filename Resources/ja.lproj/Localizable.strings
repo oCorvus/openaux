@@ -150,3 +150,4 @@
 "This file has more than %@ filters." = "このファイルには%@個を超えるフィルタがあります。";
 "Line %@ isn't a valid EQ setting." = "%@行目は有効なEQ設定ではありません。";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "%1$@行目のフィルタの種類には対応していません（%2$@）。";
+"Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "音声を取り込めませんでした。「システム設定」›「プライバシーとセキュリティ」›「画面収録とシステムオーディオ録音」で%@を許可してください。";

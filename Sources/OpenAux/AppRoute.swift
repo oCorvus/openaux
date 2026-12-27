@@ -3,12 +3,14 @@ import CoreAudio
 import Foundation
 
 enum RouteError: LocalizedError {
-    case tap(OSStatus), aggregate(OSStatus), ioProc(OSStatus), start(OSStatus)
+    case tap(OSStatus), aggregate(OSStatus), ioProc(OSStatus), start(OSStatus), blocked
 
     var errorDescription: String? {
         switch self {
         case .tap(let s):
             return L("Couldn't capture the app's audio (%1$@). In System Settings › Privacy & Security › Screen & System Audio Recording, allow %2$@.", s, AppInfo.name)
+        case .blocked:
+            return L("Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@.", AppInfo.name)
         case .aggregate(let s): return L("Couldn't create the routing device (%@).", s)
         case .ioProc(let s): return L("Couldn't set up audio playback (%@).", s)
         case .start(let s): return L("Couldn't start audio playback (%@).", s)
@@ -35,6 +37,13 @@ final class AppRoute: Route {
     }
 
     static let uidPrefix = AppInfo.bundleID + ".route."
+    /// The size of the pieces sound is captured and played in, in seconds. The device's own default adds up to 0.01 s
+    /// on each side. This only concerns our own connections, not other apps on the device.
+    #if ROUTE_TEST
+    static var captureCycle = 0.0054, outputCycle = 0.0
+    #else
+    static let captureCycle = 0.0054
+    #endif
     static let fadeTime = 0.03 // seconds: short enough to feel instant, long enough not to click
     /// With nothing captured for this long, the output device is let go, so the Mac can sleep.
     #if ROUTE_TEST
@@ -43,6 +52,8 @@ final class AppRoute: Route {
     static let restAfter = 20.0
     #endif
 
+    /// Called when the route can't go on, for example after its device changed. The apps play by themselves again.
+    var failed: ((Error) -> Void)?
     let outputUID: String
     private let source: Source
     /// Volume multiplier, owned by RoutingManager and read on the audio thread (0...2).
@@ -130,6 +141,7 @@ final class AppRoute: Route {
                 self.connection?.stop() // the apps play by themselves again
                 self.connection = nil
                 if retries > 0 { self.scheduleRestart(after: 0.5, retries: retries - 1) } // a device can take a moment
+                else { self.failed?(error) }
             }
         }
         pendingRestart = work
@@ -246,6 +258,8 @@ final class AppRoute: Route {
             ] as [String: Any] as CFDictionary, &aggregateID)
             guard status == noErr else { stop(); throw RouteError.aggregate(status) }
 
+            CA.setCycle(AppRoute.captureCycle, of: aggregateID, rate: tapRate)
+
             // 3. Copy the tap into the buffer on every cycle.
             let tapChannels = Int(format.mChannelsPerFrame)
             let buffer = DriftBuffer(channels: tapChannels, sourceRate: tapRate, outputRate: deviceRate)
@@ -294,7 +308,10 @@ final class AppRoute: Route {
                 renderer.render(output, at: outputTime)
             }
             guard status == noErr, let outputProc else { stop(); throw RouteError.ioProc(status) }
-            disableInputs(of: outputProc)
+            CA.disableInputs(of: device, for: outputProc)
+            #if ROUTE_TEST
+            if AppRoute.outputCycle > 0 { CA.setCycle(AppRoute.outputCycle, of: device, rate: deviceRate) }
+            #endif
         }
 
         private func startOutput() {
@@ -414,23 +431,6 @@ final class AppRoute: Route {
                 AudioHardwareDestroyProcessTap(tapID)
                 tapID = AudioObjectID(kAudioObjectUnknown)
             }
-        }
-
-        /// Don't open the output device's own inputs (e.g. an interface's or the AirPods mic). Using the mic would
-        /// drop Bluetooth headphones into low-quality call mode.
-        private func disableInputs(of proc: AudioDeviceIOProcID) {
-            let count = CA.getArray(device, CA.address(kAudioDevicePropertyStreams, scope: kAudioObjectPropertyScopeInput),
-                                    of: AudioStreamID.self).count
-            guard count > 0 else { return }
-            let headerSize = MemoryLayout<UnsafeMutableRawPointer>.size + MemoryLayout<UInt32>.size
-            let size = headerSize + count * MemoryLayout<UInt32>.size
-            let raw = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: MemoryLayout<UnsafeMutableRawPointer>.alignment)
-            defer { raw.deallocate() }
-            raw.storeBytes(of: unsafeBitCast(proc, to: UnsafeMutableRawPointer.self), as: UnsafeMutableRawPointer.self)
-            raw.storeBytes(of: UInt32(count), toByteOffset: MemoryLayout<UnsafeMutableRawPointer>.size, as: UInt32.self)
-            for i in 0..<count { raw.storeBytes(of: UInt32(0), toByteOffset: headerSize + i * MemoryLayout<UInt32>.size, as: UInt32.self) }
-            var address = CA.address(kAudioDevicePropertyIOProcStreamUsage, scope: kAudioObjectPropertyScopeInput)
-            AudioObjectSetPropertyData(device, &address, 0, nil, UInt32(size), raw)
         }
     }
 

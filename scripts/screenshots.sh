@@ -21,7 +21,7 @@ done
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, advanced, about),
-# "effects", "effects-dark" and "effects-collapsed" the Mono and EQ buttons,
+# "effects", "effects-dark" and "effects-collapsed" the Mono and EQ buttons ("effects-blocked" when macOS blocks them),
 # "update" and "updating" the About tab when there's a new version, "updated" the menu after an update and "notes" and
 # "update-notes" the notes in About (SHOT_LANG=de for another language),
 # "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
@@ -48,6 +48,7 @@ for shot in "${shots[@]}"; do
   case "$shot" in short) mkdir -p build/check; out="build/check/short.png"; args+=(--light --expanded --short --update) ;; esac
   case "$shot" in boost*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--boost); [ "$shot" = boost ] && args+=(--light) ;; esac
   case "$shot" in effects*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--effects)
+    case "$shot" in *-blocked*) args+=(--blocked) ;; esac
     case "$shot" in *-dark) ;; *) args+=(--light) ;; esac ;; esac
   case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README

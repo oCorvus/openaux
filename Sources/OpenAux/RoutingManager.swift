@@ -75,8 +75,9 @@ final class RoutingManager: ObservableObject {
     private let fullVolume: UnsafeMutablePointer<Float32> = {
         let p = UnsafeMutablePointer<Float32>.allocate(capacity: 1); p.initialize(to: 1); return p
     }()
-    /// Why EQ or Mono couldn't be turned on.
-    @Published private(set) var effectError: String?
+    /// Whether macOS lets us capture, checked before the first device route. nil: not known yet.
+    private var canCapture: Bool?
+    private var captureCheck: CaptureCheck?
     private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     private var pending: DispatchWorkItem?
 
@@ -271,6 +272,7 @@ final class RoutingManager: ObservableObject {
         fading.forEach { $0.stop() }
         fading.removeAll()
         for uid in deviceRoutes.keys { stopDeviceRoute(uid) }
+        captureCheck?.stop(); captureCheck = nil
     }
 
     // MARK: Internals
@@ -407,7 +409,9 @@ final class RoutingManager: ObservableObject {
     /// out, or they would play twice. With nothing on, there are no such routes at all.
     private func refreshDeviceRoutes(_ devices: [AudioDevice], isEarly: Bool) {
         for (uid, entry) in deviceRoutes where !devices.contains(where: { $0.uid == uid && $0.id == entry.device }) { stopDeviceRoute(uid) }
-        var problem: String?
+        if let check = captureCheck, !devices.contains(where: { $0.id == check.device }) { check.stop(); captureCheck = nil } // unplugged meanwhile
+        let effects = DeviceEffects.shared
+        for uid in effects.problems.keys where !devices.contains(where: { $0.uid == uid }) { effects.setProblem(nil, uid: uid) }
         for device in devices {
             let effect = DeviceEffects.shared.effect(for: device.uid)
             if let entry = deviceRoutes[device.uid] {
@@ -417,17 +421,47 @@ final class RoutingManager: ObservableObject {
             }
             // Without our own process in the list, the route would capture itself.
             guard effect != nil, let except = routedProcesses() else { continue }
+            guard canCapture == true else { checkCapture(on: device, own: except[0]); continue }
             let route = AppRoute(source: .device(except: except), outputUID: device.uid, gain: fullVolume, effect: effect)
+            route.failed = { [weak self, weak route] error in
+                guard let self, self.deviceRoutes[device.uid]?.route === route else { return }
+                self.stopDeviceRoute(device.uid)
+                effects.setProblem(error.localizedDescription, uid: device.uid)
+            }
             do {
                 try route.start()
                 deviceRoutes[device.uid] = (route, device.id)
             } catch {
                 route.stop()
-                if isEarly { scheduleRefresh() } else { problem = error.localizedDescription }
+                if isEarly { scheduleRefresh() } else { effects.setProblem(error.localizedDescription, uid: device.uid) }
             }
         }
-        if effectError != problem { effectError = problem }
         leaveOutRoutedApps()
+    }
+
+    /// EQ and Mono wait until this is known, so their buttons are never on without doing anything.
+    private func checkCapture(on device: AudioDevice, own: AudioObjectID) {
+        guard canCapture == false || captureCheck == nil else { return } // already checking
+        captureCheck?.stop()
+        canCapture = nil
+        let check = CaptureCheck(device: device.id)
+        captureCheck = check
+        do {
+            try check.start(own: own) { [weak self] result in
+                guard let self, self.captureCheck === check else { return }
+                let effects = DeviceEffects.shared
+                self.canCapture = result == .allowed
+                if result == .allowed {
+                    self.captureCheck = nil
+                    effects.retry() // also if it was blocked at first
+                } else {
+                    effects.setProblemEverywhere(RouteError.blocked.localizedDescription)
+                }
+            }
+        } catch {
+            captureCheck = nil
+            DeviceEffects.shared.setProblem(error.localizedDescription, uid: device.uid)
+        }
     }
 
     /// Our own process and every app with a route of its own; nil while macOS doesn't know our process yet.

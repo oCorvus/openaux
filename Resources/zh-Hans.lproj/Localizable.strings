@@ -150,3 +150,4 @@
 "This file has more than %@ filters." = "此文件中的滤波器超过 %@ 个。";
 "Line %@ isn't a valid EQ setting." = "第 %@ 行不是有效的均衡器设置。";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "第 %1$@ 行使用了不支持的滤波器类型（%2$@）。";
+"Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "无法采集音频。请在“系统设置”›“隐私与安全性”›“录屏与系统录音”中允许 %@。";

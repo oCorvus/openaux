@@ -104,6 +104,8 @@ enum Demo {
     static let muted: Set<String> = ["com.apple.Safari"]
     /// `--effects` adds the Mono and EQ buttons, with EQ on.
     static let effects = CommandLine.arguments.contains("--effects")
+    /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
+    static let isBlocked = CommandLine.arguments.contains("--blocked")
     static let effectSettings: [String: DeviceEffects.Setting] = [
         outputs[0].uid: .init(isEQOn: true, profile: EQProfile(name: "AirPods Max ParametricEQ", preamp: -6, bands: []), name: outputs[0].name),
         outputs[3].uid: .init(profile: EQProfile(name: "Studio headphones", preamp: -4, bands: []), name: outputs[3].name),
@@ -236,7 +238,7 @@ enum Demo {
     static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
-    static let effects = false, effectSettings: [String: DeviceEffects.Setting] = [:]
+    static let effects = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }

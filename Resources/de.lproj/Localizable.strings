@@ -150,3 +150,4 @@
 "This file has more than %@ filters." = "Diese Datei enthält mehr als %@ Filter.";
 "Line %@ isn't a valid EQ setting." = "Zeile %@ ist keine gültige EQ-Einstellung.";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "Zeile %1$@ verwendet einen nicht unterstützten Filtertyp (%2$@).";
+"Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "Der Ton konnte nicht erfasst werden. Erlaube %@ unter Systemeinstellungen › Datenschutz & Sicherheit › Aufnahme von Bildschirm & Systemaudio.";
