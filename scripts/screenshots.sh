@@ -23,6 +23,7 @@ done
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, advanced, about),
 # "effects", "effects-dark" and "effects-collapsed" the Mono and EQ buttons ("effects-blocked" when macOS blocks them,
 # "effects-zero" and "effects-muted" with the speakers' volume at zero or muted),
+# "menu-output" and "menu-eq" an open menu, "menu-output-long" and "menu-eq-long" with very long names,
 # "update" and "updating" the About tab when there's a new version, "updated" the menu after an update and "notes" and
 # "update-notes" the notes in About (SHOT_LANG=de for another language),
 # "pinned" and "connecting" a Bluetooth device kept in the list while disconnected.
@@ -38,7 +39,7 @@ front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | tr -cd
 
 for shot in "${shots[@]}"; do
   lang=en
-  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|effects*|settings-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
+  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|effects*|settings-*|menu-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
   out="docs/images/panel-$shot.png"
   args=(--demo -AppleLanguages "($lang)")
   case "$shot" in light*) args+=(--light) ;; esac
@@ -51,6 +52,11 @@ for shot in "${shots[@]}"; do
   case "$shot" in effects*) mkdir -p build/check; out="build/check/$shot.png"; args+=(--effects)
     case "$shot" in *-blocked*) args+=(--blocked) ;; *-zero*) args+=(-sideVolume 0) ;; *-muted*) args+=(--side-muted) ;; esac
     case "$shot" in *-dark) ;; *) args+=(--light) ;; esac ;; esac
+  menu=""  # height of the panel with its wallpaper, for shots of an open menu
+  case "$shot" in menu-*) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
+    args=(--demo -AppleLanguages "($lang)" --light --effects)
+    case "$shot" in menu-eq*) menu=341; args+=(--collapsed -click 257,288) ;; *) menu=844; args+=(-click 349,619) ;; esac
+    case "$shot" in *-long) args+=(--long-names) ;; esac ;; esac
   case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README
     tab="${shot#settings-}"; args+=(--settings "${tab%-dark}" --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)")
@@ -84,6 +90,16 @@ for shot in "${shots[@]}"; do
       sleep 0.25
     done
     sleep 1  # let it settle
+    if [ -n "$menu" ]; then
+      sleep 0.5
+      if read -r wid h w y x < <(swift scripts/menu-frames.swift "$pid" "$menu"); then
+        screencapture -o -l "$wid" "$out"
+        sips -c $((h * 2)) $((w * 2)) --cropOffset $((y * 2)) $((x * 2)) "$out" >/dev/null
+      else rm -f "$out"; fi
+      kill "$pid" 2>/dev/null || true; pid=""
+      [ -f "$out" ] && { ok=1; break; }
+      continue
+    fi
     screencapture -o -l "$wid" "$out"
     front="$(front_pid)"; shot_pid="$pid"
     kill "$pid" 2>/dev/null || true; pid=""

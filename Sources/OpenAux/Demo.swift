@@ -39,6 +39,9 @@ enum Demo {
 
     static let batteries: [String: BatteryMonitor.Level] = ["AirPods Max": .init(main: 80)]
 
+    /// `--long-names` gives two devices and a profile very long names, to see how menus shorten them.
+    static let longNames = CommandLine.arguments.contains("--long-names")
+
     // One sample for every connection badge the app draws.
     static let outputs: [AudioDevice] = [
         AudioDevice(demoID: airpods, name: "AirPods Max", transport: kAudioDeviceTransportTypeBluetooth),
@@ -46,8 +49,8 @@ enum Demo {
         AudioDevice(demoID: displayPort, name: "ASUS ProArt", transport: kAudioDeviceTransportTypeDisplayPort),
         AudioDevice(demoID: jack, name: "External Headphones", transport: kAudioDeviceTransportTypeBuiltIn),
         AudioDevice(demoID: airplay, name: "HomePod", transport: kAudioDeviceTransportTypeAirPlay),
-        AudioDevice(demoID: speakers, name: "MacBook Pro Speakers", transport: kAudioDeviceTransportTypeBuiltIn),
-        AudioDevice(demoID: hdmi, name: "Sony BRAVIA", transport: kAudioDeviceTransportTypeHDMI),
+        AudioDevice(demoID: speakers, name: longNames ? "Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset" : "MacBook Pro Speakers", transport: kAudioDeviceTransportTypeBuiltIn),
+        AudioDevice(demoID: hdmi, name: longNames ? "Logitech G PRO X 2 LIGHTSPEED Wireless Studio Headset" : "Sony BRAVIA", transport: kAudioDeviceTransportTypeHDMI),
     ]
     static let inputs: [AudioDevice] = [
         AudioDevice(demoID: airpodsMic, name: "AirPods Max", transport: kAudioDeviceTransportTypeBluetooth),
@@ -110,7 +113,7 @@ enum Demo {
     /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
     static let isBlocked = CommandLine.arguments.contains("--blocked")
     static let effectSettings: [String: DeviceEffects.Setting] = [
-        outputs[0].uid: sample(["Flat for mixing", "Warm", "Late night"], isOn: true, name: outputs[0].name),
+        outputs[0].uid: sample([longNames ? "AirPods Max Harman over-ear 2018 without bass shelf" : "Flat for mixing", "Warm", "Late night"], isOn: true, name: outputs[0].name),
         outputs[3].uid: sample(["Studio headphones"], isOn: false, name: outputs[3].name),
     ]
 
@@ -126,6 +129,13 @@ enum Demo {
         override var canBecomeKey: Bool { true }
         override var canBecomeMain: Bool { true }
     }
+
+    /// `-click x,y` clicks there (from the top left of the sample desktop), to show an open menu. The sample
+    /// desktop then fills the screen, so nothing real shows next to the menu or through its glass.
+    private static let clickPoint: NSPoint? = {
+        let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap { Double($0) } ?? []
+        return at.count == 2 ? NSPoint(x: at[0], y: at[1]) : nil
+    }()
 
     /// The demo window: the panel under a sample menu bar, on the wallpaper given with `-wallpaper <file>`
     /// (a plain backdrop without one),
@@ -145,12 +155,14 @@ enum Demo {
                                        whatsNew: CommandLine.arguments.contains("--notes"))
             return SettingsWindow.shared.nsWindow
         }
+        // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
+        let screen = NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor }
         let w: NSWindow
         if plain {
             w = NSWindow(contentViewController: NSHostingController(rootView: MenuView(audio: AudioManager.shared, isPanel: false, room: room)))
             w.styleMask = [.titled, .closable]
         } else {
-            let view = SampleDesktop(light: light, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
+            let view = SampleDesktop(light: light, size: clickPoint == nil ? nil : screen?.visibleFrame.size, wallpaper: UserDefaults.standard.string(forKey: "wallpaper").flatMap(NSImage.init(contentsOfFile:)))
             w = DemoWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
             w.contentViewController = NSHostingController(rootView: view)
             w.hasShadow = false
@@ -159,17 +171,16 @@ enum Demo {
         w.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
         w.isReleasedWhenClosed = false
         w.center()
-        // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
-        if let screen = NSScreen.screens.max(by: { $0.backingScaleFactor < $1.backingScaleFactor }) {
+        if let screen {
             w.setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - w.frame.width / 2, y: screen.visibleFrame.midY - w.frame.height / 2))
         }
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        // `-click x,y` clicks there (from the top left of the window), to show an open menu.
-        if let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap({ Double($0) }), at.count == 2 {
+        if let clickPoint {
+            let at = NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: w.frame.height - clickPoint.y)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                    if let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: at[0], y: w.frame.height - at[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                       windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(event, atStart: false) }
                 }
             }
@@ -181,6 +192,8 @@ enum Demo {
 /// open below its icon, spaced as in the real app. Nothing in it is read from the Mac.
 private struct SampleDesktop: View {
     let light: Bool
+    /// Larger than the panel needs when a menu will open over it.
+    let size: CGSize?
     let wallpaper: NSImage?
     static let width: CGFloat = 440
     private let barHeight: CGFloat = 30
@@ -191,6 +204,7 @@ private struct SampleDesktop: View {
             .padding(.bottom, 28 - PanelBackground.margins.bottom)
             .frame(width: Self.width)
             .overlay(alignment: .top) { menuBar }
+            .frame(width: size?.width, height: size?.height, alignment: .top)
             .background(alignment: .topTrailing) {
                 if let wallpaper {
                     // As large as on a real display, whatever the height of the panel. Moved up so the menu bar

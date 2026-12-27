@@ -395,10 +395,12 @@ private struct EQButton: View {
             .accessibilityAddTraits(isOn ? .isSelected : [])
             Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 14)
             Menu {
-                Section(device.name) {
-                    ForEach(effects.profiles(for: device.uid)) { saved in
-                        Toggle(saved.profile.name, isOn: Binding(get: { effects.chosenID(for: device.uid) == saved.id },
+                let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
+                Section(ShortName.shorten(device.name)) {
+                    ForEach(profiles) { saved in
+                        Toggle(short[saved.profile.name] ?? saved.profile.name, isOn: Binding(get: { effects.chosenID(for: device.uid) == saved.id },
                                                                  set: { _ in effects.choose(saved.id, uid: device.uid, turnOn: true) }))
+                            .accessibilityLabel(saved.profile.name)
                     }
                 }
                 Divider()
@@ -675,7 +677,12 @@ private struct AppsSection: View {
         return L("%1$@ is playing to %2$@, which can disconnect. In %1$@'s audio settings, choose your Mac's built-in speakers (or any device that's always there), then pick your listening device here.", app.name, unstable.name)
     }
 
-    /// The device an unrouted app plays to on its own (its own setting, else the Mac output).
+    /// The device the app is playing to by itself, if that's certain: nothing while it's silent or uses several.
+    private func knownOwnDevice(for app: AudioApp) -> AudioDevice? {
+        app.outputDeviceIDs.count == 1 ? AudioDevice(id: app.outputDeviceIDs[0]) : nil
+    }
+
+    /// Same, for the icon, which always needs something to show: else the main output.
     private func ownDevice(for app: AudioApp) -> AudioDevice? {
         app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
             ?? AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0) }
@@ -686,9 +693,9 @@ private struct AppsSection: View {
     private func destinationName(for app: AudioApp) -> String {
         switch routing.target(for: app) {
         case .none:
-            return ownDevice(for: app).map { L("Plays to its own output (%@). Click to send it elsewhere.", $0.name) }
-                ?? L("Plays to its own output. Click to send it elsewhere.")
-        case .systemOutput: return macOutput().map { L("Sent to Mac output (%@)", $0.name) } ?? L("Sent to Mac output")
+            return knownOwnDevice(for: app).map { L("Set by the app (%@). Click to send it elsewhere.", $0.name) }
+                ?? L("Set by the app. Click to send it elsewhere.")
+        case .systemOutput: return macOutput().map { L("Follows the main output (%@)", $0.name) } ?? L("Follows the main output")
         case .device(let uid):
             return allOutputs.first { $0.uid == uid }.map { L("Sent to %@", $0.name) } ?? L("Sent to a disconnected device")
         }
@@ -704,7 +711,7 @@ private struct AppsSection: View {
         }
     }
 
-    /// One click sends every app back to the Mac output (instead of re-picking each one).
+    /// One click sends every app back to the main output (instead of re-picking each one).
     private var syncButton: some View {
         Button { routing.syncAllToMacOutput() } label: {
             Text(L("Sync All"))
@@ -713,7 +720,7 @@ private struct AppsSection: View {
                 .background(Capsule().fill(Color.primary.opacity(0.1)))
         }
         .buttonStyle(.plain)
-        .help(macOutput().map { L("Send every app to %@", $0.name) } ?? L("Send every app to the Mac output"))
+        .help(macOutput().map { L("Send every app to %@", $0.name) } ?? L("Send every app to the main output"))
     }
 
     private func volumeHelp(for app: AudioApp) -> String {
@@ -726,18 +733,28 @@ private struct AppsSection: View {
     /// Compact output picker: shows the destination's icon; full name on hover and in the menu.
     private func destinationMenu(for app: AudioApp) -> some View {
         let current = routing.target(for: app)
+        let own = knownOwnDevice(for: app)?.name, main = macOutput()?.name
+        let names = outputs.map(\.name), short = ShortName.map(names)
+        let inBrackets = ShortName.map(names + [own, main].compactMap { $0 }, to: ShortName.inBrackets)
+        let byApp = own.map { L("Set by the app (%@)", inBrackets[$0] ?? $0) } ?? L("Set by the app")
+        let followMain = main.map { L("Follow main output (%@)", inBrackets[$0] ?? $0) } ?? L("Follow main output")
         return Menu {
             Button { routing.setTarget(.none, for: app) } label: {
-                if current == .none { Label(L("App's own output"), systemImage: "checkmark") } else { Text(L("App's own output")) }
+                if current == .none { Label(byApp, systemImage: "checkmark") } else { Text(byApp) }
             }
+            .accessibilityLabel(own.map { L("Set by the app (%@)", $0) } ?? byApp)
             Button { routing.setTarget(.systemOutput, for: app) } label: {
-                if current == .systemOutput { Label(L("Mac output"), systemImage: "checkmark") } else { Text(L("Mac output")) }
+                if current == .systemOutput { Label(followMain, systemImage: "checkmark") } else { Text(followMain) }
             }
+            .accessibilityLabel(main.map { L("Follow main output (%@)", $0) } ?? followMain)
             Divider()
-            ForEach(outputs) { device in
-                Button { routing.setTarget(.device(device.uid), for: app) } label: {
-                    if current == .device(device.uid) { Label(device.name, systemImage: "checkmark") }
-                    else { Text(device.name) }
+            Section(L("Always send to:")) {
+                ForEach(outputs) { device in
+                    Button { routing.setTarget(.device(device.uid), for: app) } label: {
+                        let name = short[device.name] ?? device.name
+                        if current == .device(device.uid) { Label(name, systemImage: "checkmark") } else { Text(name) }
+                    }
+                    .accessibilityLabel(device.name)
                 }
             }
         } label: {
