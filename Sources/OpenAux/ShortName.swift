@@ -3,8 +3,9 @@ import AppKit
 /// Device and profile names for menus, which grow as wide as their longest line. Long names lose their middle, so
 /// similar ones can still be told apart: "Logitech G Pro…Headset 2".
 enum ShortName {
-    /// Room for a name on a line of its own, and for one in brackets after other words, in points.
-    static let line: CGFloat = 180, inBrackets: CGFloat = 165
+    /// Room for a name, in points. The same in brackets after other words, so a name that's whole on its own line
+    /// is whole there too.
+    static let line: CGFloat = 180
 
     static func width(_ text: String) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: NSFont.menuFont(ofSize: 0)]).width

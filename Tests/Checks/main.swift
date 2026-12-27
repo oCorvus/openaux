@@ -235,15 +235,12 @@ do { // Saved profiles
           && FileManager.default.fileExists(atPath: folder.appending(path: "a/Device Effects (unreadable).json").path), "a damaged file is put aside, not lost")
 }
 do { // Short names in menus
-    for name in ["MacBook Pro Microphone", "MacBook Pro Speakers", "Alex Morgan's AirPods Pro", "ヘッドフォン", ""] {
+    for name in ["MacBook Pro Microphone", "MacBook Pro Speakers", "Alexandra Morgan's AirPods", "Jordan Taylor’s AirPods Pro", "ヘッドフォン", ""] {
         check(ShortName.shorten(name) == name, "stays whole: \(name) (\(Int(ShortName.width(name))) pt)")
-    }
-    for name in ["MacBook Pro Speakers", "Alex Morgan's AirPods Pro"] {
-        check(ShortName.shorten(name, to: ShortName.inBrackets) == name, "also in brackets: \(name)")
     }
     for name in ["Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset", "ロジクール ワイヤレス ゲーミング ヘッドセット プロ エックス ツー",
                  "罗技专业级无线游戏耳机麦克风套装第二代特别版黑色款", "👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦👨‍👩‍👧‍👦👩🏽‍🚀🇨🇦", String(repeating: "e\u{301}", count: 60)] {
-        for limit in [ShortName.line, ShortName.inBrackets] {
+        for limit in [ShortName.line, 120] {
             let short = ShortName.shorten(name, to: limit), ends = short.components(separatedBy: "…"), all = Array(name)
             let whole = ends.count == 2 && all.starts(with: Array(ends[0])) && all.reversed().starts(with: Array(ends[1]).reversed())
             check(whole && ShortName.width(short) <= limit && ShortName.width(short) > limit * 0.7, "\(short) fits \(Int(limit)) pt, cut between characters")

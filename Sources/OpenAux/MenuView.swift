@@ -734,10 +734,9 @@ private struct AppsSection: View {
     private func destinationMenu(for app: AudioApp) -> some View {
         let current = routing.target(for: app)
         let own = knownOwnDevice(for: app)?.name, main = macOutput()?.name
-        let names = outputs.map(\.name), short = ShortName.map(names)
-        let inBrackets = ShortName.map(names + [own, main].compactMap { $0 }, to: ShortName.inBrackets)
-        let byApp = own.map { L("Set by the app (%@)", inBrackets[$0] ?? $0) } ?? L("Set by the app")
-        let followMain = main.map { L("Follow main output (%@)", inBrackets[$0] ?? $0) } ?? L("Follow main output")
+        let short = ShortName.map(outputs.map(\.name) + [own, main].compactMap { $0 })
+        let byApp = own.map { L("Set by the app (%@)", short[$0] ?? $0) } ?? L("Set by the app")
+        let followMain = main.map { L("Follow main output (%@)", short[$0] ?? $0) } ?? L("Follow main output")
         return Menu {
             Button { routing.setTarget(.none, for: app) } label: {
                 if current == .none { Label(byApp, systemImage: "checkmark") } else { Text(byApp) }
