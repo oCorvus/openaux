@@ -2,7 +2,7 @@
 # Regenerates the README screenshots (docs/images/panel-{light,dark}[-collapsed].jpg), and one per
 # language for the translated manuals (panel-light-<language>.jpg), from a demo build:
 # the real menu UI filled with sample devices and apps, under a sample menu bar on the macOS Tahoe wallpaper
-# (WALLPAPER_LIGHT and WALLPAPER_DARK override the files; without one it's a plain backdrop). Demo mode is compiled
+# (WALLPAPER_LIGHT and WALLPAPER_DARK override the files; without one it's a plain backdrop). The demo stays behind your windows. Demo mode is compiled
 # only into this build (own bundle ID), so release builds never include it. Touches no audio.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,7 +13,7 @@ mkdir -p docs/images
 pid=""
 trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null || true' EXIT  # never leave a demo window behind
 
-shots=(light dark light-collapsed dark-collapsed settings-devices)
+shots=(light dark light-collapsed dark-collapsed settings-devices feature-apps feature-eq feature-output)
 for dir in Resources/*.lproj; do
   lang="$(basename "$dir" .lproj)"
   [ "$lang" = en ] || shots+=("light-$lang")
@@ -35,11 +35,9 @@ find_wallpaper() { find /System/Library/ExtensionKit/Extensions/*Wallpaper*.appe
 LIGHT="${WALLPAPER_LIGHT:-$(find_wallpaper Light)}"
 DARK="${WALLPAPER_DARK:-$(find_wallpaper Dark)}"
 
-front_pid() { lsappinfo info -only pid "$(lsappinfo front)" 2>/dev/null | tr -cd '0-9'; }
-
 for shot in "${shots[@]}"; do
   lang=en
-  case "$shot" in light|dark|*-collapsed|stuck|pinned|connecting|short|boost*|effects*|settings-*|menu-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
+  case "$shot" in light|dark|*-collapsed|feature-*|stuck|pinned|connecting|short|boost*|effects*|settings-*|menu-*) ;; light-*|check-*) lang="${shot#*-}" ;; esac
   out="docs/images/panel-$shot.png"
   args=(--demo -AppleLanguages "($lang)")
   case "$shot" in light*) args+=(--light) ;; esac
@@ -57,6 +55,10 @@ for shot in "${shots[@]}"; do
     args=(--demo -AppleLanguages "($lang)" --light --effects)
     case "$shot" in menu-eq*) menu=341; args+=(--collapsed -click 257,288) ;; *) menu=844; args+=(-click 349,619) ;; esac
     case "$shot" in *-long) args+=(--long-names) ;; esac ;; esac
+  crop=""  # left, top, width and height in points, for the README's feature pictures
+  case "$shot" in feature-*) out="docs/images/$shot.png"; args+=(--light)
+    case "$shot" in *-apps) crop="30 545 380 212" ;; *-eq) menu=341; crop="30 256 380 212"; args+=(--collapsed --effects -click 257,288) ;;
+      *-output) menu=560; crop="60 206 590 330"; args+=(--apps-only -click 349,251) ;; esac ;; esac
   case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README
     tab="${shot#settings-}"; args+=(--settings "${tab%-dark}" --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)")
@@ -73,8 +75,8 @@ for shot in "${shots[@]}"; do
   for a in "${args[@]}"; do [ "$a" = --light ] && wallpaper="$LIGHT"; done
   [ -n "$wallpaper" ] && args+=(-wallpaper "$wallpaper")
   ok=""
-  for _try in 1 2 3; do  # again if another app took the focus (it would draw grey sliders)
-    open -n "$APP" --args "${args[@]}"
+  for _try in 1 2 3; do
+    open -g -n "$APP" --args "${args[@]}" --background
     pid=""; wid=""
     for _ in $(seq 1 40); do  # wait up to 10 s for the window
       sleep 0.25
@@ -83,12 +85,6 @@ for shot in "${shots[@]}"; do
       [ -n "$wid" ] && break
     done
     [ -n "$wid" ] || { echo "demo window didn't appear"; exit 1; }
-    # Wait until the demo is the frontmost app (unfocused windows draw grey switches and sliders).
-    for _ in $(seq 1 20); do
-      front="$(front_pid)"
-      [ "$front" = "$pid" ] && break
-      sleep 0.25
-    done
     sleep 1  # let it settle
     if [ -n "$menu" ]; then
       sleep 0.5
@@ -101,14 +97,17 @@ for shot in "${shots[@]}"; do
       continue
     fi
     screencapture -o -l "$wid" "$out"
-    front="$(front_pid)"; shot_pid="$pid"
     kill "$pid" 2>/dev/null || true; pid=""
     # The demo window is 440 points wide (SampleDesktop in Demo.swift); any other width means it was caught mid-animation or in Stage Manager.
     width="$(sips -g pixelWidth "$out" | awk '/pixelWidth/ {print $2}')"
-    [ "$front" = "$shot_pid" ] && [ $((width % 440)) = 0 ] && { ok=1; break; }
+    [ $((width % 440)) = 0 ] && { ok=1; break; }
   done
-  [ -n "$ok" ] || { echo "$out: the demo kept losing focus or changing size"; exit 1; }
-  case "$out" in docs/images/panel-*)  # the wallpaper makes PNGs large; JPEG at this quality looks the same
+  [ -n "$ok" ] || { echo "$out: the demo window kept changing size"; exit 1; }
+  if [ -n "$crop" ]; then
+    read -r x y w h <<< "$crop"
+    sips -c $((h * 2)) $((w * 2)) --cropOffset $((y * 2 + 1)) $((x * 2 + 1)) "$out" >/dev/null
+  fi
+  case "$out" in docs/images/panel-*|docs/images/feature-*)  # the wallpaper makes PNGs large; JPEG at this quality looks the same
     sips -s format jpeg -s formatOptions 90 "$out" --out "${out%.png}.jpg" >/dev/null
     rm "$out"; out="${out%.png}.jpg" ;;
   esac
