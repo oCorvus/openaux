@@ -38,11 +38,11 @@ final class AppRoute: Route {
 
     static let uidPrefix = AppInfo.bundleID + ".route."
     /// The size of the pieces sound is captured and played in, in seconds. The device's own default adds up to 0.01 s
-    /// on each side. This only concerns our own connections, not other apps on the device.
+    /// on each side. This only concerns our own connections, not other apps on the device (checked).
     #if ROUTE_TEST
-    static var captureCycle = 0.0054, outputCycle = 0.0
+    static var captureCycle = 0.0054, outputCycle = 0.0054
     #else
-    static let captureCycle = 0.0054
+    static let captureCycle = 0.0054, outputCycle = 0.0054
     #endif
     static let fadeTime = 0.03 // seconds: short enough to feel instant, long enough not to click
     /// With nothing captured for this long, the output device is let go, so the Mac can sleep.
@@ -309,9 +309,7 @@ final class AppRoute: Route {
             }
             guard status == noErr, let outputProc else { stop(); throw RouteError.ioProc(status) }
             CA.disableInputs(of: device, for: outputProc)
-            #if ROUTE_TEST
             if AppRoute.outputCycle > 0 { CA.setCycle(AppRoute.outputCycle, of: device, rate: deviceRate) }
-            #endif
         }
 
         private func startOutput() {
