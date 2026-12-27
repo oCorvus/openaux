@@ -68,6 +68,13 @@ final class RoutingManager: ObservableObject {
     private var preparation = 0
     private var routeProcesses: [String: [AudioObjectID]] = [:]
     private var routeDevices: [String: AudioObjectID] = [:]
+    /// The devices apps play to by themselves, for those left on "Set by the app" whose volume changed.
+    private var ownOutputs: [String: OwnOutput] = [:]
+    /// Apps that follow the Mac's output need a moment to move after it changes.
+    private var outputChanged = Date.distantPast
+    private var lastMain = AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0)?.uid }
+    /// Processes whose device is watched, and how.
+    private var watched: (processes: [AudioObjectID], block: AudioObjectPropertyListenerBlock)?
     /// EQ and Mono for whatever plays on a device by itself, by device UID. Routes to that device apply them too.
     private var deviceRoutes: [String: (route: AppRoute, device: AudioObjectID)] = [:]
     /// Device routes whose EQ and Mono were turned off, and since when. They pass the sound through for a while.
@@ -104,9 +111,11 @@ final class RoutingManager: ObservableObject {
         installListeners()
         // Playing/silent state isn't covered by a system notification; a light poll keeps the list current.
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
-            self?.refreshAppList()
-            self?.releaseIdleRoutes()
-            self?.releaseIdleDevices()
+            guard let self else { return }
+            self.refreshAppList()
+            if self.hasMovedApp { self.refresh(listsApps: false) }
+            self.releaseIdleRoutes()
+            self.releaseIdleDevices()
         }
     }
 
@@ -156,8 +165,8 @@ final class RoutingManager: ObservableObject {
             switch target(for: app) {
             case .systemOutput: break
             case .device(let uid): if let device = devices.first(where: { $0.uid == uid }) { used.insert(device.id) }
-            case .none: // while its volume passes through a route, that one goes to the Mac output
-                if !needsRoute(app.bundleID), idle[app.bundleID] == nil { used.formUnion(app.outputDeviceIDs) }
+            case .none:
+                if let id = routeDevices[app.bundleID] { used.insert(id) } else { used.formUnion(app.outputDeviceIDs) }
             }
         }
         return devices.filter { $0.id != main && !$0.isVirtual && used.contains($0.id) }
@@ -248,13 +257,13 @@ final class RoutingManager: ObservableObject {
     }
 
     /// Ends routes kept only to avoid an interruption: once the app is silent, so nobody hears it, or if it plays
-    /// to another device on its own and should go back there (not while its slider is still being moved).
+    /// to several devices on its own and should go back there (not while its slider is still being moved).
     private func releaseIdleRoutes() {
         let output = AudioDevice.defaultOutputID()
         let done = idle.filter { id, since in
             guard Date().timeIntervalSince(since) > 2, upcoming == nil else { return false }
             guard let app = apps.first(where: { $0.bundleID == id }) else { return true }
-            return !app.isPlaying || app.outputDeviceIDs.contains { $0 != output }
+            return !app.isPlaying || (app.outputDeviceIDs.count > 1 && app.outputDeviceIDs.contains { $0 != output })
         }
         guard !done.isEmpty else { return }
         done.keys.forEach { idle[$0] = nil }
@@ -288,6 +297,7 @@ final class RoutingManager: ObservableObject {
         fading.removeAll()
         for uid in deviceRoutes.keys { stopDeviceRoute(uid) }
         captureCheck?.stop(); captureCheck = nil
+        watchOwnDevices()
     }
 
     // MARK: Internals
@@ -303,6 +313,58 @@ final class RoutingManager: ObservableObject {
     private func refreshAppList() {
         let newApps = AudioApp.all()
         if newApps != apps { apps = newApps }
+        let main = AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0)?.uid }
+        if main != lastMain { lastMain = main; outputChanged = Date() } // before its notification arrives
+        let isSettled = upcoming == nil && Date().timeIntervalSince(outputChanged) > 3
+        for app in newApps {
+            ownOutputs[app.bundleID, default: OwnOutput()].update(
+                devices: app.outputDeviceIDs.map { AudioDevice(id: $0)?.uid ?? "" }, main: main,
+                isPlaying: app.isPlaying, isSettled: isSettled)
+        }
+        for id in ownOutputs.keys where !newApps.contains(where: { $0.bundleID == id }) { ownOutputs[id] = nil }
+    }
+
+    /// Where an app's sound should go through OpenAux; nil: leave the app alone.
+    private func destination(of bundleID: String, main: String?, isConnected: (String) -> Bool) -> String? {
+        switch targets[bundleID, default: .none] {
+        case .none:
+            guard needsRoute(bundleID) || idle[bundleID] != nil else { return nil }
+            return ownOutputs[bundleID, default: OwnOutput()].destination(main: main, isConnected: isConnected)
+        case .systemOutput: return main
+        case .device(let uid): return isConnected(uid) ? uid : main
+        }
+    }
+
+    /// Whether an app left on "Set by the app" now plays to another device than its route does.
+    private var hasMovedApp: Bool {
+        guard !isPaused, upcoming == nil else { return false }
+        let captured = apps.filter { routes[$0.bundleID] != nil && target(for: $0) == .none }
+        guard !captured.isEmpty else { return false }
+        let devices = AudioDevice.allOutputDevices(), mainID = AudioDevice.defaultOutputID()
+        let main = devices.first { $0.id == mainID }?.uid
+        return captured.contains { app in
+            let wanted = destination(of: app.bundleID, main: main) { uid in devices.contains { $0.uid == uid } }
+            return wanted != nil && wanted != routes[app.bundleID]?.outputUID
+        }
+    }
+
+    /// The device an app left on "Set by the app" really plays to, if that's certain.
+    func ownDevice(of app: AudioApp) -> AudioDevice? {
+        if let id = routeDevices[app.bundleID] { return AudioDevice(id: id) }
+        return app.outputDeviceIDs.count == 1 ? AudioDevice(id: app.outputDeviceIDs[0]) : nil
+    }
+
+    /// Notices at once when such an app switches device, instead of at the next poll.
+    private func watchOwnDevices() {
+        let processes = isPaused ? [] : apps.filter { routes[$0.bundleID] != nil && target(for: $0) == .none }.flatMap(\.processObjectIDs).sorted()
+        guard processes != watched?.processes ?? [] else { return }
+        var address = CA.address(kAudioProcessPropertyDevices, scope: kAudioObjectPropertyScopeOutput)
+        if let watched { for id in watched.processes { AudioObjectRemovePropertyListenerBlock(id, &address, .main, watched.block) } }
+        watched = nil
+        guard !processes.isEmpty else { return }
+        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in self?.scheduleRefresh() }
+        for id in processes { AudioObjectAddPropertyListenerBlock(id, &address, .main, block) }
+        watched = (processes, block)
     }
 
     /// Call before changing the Mac output. Starts the new routes and fades over to them, then calls
@@ -349,6 +411,7 @@ final class RoutingManager: ObservableObject {
     }
 
     private func macOutputChanged() {
+        outputChanged = Date()
         if upcoming == AudioDevice.defaultOutputID() { upcoming = nil }
         (Array(routes.values) + retiring.values.flatMap { $0 }).forEach { $0.expectGaps() }
         refresh(isEarly: true)
@@ -359,18 +422,11 @@ final class RoutingManager: ObservableObject {
         guard !Demo.isOn else { return }
         guard !isPaused else { return }
         if listsApps { refreshAppList() }
-        let devices = AudioDevice.allOutputDevices()
+        let devices = AudioDevice.allOutputDevices(), devicesBefore = routeDevices
         let systemUID = (upcoming ?? AudioDevice.defaultOutputID()).flatMap { id in devices.first { $0.id == id }?.uid }
 
         for app in apps {
-            let target = targets[app.bundleID, default: .none]
-            let wantedUID: String?
-            switch target {
-            case .none: wantedUID = needsRoute(app.bundleID) || idle[app.bundleID] != nil ? systemUID : nil
-            case .systemOutput: wantedUID = systemUID
-            case .device(let uid): wantedUID = devices.contains { $0.uid == uid } ? uid : systemUID
-            }
-
+            let wantedUID = destination(of: app.bundleID, main: systemUID) { uid in devices.contains { $0.uid == uid } }
             guard let wantedUID, let device = devices.first(where: { $0.uid == wantedUID }) else {
                 stopRoute(app.bundleID, fading: true)
                 if errors[app.bundleID] != nil { errors[app.bundleID] = nil }
@@ -408,6 +464,11 @@ final class RoutingManager: ObservableObject {
         for key in routes.keys where !running.contains(key) { stopRoute(key) }
         for key in errors.keys where !running.contains(key) { errors[key] = nil }
         refreshDeviceRoutes(devices, isEarly: isEarly)
+        watchOwnDevices()
+        if routeDevices != devicesBefore { // the menu shows where apps play
+            objectWillChange.send()
+            SideOutputs.shared.update()
+        }
     }
 
     // MARK: EQ and Mono

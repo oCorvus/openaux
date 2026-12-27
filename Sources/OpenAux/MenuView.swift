@@ -679,12 +679,13 @@ private struct AppsSection: View {
 
     /// The device the app is playing to by itself, if that's certain: nothing while it's silent or uses several.
     private func knownOwnDevice(for app: AudioApp) -> AudioDevice? {
-        app.outputDeviceIDs.count == 1 ? AudioDevice(id: app.outputDeviceIDs[0]) : nil
+        if routing.target(for: app) == .none { return routing.ownDevice(of: app) }
+        return app.outputDeviceIDs.count == 1 ? AudioDevice(id: app.outputDeviceIDs[0]) : nil
     }
 
     /// Same, for the icon, which always needs something to show: else the main output.
     private func ownDevice(for app: AudioApp) -> AudioDevice? {
-        app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
+        knownOwnDevice(for: app) ?? app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
             ?? AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0) }
     }
 
