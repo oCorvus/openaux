@@ -35,7 +35,14 @@ struct EQProfile: Codable, Equatable {
         let isUTF16 = data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
         guard let text = isUTF16 ? String(data: data, encoding: .utf16)
             : String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1), !text.contains("\0") else { throw ImportError.unreadable }
-        try self.init(name: url.deletingPathExtension().lastPathComponent, text: text)
+        try self.init(name: Self.shortName(url.deletingPathExtension().lastPathComponent), text: text)
+    }
+
+    /// Without the "ParametricEQ" that these files' names end in.
+    static func shortName(_ name: String) -> String {
+        let short = name.replacingOccurrences(of: "[ _.-]*Parametric[ _-]?EQ[ _.-]*$", with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: .whitespaces)
+        return short.isEmpty ? (name.isEmpty ? "EQ" : name) : short
     }
 
     /// Lines look like "Preamp: -6.2 dB" and "Filter 1: ON PK Fc 105 Hz Gain -3.5 dB Q 0.70".

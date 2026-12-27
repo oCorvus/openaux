@@ -5,6 +5,7 @@ import SwiftUI
 struct MenuView: View {
     @ObservedObject var audio: AudioManager
     @ObservedObject private var routing = RoutingManager.shared
+    @ObservedObject private var side = SideOutputs.shared
     @ObservedObject private var effects = DeviceEffects.shared
     /// True in the menu bar panel (draws its own rounded glass), false in the regular window.
     var isPanel = true
@@ -198,15 +199,18 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
     private var speakerSymbol: String {
-        if audio.isMuted { return "speaker.slash.fill" }
         // Outputs without a volume control (HDMI, many interfaces) report 0 but play at full volume.
-        guard audio.canSetVolume else { return "speaker.wave.3.fill" }
-        switch audio.volume {
+        Self.speakerSymbol(volume: audio.canSetVolume ? audio.volume : 1, isMuted: audio.isMuted)
+    }
+
+    fileprivate static func speakerSymbol(volume: Float, isMuted: Bool) -> String {
+        if isMuted { return "speaker.slash.fill" }
+        switch volume {
         case ...0: return "speaker.fill"
         case ..<(1 / 3): return "speaker.wave.1.fill"
         case ..<(2 / 3): return "speaker.wave.2.fill"
@@ -353,8 +357,8 @@ private struct EffectButtons: View {
             if effects.showsMono {
                 button(L("Mono"), help: L("Mono for %@", device.name), isOn: effects.isMono(device)) { effects.toggleMono(device) }
             }
-            if effects.showsEQ, let profile = effects.profile(for: device.uid) {
-                button(L("EQ"), help: L("EQ for %1$@: %2$@", device.name, profile.name), isOn: effects.isEQOn(device)) { effects.toggleEQ(device) }
+            if effects.showsEQ, let profile = effects.settings[device.uid]?.chosen {
+                EQButton(device: device, profile: profile, effects: effects)
             }
         }
     }
@@ -365,6 +369,94 @@ private struct EffectButtons: View {
                 .padding(.horizontal, 12).frame(height: 26)
         }
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Turns EQ on and off, with an arrow to pick one of the device's profiles.
+private struct EQButton: View {
+    let device: AudioDevice
+    let profile: EQProfile
+    @ObservedObject var effects: DeviceEffects
+    @State private var overToggle = false
+    @State private var overArrow = false
+
+    var body: some View {
+        let isOn = effects.isEQOn(device)
+        HStack(spacing: 0) {
+            Button { effects.toggleEQ(device) } label: {
+                Text(L("EQ")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.leading, 12).padding(.trailing, 8).frame(height: 26)
+                    .background(overToggle && !isOn ? Color.primary.opacity(0.08) : .clear)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { overToggle = $0 }
+            .help(L("EQ for %1$@: %2$@", device.name, profile.name))
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 14)
+            Menu {
+                Section(device.name) {
+                    ForEach(effects.profiles(for: device.uid)) { saved in
+                        Toggle(saved.profile.name, isOn: Binding(get: { effects.chosenID(for: device.uid) == saved.id },
+                                                                 set: { _ in effects.choose(saved.id, uid: device.uid, turnOn: true) }))
+                    }
+                }
+                Divider()
+                Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
+            } label: {
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(isOn ? Color.white : Color.primary)
+                    .padding(.leading, 6).padding(.trailing, 9).frame(height: 26)
+                    .background(overArrow && !isOn ? Color.primary.opacity(0.08) : .clear)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .onHover { overArrow = $0 }
+            .help(L("EQ profiles for %@", device.name))
+            .accessibilityLabel(L("EQ profiles for %@", device.name))
+        }
+        .foregroundStyle(isOn ? Color.white : Color.primary)
+        .background(isOn ? Color.accentColor : Color.primary.opacity(0.1))
+        .clipShape(Capsule())
+    }
+}
+
+/// The system volume of an output that apps play to besides the Mac's own.
+private struct SideOutputRow: View {
+    let output: SideOutputs.Output
+
+    var body: some View {
+        let name = output.device.name
+        VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                Text(name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 0)
+                if output.isMuted { Text(L("Muted")).foregroundStyle(.secondary).fixedSize() }
+                else if output.isAtZero { Text(L("Volume is at zero")).foregroundStyle(.orange).fixedSize() }
+            }
+            .font(.caption)
+            HStack(spacing: 8) { // lined up with the app sliders
+                Button { SideOutputs.shared.toggleMute(output) } label: {
+                    Image(systemName: MenuView.speakerSymbol(volume: output.isAtZero ? 0 : output.volume, isMuted: output.isMuted))
+                        .font(.system(size: 10, weight: .medium))
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(Color.primary.opacity(0.1)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(output.isMuted ? L("%@ (muted). Click to unmute.", name) : L("%@. Click to mute.", name))
+                Slider(value: Binding(get: { Double(output.volume) },
+                                      set: { SideOutputs.shared.setVolume(Float($0), of: output) }), in: 0...1)
+                    .controlSize(.small)
+                    .opacity(output.isMuted ? 0.5 : 1)
+                    .help(L("%1$@ volume: %2$@%%", name, Int((output.volume * 100).rounded())))
+                    .accessibilityLabel(name)
+            }
+        }
+        .padding(.horizontal, 6)
     }
 }
 
@@ -566,6 +658,7 @@ private struct DisconnectedRow: View {
 /// Per-app output routing, e.g. sending a DAW to AirPods without touching its own audio settings.
 private struct AppsSection: View {
     @ObservedObject var routing: RoutingManager
+    @ObservedObject private var side = SideOutputs.shared
     let outputs: [AudioDevice]
     /// Including hidden and virtual ones: an app can still be routed to a device hidden later.
     let allOutputs: [AudioDevice]
@@ -719,6 +812,8 @@ private struct AppsSection: View {
                 }
             }
         }
+        // Also with the section collapsed: this may be why an app is silent.
+        ForEach(side.outputs) { SideOutputRow(output: $0) }
     }
 
     /// Small icons of the listed apps, shown in the header while the section is collapsed.

@@ -149,6 +149,20 @@ final class RoutingManager: ObservableObject {
             || $0.isDAW }
     }
 
+    /// Real outputs that listed apps play to, or are set to, besides the Mac's own.
+    func sideDevices(besides main: AudioObjectID?, of devices: [AudioDevice]) -> [AudioDevice] {
+        var used: Set<AudioObjectID> = []
+        for app in listedApps {
+            switch target(for: app) {
+            case .systemOutput: break
+            case .device(let uid): if let device = devices.first(where: { $0.uid == uid }) { used.insert(device.id) }
+            case .none: // while its volume passes through a route, that one goes to the Mac output
+                if !needsRoute(app.bundleID), idle[app.bundleID] == nil { used.formUnion(app.outputDeviceIDs) }
+            }
+        }
+        return devices.filter { $0.id != main && !$0.isVirtual && used.contains($0.id) }
+    }
+
     func target(for app: AudioApp) -> RouteTarget { targets[app.bundleID, default: .none] }
 
     func setTarget(_ target: RouteTarget, for app: AudioApp) {
@@ -245,6 +259,7 @@ final class RoutingManager: ObservableObject {
         guard !done.isEmpty else { return }
         done.keys.forEach { idle[$0] = nil }
         refresh()
+        SideOutputs.shared.update()
     }
 
     private func effectiveGain(_ bundleID: String) -> Float32 {

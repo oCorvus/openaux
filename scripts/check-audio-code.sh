@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
-swiftc -O -suppress-warnings Sources/OpenAux/{EQProfile,SoundEffect,DriftBuffer}.swift Tests/Checks/main.swift -o "$out/checks"
+swiftc -O -suppress-warnings Sources/OpenAux/{DeviceEffectsFile,EQProfile,SoundEffect,DriftBuffer}.swift Tests/Checks/main.swift -o "$out/checks"
 "$out/checks"

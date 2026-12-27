@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The Settings window: a normal macOS one with General, Devices, Advanced and About in its toolbar. It opens from the gear
 /// in the menu and holds everything that isn't needed day to day, so the menu stays short.
@@ -207,13 +206,15 @@ private struct AdvancedSettings: View {
     @ObservedObject private var effects = DeviceEffects.shared
     /// What went wrong with the last import, and for which device.
     @State private var problem: (uid: String, text: String)?
+    @State private var renaming: (uid: String, id: UUID)?
+    @State private var newName = ""
 
     private struct Output: Identifiable { let id, name: String }
 
-    /// The outputs in the menu, then others that have a profile, for example headphones that aren't connected.
+    /// The outputs in the menu, then others that have profiles, for example headphones that aren't connected.
     private var outputs: [Output] {
         let shown = audio.visibleDevices.map { Output(id: $0.uid, name: $0.name) }
-        let others = effects.settings.filter { uid, setting in setting.profile != nil && !shown.contains { $0.id == uid } }
+        let others = effects.settings.filter { uid, setting in !setting.profiles.isEmpty && !shown.contains { $0.id == uid } }
             .map { uid, setting in Output(id: uid, name: audio.devices.first { $0.uid == uid }?.name ?? setting.name) }
         return shown + others.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
@@ -223,50 +224,65 @@ private struct AdvancedSettings: View {
             SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
             SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
         }
-        Section {
-            ForEach(outputs) { output in
-                let profile = effects.profile(for: output.id)
+        let outputs = outputs
+        ForEach(outputs) { output in
+            Section {
                 LabeledContent {
-                    HStack(spacing: 8) {
-                        Button(profile == nil ? L("Import…") : L("Change…")) { chooseFile(for: output) }
-                        if profile != nil {
-                            Button {
-                                problem = nil
-                                effects.setProfile(nil, uid: output.id, name: output.name)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                                    .accessibilityLabel(L("Remove profile"))
-                            }
-                            .buttonStyle(.plain)
-                            .help(L("Remove profile"))
-                        }
-                    }
+                    Button(L("Import…")) { importFiles(for: output) }
+                        .help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
                 } label: {
                     Text(output.name).lineLimit(1).truncationMode(.middle)
                     if let problem, problem.uid == output.id {
                         Text(problem.text).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text(profile?.name ?? L("No profile")).lineLimit(1).truncationMode(.middle)
+                    } else if effects.profiles(for: output.id).isEmpty {
+                        Text(L("No profile"))
                     }
                 }
+                ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
+            } header: {
+                if output.id == outputs.first?.id { Text(L("EQ profiles")) }
             }
-        } header: {
-            Text(L("EQ profiles")).help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
+        }
+        .alert(L("Rename profile"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(L("Name"), text: $newName)
+            Button(L("Rename")) { if let renaming { effects.rename(renaming.id, uid: renaming.uid, to: newName) } }
+            Button(L("Cancel"), role: .cancel) {}
         }
     }
 
-    private func chooseFile(for output: Output) {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.plainText]
-        panel.message = L("Import a ParametricEQ.txt file, the format of Equalizer APO.")
-        let done: (NSApplication.ModalResponse) -> Void = { response in
-            guard response == .OK, let url = panel.url else { return }
-            do {
-                effects.setProfile(try EQProfile(contentsOf: url), uid: output.id, name: output.name)
-                problem = nil
-            } catch { problem = (output.id, error.localizedDescription) }
+    private func row(_ saved: DeviceEffects.SavedProfile, uid: String) -> some View {
+        let isChosen = effects.chosenID(for: uid) == saved.id
+        return HStack(spacing: 8) {
+            Button { effects.choose(saved.id, uid: uid) } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Color.accentColor).opacity(isChosen ? 1 : 0)
+                    Text(saved.profile.name).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
+            Menu {
+                Button(L("Rename…")) { newName = saved.profile.name; renaming = (uid, saved.id) }
+                Button(L("Remove"), role: .destructive) { effects.remove(saved.id, uid: uid) }
+            } label: {
+                Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+            }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .accessibilityLabel(L("Options for %@", saved.profile.name))
         }
-        if let window = SettingsWindow.shared.nsWindow { panel.beginSheetModal(for: window, completionHandler: done) } else { done(panel.runModal()) }
+    }
+
+    private func importFiles(for output: Output) {
+        ProfileImport.choose(over: SettingsWindow.shared.nsWindow) { profiles, error in
+            var error = error
+            if !profiles.isEmpty {
+                do { try effects.add(profiles, uid: output.id, name: output.name) } catch let failure { error = error ?? failure }
+            }
+            problem = error.map { (output.id, $0.localizedDescription) }
+        }
     }
 }
 

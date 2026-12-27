@@ -102,14 +102,24 @@ enum Demo {
         ? ["com.avid.ProTools": 1, "com.apple.Music": 1.6, "com.apple.Safari": 1.3, "com.google.Chrome": 0.6, "com.hnc.Discord": 1.1]
         : ["com.avid.ProTools": 1, "com.apple.Music": 0.7, "com.apple.Safari": 0.85, "com.google.Chrome": 0.6, "com.hnc.Discord": 1]
     static let muted: Set<String> = ["com.apple.Safari"]
+    /// The volume of the speakers, which some apps play to by themselves: `-sideVolume 0`, `--side-muted`.
+    static let sideVolume = UserDefaults.standard.object(forKey: "sideVolume") == nil ? 0.4 : UserDefaults.standard.float(forKey: "sideVolume")
+    static let isSideMuted = CommandLine.arguments.contains("--side-muted")
     /// `--effects` adds the Mono and EQ buttons, with EQ on.
     static let effects = CommandLine.arguments.contains("--effects")
     /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
     static let isBlocked = CommandLine.arguments.contains("--blocked")
     static let effectSettings: [String: DeviceEffects.Setting] = [
-        outputs[0].uid: .init(isEQOn: true, profile: EQProfile(name: "AirPods Max ParametricEQ", preamp: -6, bands: []), name: outputs[0].name),
-        outputs[3].uid: .init(profile: EQProfile(name: "Studio headphones", preamp: -4, bands: []), name: outputs[3].name),
+        outputs[0].uid: sample(["Flat for mixing", "Warm", "Late night"], isOn: true, name: outputs[0].name),
+        outputs[3].uid: sample(["Studio headphones"], isOn: false, name: outputs[3].name),
     ]
+
+    private static func sample(_ names: [String], isOn: Bool, name: String) -> DeviceEffects.Setting {
+        var setting = DeviceEffects.Setting(name: name)
+        for name in names { _ = setting.add(EQProfile(name: name, preamp: -6, bands: [])) }
+        setting.isEQOn = isOn
+        return setting
+    }
 
     /// Borderless windows can't become key by default, which greys out switches.
     private final class DemoWindow: NSWindow {
@@ -155,6 +165,15 @@ enum Demo {
         }
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        // `-click x,y` clicks there (from the top left of the window), to show an open menu.
+        if let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap({ Double($0) }), at.count == 2 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: at[0], y: w.frame.height - at[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                      windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(event, atStart: false) }
+                }
+            }
+        }
         return w
     }
 }
@@ -238,6 +257,7 @@ enum Demo {
     static let connecting: String? = nil
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
+    static let sideVolume: Float = 0, isSideMuted = false
     static let effects = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []

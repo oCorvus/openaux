@@ -202,5 +202,37 @@ do { // The output rests as well, and stops a little before the capture does: th
     }
     check(delays[0] > 0.01 && abs(delays.last! - delays[0]) < 0.002, "10 rests leave the delay at \(String(format: "%.1f, then %.1f ms", delays[0] * 1000, delays.last! * 1000))")
 }
+do { // Saved profiles
+    let band = EQProfile.Band(kind: .peak, frequency: 1000, gain: 3, q: 1)
+    var s = DeviceEffectsFile.Setting()
+    let a = s.add(EQProfile(name: "Warm", preamp: -3, bands: [band])), b = s.add(EQProfile(name: "warm", preamp: -4, bands: [band]))
+    let c = s.add(EQProfile(name: "Flat", preamp: 0, bands: [band]))
+    check(s.chosenID == a && !s.isEQOn && s.profiles.map(\.profile.name) == ["Warm", "warm 2", "Flat"], "the first profile is chosen but off, and names stay unique")
+    s.rename(c, to: " Warm "); check(s.profiles[2].profile.name == "Warm 3", "renaming to a taken name")
+    s.rename(c, to: "Warm 3"); check(s.profiles[2].profile.name == "Warm 3", "renaming to its own name")
+    s.rename(c, to: "  "); check(s.profiles[2].profile.name == "Warm 3", "an empty name changes nothing")
+    s.isEQOn = true; s.remove(b); check(s.isEQOn && s.chosenID == a, "removing another profile leaves EQ on")
+    s.remove(a); check(!s.isEQOn && s.chosenID == c, "removing the chosen one turns EQ off and chooses the next")
+    s.isEQOn = true; s.remove(c); check(!s.isEQOn && s.chosenID == nil && s.chosen == nil, "removing the last one")
+    for (from, to) in [("AirPods Max ParametricEQ", "AirPods Max"), ("HD 600_parametric_eq", "HD 600"), ("ParametricEQ", "ParametricEQ"), ("Studio", "Studio")] {
+        check(EQProfile.shortName(from) == to, "\(from) is called \(EQProfile.shortName(from))") }
+
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), file = folder.appending(path: "a/b.json")
+    let suite = "checks.\(UUID().uuidString)", defaults = UserDefaults(suiteName: suite)!
+    defer { try? FileManager.default.removeItem(at: folder); defaults.removePersistentDomain(forName: suite) }
+    check(DeviceEffectsFile.load(from: file, defaults: defaults).isEmpty && !FileManager.default.fileExists(atPath: file.path), "nothing saved yet")
+    // Exactly how the first test build saved it.
+    let old = #"{"uid-1":{"isMono":true,"isEQOn":true,"name":"Headphones","profile":{"name":"AirPods Max ParametricEQ","preamp":-6.5,"bands":[{"kind":"lowShelf","frequency":105,"gain":4,"q":0.7}]}},"uid-2":{"isMono":true,"isEQOn":false,"name":"Speakers"}}"#
+    defaults.set(Data(old.utf8), forKey: "deviceEffects")
+    let moved = DeviceEffectsFile.load(from: file, defaults: defaults), one = moved["uid-1"]
+    check(one?.isMono == true && one?.isEQOn == true && one?.chosen == EQProfile(name: "AirPods Max", preamp: -6.5, bands: [.init(kind: .lowShelf, frequency: 105, gain: 4, q: 0.7)])
+          && moved["uid-2"]?.isMono == true && moved["uid-2"]?.profiles.isEmpty == true, "the test build's profile is carried over")
+    check(defaults.data(forKey: "deviceEffects") != nil, "and stays in the old place too")
+    defaults.removeObject(forKey: "deviceEffects")
+    check(DeviceEffectsFile.load(from: file, defaults: defaults) == moved, "reads back what it saved")
+    try! Data("{broken".utf8).write(to: file)
+    check(DeviceEffectsFile.load(from: file, defaults: defaults).isEmpty
+          && FileManager.default.fileExists(atPath: folder.appending(path: "a/Device Effects (unreadable).json").path), "a damaged file is put aside, not lost")
+}
 print(failures == 0 ? "All checks passed" : "\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

@@ -138,8 +138,6 @@
 "EQ profiles" = "Profils d’égalisation";
 "No profile" = "Aucun profil";
 "Import…" = "Importer…";
-"Change…" = "Modifier…";
-"Remove profile" = "Supprimer le profil";
 "Import a ParametricEQ.txt file, the format of Equalizer APO." = "Importez un fichier ParametricEQ.txt, le format d’Equalizer APO.";
 "Mono" = "Mono";
 "EQ" = "EQ";
@@ -151,3 +149,14 @@
 "Line %@ isn't a valid EQ setting." = "La ligne %@ n’est pas un réglage d’égalisation valide.";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "La ligne %1$@ utilise un type de filtre non pris en charge (%2$@).";
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "Impossible de capter le son. Dans Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système, autorisez %@.";
+"Options for %@" = "Options pour %@";
+"Rename profile" = "Renommer le profil";
+"EQ profiles for %@" = "Profils d’égalisation pour %@";
+"Name" = "Nom";
+"Cancel" = "Annuler";
+"Volume is at zero" = "Le volume est à zéro";
+"Import Profile…" = "Importer un profil…";
+"Couldn't import the EQ profile." = "Impossible d’importer le profil d’égalisation.";
+"Remove" = "Supprimer";
+"Rename" = "Renommer";
+"Rename…" = "Renommer…";

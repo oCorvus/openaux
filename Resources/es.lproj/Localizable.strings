@@ -138,8 +138,6 @@
 "EQ profiles" = "Perfiles de ecualización";
 "No profile" = "Sin perfil";
 "Import…" = "Importar…";
-"Change…" = "Cambiar…";
-"Remove profile" = "Eliminar perfil";
 "Import a ParametricEQ.txt file, the format of Equalizer APO." = "Importa un archivo ParametricEQ.txt, el formato de Equalizer APO.";
 "Mono" = "Mono";
 "EQ" = "EQ";
@@ -151,3 +149,14 @@
 "Line %@ isn't a valid EQ setting." = "La línea %@ no es un ajuste de ecualización válido.";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "La línea %1$@ usa un tipo de filtro no compatible (%2$@).";
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "No se pudo capturar el audio. En Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y del audio del sistema, permite %@.";
+"Options for %@" = "Opciones de %@";
+"Rename profile" = "Cambiar nombre del perfil";
+"EQ profiles for %@" = "Perfiles de ecualización para %@";
+"Name" = "Nombre";
+"Cancel" = "Cancelar";
+"Volume is at zero" = "El volumen está a cero";
+"Import Profile…" = "Importar perfil…";
+"Couldn't import the EQ profile." = "No se pudo importar el perfil de ecualización.";
+"Remove" = "Eliminar";
+"Rename" = "Cambiar nombre";
+"Rename…" = "Cambiar nombre…";

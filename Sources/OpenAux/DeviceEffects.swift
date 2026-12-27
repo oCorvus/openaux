@@ -6,13 +6,8 @@ import Foundation
 final class DeviceEffects: ObservableObject {
     static let shared = DeviceEffects()
 
-    struct Setting: Codable, Equatable {
-        var isMono = false
-        var isEQOn = false
-        var profile: EQProfile?
-        /// The device's name, to list it while it isn't connected.
-        var name = ""
-    }
+    typealias SavedProfile = DeviceEffectsFile.SavedProfile
+    typealias Setting = DeviceEffectsFile.Setting
 
     /// The buttons in the menu. Hiding a button also stops what it does; the devices keep their settings.
     @Published var showsMono: Bool { didSet { UserDefaults.standard.set(showsMono, forKey: "monoButton"); retry() } }
@@ -32,8 +27,7 @@ final class DeviceEffects: ObservableObject {
         }
         showsMono = UserDefaults.standard.bool(forKey: "monoButton")
         showsEQ = UserDefaults.standard.bool(forKey: "eqButton")
-        if let data = UserDefaults.standard.data(forKey: "deviceEffects"),
-           let saved = try? JSONDecoder().decode([String: Setting].self, from: data) { settings = saved }
+        settings = DeviceEffectsFile.load()
     }
 
     /// What to do to sound on this device; nil for nothing.
@@ -41,7 +35,7 @@ final class DeviceEffects: ObservableObject {
 
     private func wanted(for uid: String) -> SoundEffect? {
         guard let s = settings[uid] else { return nil }
-        let effect = SoundEffect(isMono: showsMono && s.isMono, eq: showsEQ && s.isEQOn ? s.profile : nil)
+        let effect = SoundEffect(isMono: showsMono && s.isMono, eq: showsEQ && s.isEQOn ? s.chosen : nil)
         return effect.isEmpty ? nil : effect
     }
 
@@ -61,33 +55,42 @@ final class DeviceEffects: ObservableObject {
         changed?()
     }
     func retry() { problems = [:]; changed?() }
-    func profile(for uid: String) -> EQProfile? { settings[uid]?.profile }
+
+    func profiles(for uid: String) -> [SavedProfile] { settings[uid]?.profiles ?? [] }
+    func chosenID(for uid: String) -> UUID? { settings[uid]?.chosenID }
 
     // These go by what the button shows, so a click after a problem tries again. Only the clicked one comes on then.
     func toggleMono(_ device: AudioDevice) {
         let isOn = !isMono(device), eq = isEQOn(device)
-        change(device.uid, device.name) { $0.isMono = isOn; $0.isEQOn = eq }
+        try? change(device.uid, device.name) { $0.isMono = isOn; $0.isEQOn = eq }
     }
     func toggleEQ(_ device: AudioDevice) {
         let isOn = !isEQOn(device), mono = isMono(device)
-        change(device.uid, device.name) { $0.isEQOn = $0.profile != nil && isOn; $0.isMono = mono }
+        try? change(device.uid, device.name) { $0.isEQOn = $0.chosen != nil && isOn; $0.isMono = mono }
     }
 
-    /// A first profile starts off, like Mono: only the buttons in the menu change the sound. Replacing one that's on keeps it on.
-    func setProfile(_ profile: EQProfile?, uid: String, name: String) {
-        change(uid, name) {
-            $0.profile = profile
-            if profile == nil { $0.isEQOn = false }
+    /// Adds profiles. `use` also chooses the first of them and turns EQ on, as picking one in the menu does.
+    func add(_ profiles: [EQProfile], uid: String, name: String, use: Bool = false) throws {
+        try change(uid, name) { setting in
+            let ids = profiles.map { setting.add($0) }
+            if use, let first = ids.first { setting.chosenID = first; setting.isEQOn = true }
         }
     }
+    /// `turnOn`: from the menu, where picking a profile means wanting to hear it.
+    func choose(_ id: UUID, uid: String, turnOn: Bool = false) {
+        try? change(uid) { if turnOn { $0.isEQOn = true }; $0.chosenID = id }
+    }
+    func remove(_ id: UUID, uid: String) { try? change(uid) { $0.remove(id) } }
+    func rename(_ id: UUID, uid: String, to name: String) { try? change(uid) { $0.rename(id, to: name) } }
 
-    private func change(_ uid: String, _ name: String, _ edit: (inout Setting) -> Void) {
+    /// Applies the change even if saving it fails; then it only lasts until OpenAux quits.
+    private func change(_ uid: String, _ name: String? = nil, _ edit: (inout Setting) -> Void) throws {
         var setting = settings[uid] ?? Setting()
         edit(&setting)
-        setting.name = name
+        if let name { setting.name = name }
         problems[uid] = nil
-        settings[uid] = setting.isMono || setting.profile != nil ? setting : nil
-        if !Demo.isOn { UserDefaults.standard.set(try? JSONEncoder().encode(settings), forKey: "deviceEffects") }
-        changed?()
+        settings[uid] = setting.isMono || !setting.profiles.isEmpty ? setting : nil
+        defer { changed?() }
+        if !Demo.isOn { try DeviceEffectsFile.save(settings) }
     }
 }

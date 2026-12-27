@@ -138,8 +138,6 @@
 "EQ profiles" = "均衡器描述文件";
 "No profile" = "无描述文件";
 "Import…" = "导入…";
-"Change…" = "更改…";
-"Remove profile" = "移除描述文件";
 "Import a ParametricEQ.txt file, the format of Equalizer APO." = "导入 ParametricEQ.txt 文件（Equalizer APO 格式）。";
 "Mono" = "单声道";
 "EQ" = "均衡器";
@@ -151,3 +149,14 @@
 "Line %@ isn't a valid EQ setting." = "第 %@ 行不是有效的均衡器设置。";
 "Line %1$@ uses a filter type that isn't supported (%2$@)." = "第 %1$@ 行使用了不支持的滤波器类型（%2$@）。";
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "无法采集音频。请在“系统设置”›“隐私与安全性”›“录屏与系统录音”中允许 %@。";
+"Options for %@" = "%@的选项";
+"Rename profile" = "重新命名描述文件";
+"EQ profiles for %@" = "%@的均衡器描述文件";
+"Name" = "名称";
+"Cancel" = "取消";
+"Volume is at zero" = "音量为零";
+"Import Profile…" = "导入描述文件…";
+"Couldn't import the EQ profile." = "无法导入均衡器描述文件。";
+"Remove" = "移除";
+"Rename" = "重新命名";
+"Rename…" = "重新命名…";
