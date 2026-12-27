@@ -18,6 +18,13 @@
 </p>
 <p align="center"><sub>Every output and input with its connection type and sample rate (click a rate to change it), and per-app volume, mute and output: here a DAW is sent to AirPods Max and Safari is muted. Sample devices shown.</sub></p>
 
+<p align="center">
+  <img src="docs/images/panel-light-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Light Mode">
+  &nbsp;&nbsp;
+  <img src="docs/images/panel-dark-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Dark Mode">
+</p>
+<p align="center"><sub>Want it smaller? Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
+
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -84,14 +91,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - Speaks English, Spanish, German, French, Japanese, Simplified Chinese and Brazilian Portuguese, following your Mac's language.
 - **One-click updates**: a quiet daily check puts a blue dot on the gear when a new version is out. See what's new right in OpenAux, click **Install Update**, and it updates itself and reopens. It never installs anything without asking.
 
-### More screenshots
-
-<p align="center">
-  <img src="docs/images/panel-light-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Light Mode">
-  &nbsp;&nbsp;
-  <img src="docs/images/panel-dark-collapsed.jpg" width="380" alt="OpenAux with every section collapsed, Dark Mode">
-</p>
-<p align="center"><sub>Collapse any section you don't need. A collapsed Output or Input still shows the device in use.</sub></p>
+### Settings
 
 <p align="center">
   <img src="docs/images/settings-devices.png" width="440" alt="OpenAux Settings window, Devices tab">
