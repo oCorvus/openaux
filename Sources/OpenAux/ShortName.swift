@@ -13,7 +13,7 @@ enum ShortName {
 
     /// Cuts between whole characters only (a Swift Character is a complete emoji or composed letter).
     static func shorten(_ name: String, to limit: CGFloat = line) -> String {
-        guard width(name) > limit else { return name }
+        guard width(name) > limit * 1.2 else { return name } // losing only a few letters looks odd
         let characters = Array(name)
         // Keeps this many characters in all, half of them at each end.
         func cut(_ count: Int) -> String {

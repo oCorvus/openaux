@@ -235,7 +235,7 @@ do { // Saved profiles
           && FileManager.default.fileExists(atPath: folder.appending(path: "a/Device Effects (unreadable).json").path), "a damaged file is put aside, not lost")
 }
 do { // Short names in menus
-    for name in ["MacBook Pro Microphone", "MacBook Pro Speakers", "Alexandra Morgan's AirPods", "Jordan Taylor’s AirPods Pro", "ヘッドフォン", ""] {
+    for name in ["MacBook Pro Microphone", "MacBook Pro Speakers", "Alexandra Morgan's AirPods", "Jordan Taylor’s AirPods Pro", "Alexandra Montgomery’s AirPods", "ヘッドフォン", ""] {
         check(ShortName.shorten(name) == name, "stays whole: \(name) (\(Int(ShortName.width(name))) pt)")
     }
     for name in ["Logitech G PRO X 2 LIGHTSPEED Wireless Gaming Headset", "ロジクール ワイヤレス ゲーミング ヘッドセット プロ エックス ツー",
