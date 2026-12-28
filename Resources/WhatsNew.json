@@ -1,4 +1,76 @@
 {
+  "0.5.1": {
+    "en": [
+      {
+        "title": "Find an EQ for your headphones",
+        "text": "A short guide in Settings, under Advanced, shows how to get one. We recommend autoeq.app, a great free website, and files from other places work too."
+      },
+      {
+        "title": "Make your own EQ",
+        "text": "The user manual shows how to write one, with an example to start from."
+      }
+    ],
+    "de": [
+      {
+        "title": "Finde einen EQ für deine Kopfhörer",
+        "text": "Eine kurze Anleitung in den Einstellungen unter „Erweitert“ zeigt, wie du einen bekommst. Wir empfehlen autoeq.app, eine tolle kostenlose Website. Dateien aus anderen Quellen gehen auch."
+      },
+      {
+        "title": "Schreibe deinen eigenen EQ",
+        "text": "Das Benutzerhandbuch zeigt, wie es geht, mit einem Beispiel für den Anfang."
+      }
+    ],
+    "es": [
+      {
+        "title": "Encuentra un ecualizador para tus auriculares",
+        "text": "Una breve guía en Ajustes, en Avanzado, explica cómo conseguirlo. Recomendamos autoeq.app, un sitio web gratuito estupendo, y también sirven archivos de otros sitios."
+      },
+      {
+        "title": "Crea tu propio ecualizador",
+        "text": "El manual de usuario explica cómo escribirlo, con un ejemplo para empezar."
+      }
+    ],
+    "fr": [
+      {
+        "title": "Trouvez un égaliseur pour votre casque",
+        "text": "Un petit guide dans Réglages, sous Avancé, explique comment en obtenir un. Nous recommandons autoeq.app, un excellent site gratuit ; les fichiers d’autres sources conviennent aussi."
+      },
+      {
+        "title": "Créez votre propre égaliseur",
+        "text": "Le manuel d’utilisation explique comment l’écrire, avec un exemple pour commencer."
+      }
+    ],
+    "ja": [
+      {
+        "title": "ヘッドフォン用のEQを探す",
+        "text": "「設定」の「詳細」にある短いガイドで、入手方法を確認できます。おすすめは無料のすばらしいサイトautoeq.appですが、ほかで入手したファイルも使えます。"
+      },
+      {
+        "title": "自分でEQを作る",
+        "text": "ユーザマニュアルで、書き方を例とともに説明しています。"
+      }
+    ],
+    "pt-BR": [
+      {
+        "title": "Encontre um equalizador para seus fones",
+        "text": "Um guia curto em Ajustes, em Avançado, mostra como obter um. Recomendamos o autoeq.app, um ótimo site gratuito, e arquivos de outros lugares também funcionam."
+      },
+      {
+        "title": "Crie seu próprio equalizador",
+        "text": "O manual do usuário mostra como escrever um, com um exemplo para começar."
+      }
+    ],
+    "zh-Hans": [
+      {
+        "title": "为你的耳机找到均衡器",
+        "text": "“设置”的“高级”中有一份简短指南，介绍如何获取。我们推荐很棒的免费网站 autoeq.app，其他来源的文件也可以使用。"
+      },
+      {
+        "title": "编写自己的均衡器",
+        "text": "用户手册介绍了编写方法，并附有可直接参考的示例。"
+      }
+    ]
+  },
   "0.5.0": {
     "en": [
       {
