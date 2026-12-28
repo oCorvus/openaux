@@ -160,6 +160,13 @@
 "Volume is at zero" = "O volume está em zero";
 "Import Profile…" = "Importar Perfil…";
 "Couldn't import the EQ profile." = "Não foi possível importar o perfil de equalização.";
+"How to get an EQ" = "Como obter um equalizador";
+"Need an EQ for your headphones?" = "Precisa de um equalizador para seus fones?";
+"Look for them on %@." = "Procure-os em %@.";
+"Open %@ and pick your headphones at the top of the page." = "Abra %@ e escolha seus fones na parte superior da página.";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones." = "Em **Select equalizer app**, escolha **EqualizerAPO ParametricEq**. Defina **Sample rate** como 48000, que serve para a maioria dos fones.";
+"Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "Clique na seta de download abaixo da tabela. Depois, clique em **Importar…** ao lado dos seus fones nesta janela e escolha o arquivo.";
+"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.app é um site gratuito que não faz parte do %@. O manual do usuário mostra como escrever seu próprio equalizador.";
 "Remove" = "Remover";
 "Rename" = "Renomear";
 "Rename…" = "Renomear…";

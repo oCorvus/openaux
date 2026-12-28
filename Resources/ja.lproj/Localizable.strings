@@ -160,6 +160,13 @@
 "Volume is at zero" = "音量がゼロです";
 "Import Profile…" = "プロファイルを読み込む…";
 "Couldn't import the EQ profile." = "EQプロファイルを読み込めませんでした。";
+"How to get an EQ" = "EQの入手方法";
+"Need an EQ for your headphones?" = "ヘッドフォン用のEQが必要ですか？";
+"Look for them on %@." = "%@で探せます。";
+"Open %@ and pick your headphones at the top of the page." = "%@を開き、ページの一番上でお使いのヘッドフォンを選びます。";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones." = "**Select equalizer app**で**EqualizerAPO ParametricEq**を選びます。**Sample rate**は、ほとんどのヘッドフォンに合う48000にします。";
+"Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "表の下にあるダウンロードの矢印をクリックします。次に、このウインドウでヘッドフォンの横にある**読み込む…**をクリックし、ファイルを選びます。";
+"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.appは無料のWebサイトで、%@の一部ではありません。自分でEQを書く方法はユーザマニュアルで説明しています。";
 "Remove" = "削除";
 "Rename" = "名称変更";
 "Rename…" = "名称変更…";

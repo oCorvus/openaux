@@ -251,16 +251,31 @@
     <div class="text">
       <h3>Einen EQ hinzufügen</h3>
       <ol>
-        <li>Besorge dir eine Datei <b>ParametricEQ.txt</b> für deine Kopfhörer. Mehrere kostenlose Sammlungen von Kopfhörer-EQs im Internet bieten dieses Format an, das auch Equalizer APO nutzt.</li>
+        <li>Öffne <a href="https://autoeq.app">autoeq.app</a> und wähle oben auf der Seite deine Kopfhörer aus. Das ist eine kostenlose Website, die nicht zu OpenAux gehört.</li>
+        <li>Wähle unter <b>Select equalizer app</b> die Option <b>EqualizerAPO ParametricEq</b>. Stelle <b>Sample rate</b> auf 48000, das passt für die meisten Kopfhörer. Klicke dann auf den Download-Pfeil unter der Tabelle.</li>
         <li>Klicke in „Einstellungen“ › „Erweitert“ neben deinen Kopfhörern auf <b>Importieren …</b> und wähle die Datei aus. Du kannst auch mehrere auf einmal auswählen.</li>
         <li>Klicke unten im Menü auf <b>EQ</b>, um ihn einzuschalten.</li>
       </ol>
-      <p>OpenAux behält eine eigene Kopie, du kannst die Datei danach also löschen.</p>
+      <p>OpenAux behält eine eigene Kopie, du kannst die Datei danach also löschen. <b>ParametricEQ.txt</b>-Dateien aus anderen Quellen funktionieren auch.</p>
       <h3>Zwischen EQs wechseln</h3>
       <p>Klicke auf den Pfeil neben <b>EQ</b> und wähle einen aus. Das schaltet EQ auch ein. <b>Profil importieren …</b> in derselben Liste fügt einen weiteren hinzu und verwendet ihn sofort.</p>
     </div>
     <img class="pic w330" src="img/de/eq.jpg" alt="">
   </div>
+  <div class="keep">
+  <h3>Einen eigenen EQ schreiben</h3>
+  <p>Ein EQ ist eine reine Textdatei, du kannst ihn also in TextEdit schreiben. Wähle zuerst <b>Format › In reinen Text umwandeln</b> und gib der Datei einen Namen, der auf <b>.txt</b> endet. Dieses Beispiel verstärkt den Bass und macht obere Mitten und Höhen weicher:</p>
+  <pre>Preamp: -4 dB
+Filter 1: ON LSC Fc 100 Hz Gain 4 dB Q 0.7
+Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
+Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
+  </div>
+  <ul>
+    <li><b>Preamp</b> senkt alles ab, um Platz für Anhebungen zu schaffen. Nimm deine größte Anhebung mit einem Minus davor. Reicht das nicht, senkt OpenAux weiter ab, damit nichts verzerrt.</li>
+    <li><b>LSC</b> ändert den Bass unterhalb einer Frequenz, <b>HSC</b> die Höhen darüber und <b>PK</b> den Bereich um sie herum.</li>
+    <li><b>Fc</b> ist die Frequenz, <b>Gain</b> gibt an, wie viel lauter oder leiser, und <b>Q</b>, wie schmal die Änderung ist. Ein höherer Q-Wert ist schmaler.</li>
+  </ul>
+  <p>Du kannst bis zu 64 Filter hinzufügen, einen pro Zeile. Wenn OpenAux eine Zeile nicht lesen kann, sagt es dir, welche.</p>
   <h3>Umbenennen und entfernen</h3>
   <p>Klicke in „Einstellungen“ › „Erweitert“ auf die runde Taste mit den drei Punkten neben einem EQ und dann auf <b>Umbenennen …</b> oder <b>Entfernen</b>. Entfernst du den verwendeten, wird EQ für dieses Gerät ausgeschaltet.</p>
   <h3>Ausschalten</h3>

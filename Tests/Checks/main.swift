@@ -35,6 +35,11 @@ do { // Reading files
     check(windows.bands == p.bands, "Windows line endings and byte order mark")
     let odd = try EQProfile(name: "c", text: "# note\n\nfilter: on peq fc 1,000.5 hz gain -3,5 db q 1\nFilter 2: ON NONE\nFilter 3: ON LS Fc 80 Hz Gain 2 dB")
     check(odd.bands.count == 2 && odd.bands[0].frequency == 1000.5 && odd.bands[0].gain == -3.5, "comments, lower case, commas, NONE, shelf without Q")
+    // The manual's example, and lines as autoeq.app writes them for "EqualizerAPO ParametricEq".
+    let example = try EQProfile(name: "d", text: "Preamp: -4 dB\nFilter 1: ON LSC Fc 100 Hz Gain 4 dB Q 0.7\nFilter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4\nFilter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7")
+    check(example.preamp == -4 && example.bands.map(\.kind) == [.lowShelf, .peak, .highShelf], "the manual's example")
+    let site = try EQProfile(name: "e", text: "Preamp: -5.34 dB\nFilter 1: ON LSC Fc 105.0 Hz Gain -2.9 dB Q 0.70\nFilter 2: ON PK Fc 92.5 Hz Gain 0.6 dB Q 1.05\nFilter 3: ON HSC Fc 10000.0 Hz Gain -0.9 dB Q 0.70\n")
+    check(site.preamp == -5.34 && site.bands.count == 3, "a file from autoeq.app")
     check(error("") == .noFilters && error("Preamp: -3 dB") == .noFilters, "no filters")
     check(error("Preamp: -3 dB\r\nhello\r\n") == .badLine(2), "names the bad line")
     check(error("Filter 1: ON LPQ Fc 100 Hz Q 0.7") == .unsupported("LPQ", 1), "unsupported type")

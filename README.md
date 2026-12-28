@@ -93,7 +93,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - Your choices are remembered and come back when the app opens again.
 
 **Headphone EQ and mono** (optional; add the buttons in Settings › Advanced)
-- **EQ**: import measured headphone profiles (ParametricEQ.txt files, the format of Equalizer APO). Save several for each device and switch between them in the menu.
+- **EQ**: import measured headphone profiles (ParametricEQ.txt files, for example from [autoeq.app](https://autoeq.app)). A short guide is in Settings › Advanced. Save several for each device and switch between them in the menu.
 - **Mono**: plays the same sound on both sides, for example to check a mix.
 - Each output remembers its own EQ and mono. They change only what you hear, not files you export from a DAW, and add about 0.02 seconds of delay while they're on.
 

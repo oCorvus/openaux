@@ -251,16 +251,31 @@
     <div class="text">
       <h3>Ajouter un égaliseur</h3>
       <ol>
-        <li>Procurez-vous un fichier <b>ParametricEQ.txt</b> pour votre casque. Plusieurs collections gratuites d’égaliseurs pour casque en ligne proposent ce format, également utilisé par Equalizer APO.</li>
+        <li>Ouvrez <a href="https://autoeq.app">autoeq.app</a> et choisissez votre casque en haut de la page. C’est un site gratuit qui ne fait pas partie d’OpenAux.</li>
+        <li>Sous <b>Select equalizer app</b>, choisissez <b>EqualizerAPO ParametricEq</b>. Réglez <b>Sample rate</b> sur 48000, ce qui convient à la plupart des casques. Cliquez ensuite sur la flèche de téléchargement sous le tableau.</li>
         <li>Dans Réglages › Avancé, cliquez sur <b>Importer…</b> à côté de votre casque et choisissez le fichier. Vous pouvez en choisir plusieurs à la fois.</li>
         <li>Cliquez sur <b>EQ</b> en bas du menu pour l’activer.</li>
       </ol>
-      <p>OpenAux garde sa propre copie : vous pouvez ensuite supprimer le fichier.</p>
+      <p>OpenAux garde sa propre copie : vous pouvez ensuite supprimer le fichier. Les fichiers <b>ParametricEQ.txt</b> provenant d’ailleurs fonctionnent aussi.</p>
       <h3>Passer d’un égaliseur à l’autre</h3>
       <p>Cliquez sur la flèche à côté de <b>EQ</b> et choisissez-en un. Cela active aussi EQ. Dans la même liste, <b>Importer un profil…</b> en ajoute un autre et l’utilise aussitôt.</p>
     </div>
     <img class="pic w330" src="img/fr/eq.jpg" alt="">
   </div>
+  <div class="keep">
+  <h3>Créer votre propre égaliseur</h3>
+  <p>Un égaliseur est un fichier de texte brut : vous pouvez l’écrire dans TextEdit. Choisissez d’abord <b>Format › Convertir au format Texte</b> et donnez au fichier un nom se terminant par <b>.txt</b>. Cet exemple renforce les graves et adoucit les hauts médiums et les aigus :</p>
+  <pre>Preamp: -4 dB
+Filter 1: ON LSC Fc 100 Hz Gain 4 dB Q 0.7
+Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
+Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
+  </div>
+  <ul>
+    <li><b>Preamp</b> baisse l’ensemble pour laisser de la place aux augmentations. Indiquez votre plus forte augmentation précédée d’un signe moins. Si cela ne suffit pas, OpenAux baisse davantage pour éviter toute distorsion.</li>
+    <li><b>LSC</b> modifie les graves sous une fréquence, <b>HSC</b> les aigus au-dessus et <b>PK</b> la zone autour.</li>
+    <li><b>Fc</b> est la fréquence, <b>Gain</b> l’augmentation ou la baisse du volume, et <b>Q</b> l’étroitesse du changement. Plus Q est élevé, plus la zone est étroite.</li>
+  </ul>
+  <p>Ajoutez jusqu’à 64 filtres, un par ligne. Si OpenAux ne peut pas lire une ligne, il vous indique laquelle.</p>
   <h3>Renommer et supprimer</h3>
   <p>Dans Réglages › Avancé, cliquez sur le bouton rond à trois points à côté d’un égaliseur, puis sur <b>Renommer…</b> ou <b>Supprimer</b>. Si vous supprimez celui qui est utilisé, EQ se désactive pour cet appareil.</p>
   <h3>Les désactiver</h3>

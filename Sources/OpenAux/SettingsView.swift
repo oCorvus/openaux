@@ -209,6 +209,7 @@ private struct AdvancedSettings: View {
     @State private var problem: (uid: String, text: String)?
     @State private var renaming: (uid: String, id: UUID)?
     @State private var newName = ""
+    @State private var showsGuide = false
 
     private struct Output: Identifiable { let id, name: String }
 
@@ -225,7 +226,16 @@ private struct AdvancedSettings: View {
             SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
             SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
         }
-        let outputs = outputs
+        Section(L("EQ profiles")) {
+            LabeledContent {
+                HelpLink { showsGuide = true }
+                    .accessibilityLabel(L("How to get an EQ"))
+                    .popover(isPresented: $showsGuide, arrowEdge: .trailing) { EQGuide() }
+            } label: {
+                Text(L("Need an EQ for your headphones?"))
+                Text(LocalizedStringKey(L("Look for them on %@.", EQGuide.link)))
+            }
+        }
         ForEach(outputs) { output in
             Section {
                 LabeledContent {
@@ -240,8 +250,6 @@ private struct AdvancedSettings: View {
                     }
                 }
                 ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
-            } header: {
-                if output.id == outputs.first?.id { Text(L("EQ profiles")) }
             }
         }
         .alert(L("Rename profile"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -284,6 +292,37 @@ private struct AdvancedSettings: View {
             }
             problem = error.map { (output.id, $0.localizedDescription) }
         }
+    }
+}
+
+/// Where to get an EQ file and which kind to pick. The names in bold are the website's own, in English in every language.
+private struct EQGuide: View {
+    /// Not ours, so only suggested: a free site with measured EQs for thousands of headphones.
+    static let link = "[autoeq.app](https://autoeq.app)"
+
+    private var steps: [String] {
+        [L("Open %@ and pick your headphones at the top of the page.", Self.link),
+         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones."),
+         L("Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file.")]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("How to get an EQ")).font(.headline)
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 6, verticalSpacing: 8) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    GridRow {
+                        Text(verbatim: "\(index + 1).").monospacedDigit().foregroundStyle(.secondary)
+                        Text(LocalizedStringKey(step))
+                    }
+                }
+            }
+            Text(L("autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ.", AppInfo.name))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 300, alignment: .leading)
+        .padding(16)
     }
 }
 

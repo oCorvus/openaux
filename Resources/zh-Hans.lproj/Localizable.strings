@@ -160,6 +160,13 @@
 "Volume is at zero" = "音量为零";
 "Import Profile…" = "导入描述文件…";
 "Couldn't import the EQ profile." = "无法导入均衡器描述文件。";
+"How to get an EQ" = "如何获取均衡器";
+"Need an EQ for your headphones?" = "需要适合你耳机的均衡器？";
+"Look for them on %@." = "可在 %@ 上查找。";
+"Open %@ and pick your headphones at the top of the page." = "打开 %@，在页面顶部选择你的耳机。";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones." = "在 **Select equalizer app** 下选择 **EqualizerAPO ParametricEq**。将 **Sample rate** 设为 48000，适合大多数耳机。";
+"Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "点按表格下方的下载箭头。然后在此窗口中点按耳机旁的 **导入…** 并选择文件。";
+"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.app 是一个免费网站，不属于 %@。用户手册介绍了如何编写自己的均衡器。";
 "Remove" = "移除";
 "Rename" = "重新命名";
 "Rename…" = "重新命名…";
