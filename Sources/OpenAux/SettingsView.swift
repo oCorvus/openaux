@@ -302,7 +302,7 @@ private struct EQGuide: View {
 
     private var steps: [String] {
         [L("Open %@ and pick your headphones at the top of the page.", Self.link),
-         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones, and press Return."),
+         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return."),
          L("Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file.")]
     }
 
