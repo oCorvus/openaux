@@ -49,7 +49,7 @@
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/feature-eq.jpg" alt="Crossfeed and EQ under the output in use, with a list of saved EQ profiles">
-      <p><b>Correct your headphones, or listen in mono</b><br>Import a measured EQ profile for your headphones and switch it on and off from the menu. Optional: you add the buttons in Settings.</p>
+      <p><b>Correct your headphones, add crossfeed, or listen in mono</b><br>Import a measured EQ profile for your headphones, or make them sound more like speakers with crossfeed. Optional: you add them to the menu in Settings.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/feature-output.jpg" alt="An app's output menu: Set by the app, Follow main output, and every device">
