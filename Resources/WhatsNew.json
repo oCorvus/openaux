@@ -3,7 +3,7 @@
     "en": [
       {
         "title": "Crossfeed for headphones",
-        "text": "Puts some of each side into the other ear, as speakers do. Add the button in Settings, under Advanced, then pick a strength or make your own."
+        "text": "Puts some of each side into the other ear, as speakers do. Turn it on in Settings, under Advanced, then pick a strength or make your own."
       },
       {
         "title": "Find an EQ for your headphones",
@@ -17,7 +17,7 @@
     "de": [
       {
         "title": "Crossfeed für Kopfhörer",
-        "text": "Gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun. Füge die Taste in den Einstellungen unter „Erweitert“ hinzu und wähle dann eine Stärke oder erstelle deine eigene."
+        "text": "Gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun. Aktiviere es in den Einstellungen unter „Erweitert“ und wähle dann eine Stärke oder erstelle deine eigene."
       },
       {
         "title": "Finde einen EQ für deine Kopfhörer",
@@ -31,7 +31,7 @@
     "es": [
       {
         "title": "Crossfeed para auriculares",
-        "text": "Lleva parte de cada lado al otro oído, como hacen los altavoces. Añade el botón en Ajustes, en Avanzado, y elige una intensidad o crea la tuya."
+        "text": "Lleva parte de cada lado al otro oído, como hacen los altavoces. Actívalo en Ajustes, en Avanzado, y elige una intensidad o crea la tuya."
       },
       {
         "title": "Encuentra un ecualizador para tus auriculares",
@@ -45,7 +45,7 @@
     "fr": [
       {
         "title": "Crossfeed pour casque",
-        "text": "Envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes. Ajoutez le bouton dans Réglages, sous Avancé, puis choisissez une intensité ou créez la vôtre."
+        "text": "Envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes. Activez-le dans Réglages, sous Avancé, puis choisissez une intensité ou créez la vôtre."
       },
       {
         "title": "Trouvez un égaliseur pour votre casque",
@@ -59,7 +59,7 @@
     "ja": [
       {
         "title": "ヘッドフォン用クロスフィード",
-        "text": "スピーカーのように、左右の音の一部を反対側の耳にも送ります。「設定」の「詳細」でボタンを追加し、強さを選ぶか自分で作成できます。"
+        "text": "スピーカーのように、左右の音の一部を反対側の耳にも送ります。「設定」の「詳細」でオンにし、強さを選ぶか自分で作成できます。"
       },
       {
         "title": "ヘッドフォン用のEQを探す",
@@ -73,7 +73,7 @@
     "pt-BR": [
       {
         "title": "Crossfeed para fones",
-        "text": "Leva parte de cada lado para o outro ouvido, como fazem as caixas de som. Adicione o botão em Ajustes, em Avançado, e escolha uma intensidade ou crie a sua."
+        "text": "Leva parte de cada lado para o outro ouvido, como fazem as caixas de som. Ative-o em Ajustes, em Avançado, e escolha uma intensidade ou crie a sua."
       },
       {
         "title": "Encontre um equalizador para seus fones",
@@ -87,7 +87,7 @@
     "zh-Hans": [
       {
         "title": "耳机交叉馈送",
-        "text": "像扬声器那样，将每一侧的部分声音送到另一只耳朵。在“设置”的“高级”中添加按钮，然后选择强度或自行创建。"
+        "text": "像扬声器那样，将每一侧的部分声音送到另一只耳朵。在“设置”的“高级”中打开，然后选择强度或自行创建。"
       },
       {
         "title": "为你的耳机找到均衡器",
