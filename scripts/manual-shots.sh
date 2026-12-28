@@ -63,8 +63,9 @@ for lang in "${@:-en}"; do
   capture rate 880 --pinned -click 335,172
   capture output 560 --apps-only -click 349,251
   capture eq 341 --collapsed --effects -click $arrow,288
+  capture crossfeed 341 --collapsed --effects --crossfeed -click $strength
   for tab in general devices advanced about; do
-    extra=(); [ $tab = advanced ] && extra=(--effects); [ $tab = about ] && extra=(--notes)
+    extra=(); [ $tab = advanced ] && extra=(--effects --crossfeed); [ $tab = about ] && extra=(--notes)
     capture "settings-$tab" 0 --settings $tab --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)" ${extra[@]+"${extra[@]}"}
   done
 
@@ -85,6 +86,7 @@ for lang in "${@:-en}"; do
   crop boost boost           70 578 300 134
   crop buttons plain         70 836 300  38
   crop eq eq                 60 266 $list 194
+  crop crossfeed crossfeed   60 266 $list 220
   crop settings-general settings-general
   crop settings-devices settings-devices
   crop settings-advanced settings-advanced 0 0 439 $advanced

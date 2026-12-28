@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps : volume, silence et sortie</a></li>
     <li><span>7</span><a href="#s7">Travailler avec une STAN (DAW)</a></li>
     <li><span>8</span><a href="#s8">Réglages et priorité des appareils</a></li>
-    <li><span>9</span><a href="#s9">Avancé : mono et égaliseur pour casque</a></li>
+    <li><span>9</span><a href="#s9">Avancé : mono, crossfeed et égaliseur pour casque</a></li>
     <li><span>10</span><a href="#s10">Outils et mises à jour</a></li>
     <li><span>11</span><a href="#s11">Dépannage</a></li>
     <li><span>12</span><a href="#s12">Confidentialité, désinstallation et licence</a></li>
@@ -41,7 +41,7 @@
     <li>Récupérer sur votre Mac, en un clic, des AirPods ou d’autres appareils Bluetooth connectés à votre téléphone.</li>
     <li>Régler le volume de chaque app (jusqu’à 200 %), couper son audio ou l’envoyer vers un autre appareil.</li>
     <li>Écouter votre STAN (app de musique et d’enregistrement) sur n’importe quel appareil, même des AirPods, et en changer pendant que vous travaillez.</li>
-    <li>Écouter n’importe quel appareil en mono, ou corriger votre casque avec un égaliseur enregistré.</li>
+    <li>Écouter n’importe quel appareil en mono, rapprocher le son d’un casque de celui d’enceintes avec le crossfeed, ou le corriger avec un égaliseur enregistré.</li>
     <li>Résoudre la plupart des problèmes d’absence de son sans redémarrer votre Mac.</li>
   </ul>
   <p class="ai-note">Ce guide et les textes de l’app ont été traduits par IA et peuvent contenir des erreurs. En cas de doute, consultez la version anglaise.</p>
@@ -54,7 +54,7 @@
     <li>Téléchargez <b>OpenAux.zip</b> depuis la page Releases du projet sur GitHub, puis double-cliquez dessus pour le décompresser.</li>
     <li>Faites glisser <b>OpenAux</b> dans le dossier <b>Applications</b>, puis ouvrez-la.</li>
     <li>macOS la bloque la première fois, car OpenAux n’est pas inscrite au programme payant pour développeurs d’Apple. Cliquez sur <b>Terminé</b>. Ouvrez ensuite <b>Réglages Système › Confidentialité et sécurité</b>, faites défiler vers le bas, cliquez sur <b>Ouvrir quand même</b> et saisissez votre mot de passe. Vous n’aurez à le faire qu’une fois.</li>
-    <li>La première fois que vous modifiez le volume ou la sortie d’une app, ou que vous activez Mono ou EQ, macOS demande si OpenAux peut enregistrer l’audio de votre système. Cliquez sur <b>Autoriser</b>. OpenAux en a besoin pour régler ou rediriger le son des apps. Votre audio n’est jamais conservé ni envoyé où que ce soit.</li>
+    <li>La première fois que vous modifiez le volume ou la sortie d’une app, ou que vous activez Mono, le crossfeed ou EQ, macOS demande si OpenAux peut enregistrer l’audio de votre système. Cliquez sur <b>Autoriser</b>. OpenAux en a besoin pour régler ou rediriger le son des apps. Votre audio n’est jamais conservé ni envoyé où que ce soit.</li>
   </ol>
   <div class="tip"><b>Astuce.</b> Activez <b>Ouvrir avec la session</b> dans les Réglages d’OpenAux pour l’avoir toujours sous la main.</div>
   <div class="tip"><b>L’icône n’apparaît pas ?</b> Quand la barre des menus est pleine, macOS masque certaines icônes. Ouvrez de nouveau OpenAux depuis le dossier Applications : les mêmes commandes s’affichent dans une fenêtre.</div>
@@ -228,18 +228,19 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Avancé : mono et égaliseur pour casque</h2>
-  <p class="lede">Deux fonctions en plus pour vérifier un mixage et corriger un casque. Elles sont désactivées tant que vous ne les ajoutez pas : la plupart des gens ne les voient jamais.</p>
+  <h2 id="s9"><span class="num">9</span>Avancé : mono, crossfeed et égaliseur pour casque</h2>
+  <p class="lede">Trois fonctions en plus pour vérifier un mixage et travailler au casque. Elles sont désactivées tant que vous ne les ajoutez pas : la plupart des gens ne les voient jamais.</p>
   <div class="row keep">
     <div class="text">
       <h3>Ajouter les boutons</h3>
-      <p>Cliquez sur la roue dentée, choisissez <b>Avancé</b> et activez <b>Bouton Mono</b>, <b>Bouton EQ</b> ou les deux. Cela ajoute seulement les boutons en bas du menu. Le son change quand vous cliquez dessus à cet endroit.</p>
-      <p>Le bouton EQ apparaît dès que l’appareil utilisé a au moins un égaliseur enregistré.</p>
+      <p>Cliquez sur la roue dentée, choisissez <b>Avancé</b> et activez <b>Bouton Mono</b>, <b>Bouton Crossfeed</b>, <b>Bouton EQ</b> ou tous. Cela ajoute seulement les boutons en bas du menu. Le son change quand vous cliquez dessus à cet endroit.</p>
+      <p>Le bouton EQ apparaît dès que l’appareil utilisé a au moins un égaliseur enregistré. Le bouton Crossfeed, un casque avec deux flèches, est masqué pour les haut-parleurs du Mac, les écrans et AirPlay.</p>
       <img class="pic w300" src="img/fr/buttons.jpg" alt="">
       <div class="caption">EQ est activé, Mono est désactivé</div>
       <h3>Ce qu’ils font</h3>
       <ul>
         <li><b>Mono</b> lit ensemble les canaux gauche et droit, à l’identique des deux côtés. Utilisez-le pour entendre un mixage comme sur un seul haut-parleur.</li>
+        <li><b>Crossfeed</b> envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes.</li>
         <li><b>EQ</b> applique une correction enregistrée, par exemple pour que votre casque ait un son plus neutre.</li>
       </ul>
     </div>
@@ -247,6 +248,22 @@
   </div>
   <h3>Chaque appareil a les siens</h3>
   <p>Les boutons agissent sur l’appareil utilisé, et OpenAux retient le réglage de chacun. Un égaliseur pour votre casque n’est jamais appliqué à vos haut-parleurs. Tout ce qui est lu sur l’appareil y passe, y compris votre STAN.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Crossfeed</h3>
+      <p>Avec des enceintes, chaque oreille entend les deux côtés. Avec un casque, chaque oreille n’entend que le sien. Le crossfeed renvoie une partie de chaque côté vers l’autre oreille : moins fort, surtout les graves et les bas médiums, et environ un quart de milliseconde plus tard, comme depuis une enceinte. Aucune réverbération ni son de pièce n’est ajouté.</p>
+      <p>Cliquez sur le casque pour l’activer ou le désactiver. Cliquez sur la flèche à côté pour choisir une intensité. Cela active aussi le crossfeed.</p>
+    </div>
+    <img class="pic w300" src="img/fr/crossfeed.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Léger</b> (650 Hz, 9,5 dB) est proche du crossfeed de Jan Meier.</li>
+    <li><b>Moyen</b> (700 Hz, 6 dB) est proche de celui de Chu Moy.</li>
+    <li><b>Fort</b> (700 Hz, 4,5 dB) est proche d’enceintes placées à 30° de chaque côté, à 3 mètres.</li>
+  </ul>
+  <p>Tous trois utilisent la méthode de Bauer, appelée bs2b. Le premier nombre est la fréquence de coupure : au-dessus, le son passe de moins en moins. Le second indique de combien le son croisé est plus faible que le son direct dans les graves ; un nombre plus petit est donc plus fort. Le son au centre perd 1 à 2 dB d’aigus.</p>
+  <p>Pour créer le vôtre, choisissez <b>Ajouter le vôtre…</b> dans la même liste ou dans Réglages › Avancé. Réglez la fréquence de coupure et le niveau : vous entendez le changement en faisant glisser. Vos propres crossfeeds sont disponibles pour tous les appareils.</p>
+  <p>Tant que Mono est activé, le crossfeed est en pause, car les deux côtés sont identiques. Si votre DAC ou ampli casque a son propre crossfeed, n’en utilisez qu’un, et désactivez l’audio spatial dans le centre de contrôle.</p>
   <h3>Ajouter un égaliseur</h3>
   <p>OpenAux peut utiliser des fichiers <b>ParametricEQ.txt</b> de toute provenance. Nous recommandons <a href="https://autoeq.app">autoeq.app</a>, une excellente ressource gratuite. Pour en obtenir un sur autoeq.app :</p>
   <ol>
@@ -280,12 +297,12 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Renommer et supprimer</h3>
   <p>Dans Réglages › Avancé, cliquez sur le bouton rond à trois points à côté d’un égaliseur, puis sur <b>Renommer…</b> ou <b>Supprimer</b>. Si vous supprimez celui qui est utilisé, EQ se désactive pour cet appareil.</p>
   <h3>Les désactiver</h3>
-  <p>Cliquez de nouveau sur <b>Mono</b> ou <b>EQ</b>. Pour retirer les boutons, désactivez-les dans Réglages › Avancé. Leur effet s’arrête alors aussi, et vos égaliseurs enregistrés sont conservés.</p>
-  <div class="tip"><b>Vos enregistrements ne changent pas.</b> Mono et EQ ne modifient que ce que vous entendez. Les fichiers que vous exportez depuis votre STAN restent identiques.</div>
-  <div class="tip warn"><b>Bon à savoir.</b> Quand Mono ou EQ est activé, le son arrive un peu plus tard, d’environ deux centièmes de seconde. Vous ne le remarquerez pas en écoutant ou en mixant. Désactivez les deux quand vous jouez ou chantez avec votre STAN pendant un enregistrement.</div>
+  <p>Cliquez de nouveau sur le bouton. Pour retirer les boutons, désactivez-les dans Réglages › Avancé. Leur effet s’arrête alors aussi, et vos égaliseurs et crossfeeds enregistrés sont conservés.</p>
+  <div class="tip"><b>Vos enregistrements ne changent pas.</b> Mono, le crossfeed et EQ ne modifient que ce que vous entendez. Les fichiers que vous exportez depuis votre STAN restent identiques.</div>
+  <div class="tip warn"><b>Bon à savoir.</b> Quand Mono, le crossfeed ou EQ est activé, le son arrive un peu plus tard, d’environ deux centièmes de seconde. Vous ne le remarquerez pas en écoutant ou en mixant. Désactivez-les quand vous jouez ou chantez avec votre STAN pendant un enregistrement.</div>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s10"><span class="num">10</span>Outils et mises à jour</h2>
   <div class="row">
     <div class="text">
@@ -310,7 +327,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Regardez le bouton de sortie de l’app pour voir où va son audio. Si elle utilise un autre appareil, le volume de celui-ci se trouve sous les apps. Augmentez-le s’il indique <b>Le volume est à zéro</b>, ou cliquez sur le haut-parleur s’il indique <b>Son coupé</b>. Un symbole rouge sur l’icône de l’app signifie que le son de l’app elle-même est coupé.</p>
   <h3>Le curseur de volume du haut est gris</h3>
   <p>Certains appareils, dont de nombreux moniteurs, ne laissent pas le Mac régler leur volume. Utilisez les commandes de l’appareil ou les curseurs de la section Apps.</p>
-  <h3>Le volume ou la sortie d’une app ne change pas, ou Mono et EQ ne s’activent pas</h3>
+  <h3>Le volume ou la sortie d’une app ne change pas, ou Mono, le crossfeed et EQ ne s’activent pas</h3>
   <p>Ouvrez <b>Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système</b> et vérifiez qu’OpenAux est autorisée.</p>
   <h3>Le bouton EQ n’apparaît pas</h3>
   <p>Dans Réglages › Avancé, vérifiez que <b>Bouton EQ</b> est activé et que l’appareil utilisé a au moins un égaliseur enregistré.</p>

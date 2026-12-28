@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: Lautstärke, Stummschalten und Ausgabe</a></li>
     <li><span>7</span><a href="#s7">Mit einer DAW arbeiten</a></li>
     <li><span>8</span><a href="#s8">Einstellungen und Gerätepriorität</a></li>
-    <li><span>9</span><a href="#s9">Erweitert: Mono und Kopfhörer-EQ</a></li>
+    <li><span>9</span><a href="#s9">Erweitert: Mono, Crossfeed und Kopfhörer-EQ</a></li>
     <li><span>10</span><a href="#s10">Werkzeuge und Updates</a></li>
     <li><span>11</span><a href="#s11">Fehlerbehebung</a></li>
     <li><span>12</span><a href="#s12">Datenschutz, Deinstallation und Lizenz</a></li>
@@ -41,7 +41,7 @@
     <li>AirPods und andere Bluetooth-Geräte mit einem Klick vom Telefon zum Mac holen.</li>
     <li>Die Lautstärke jeder App einstellen (bis 200 %), sie stummschalten oder an ein anderes Gerät senden.</li>
     <li>Deine DAW (Musik- und Aufnahme-App) auf jedem Gerät hören, sogar auf AirPods, und während der Arbeit wechseln.</li>
-    <li>Jedes Gerät in Mono hören oder deine Kopfhörer mit einem gespeicherten EQ korrigieren.</li>
+    <li>Jedes Gerät in Mono hören, Kopfhörer mit Crossfeed mehr wie Lautsprecher klingen lassen oder sie mit einem gespeicherten EQ korrigieren.</li>
     <li>Die meisten „Kein Ton“-Probleme ohne Neustart des Mac beheben.</li>
   </ul>
   <p class="ai-note">Dieses Handbuch und die Texte der App wurden mit KI übersetzt und können Fehler enthalten. Im Zweifel gilt die englische Version.</p>
@@ -54,7 +54,7 @@
     <li>Lade <b>OpenAux.zip</b> von der Releases-Seite des Projekts auf GitHub und doppelklicke darauf, um die Datei zu entpacken.</li>
     <li>Ziehe <b>OpenAux</b> in den Ordner <b>Programme</b> und öffne es dort.</li>
     <li>macOS blockiert OpenAux beim ersten Mal, weil es nicht über Apples kostenpflichtiges Entwicklerprogramm registriert ist. Klicke auf <b>Fertig</b>. Öffne dann <b>Systemeinstellungen › Datenschutz &amp; Sicherheit</b>, scrolle nach unten, klicke auf <b>Dennoch öffnen</b> und gib dein Passwort ein. Das ist nur einmal nötig.</li>
-    <li>Wenn du zum ersten Mal Lautstärke oder Ausgabe einer App änderst oder Mono oder EQ einschaltest, fragt macOS, ob OpenAux dein Systemaudio aufnehmen darf. Klicke auf <b>Erlauben</b>. OpenAux braucht das, um den Ton einer App anzupassen oder umzuleiten. Dein Ton wird nie gespeichert oder irgendwohin gesendet.</li>
+    <li>Wenn du zum ersten Mal Lautstärke oder Ausgabe einer App änderst oder Mono, Crossfeed oder EQ einschaltest, fragt macOS, ob OpenAux dein Systemaudio aufnehmen darf. Klicke auf <b>Erlauben</b>. OpenAux braucht das, um den Ton einer App anzupassen oder umzuleiten. Dein Ton wird nie gespeichert oder irgendwohin gesendet.</li>
   </ol>
   <div class="tip"><b>Tipp.</b> Aktiviere <b>Bei der Anmeldung öffnen</b> in den Einstellungen von OpenAux, damit es immer bereit ist.</div>
   <div class="tip"><b>Kein Symbol zu sehen?</b> Wenn die Menüleiste voll ist, blendet macOS einige Symbole aus. Öffne OpenAux noch einmal aus dem Ordner „Programme“, dann erscheinen dieselben Regler in einem Fenster.</div>
@@ -228,18 +228,19 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Erweitert: Mono und Kopfhörer-EQ</h2>
-  <p class="lede">Zwei Extras, um einen Mix zu prüfen und Kopfhörer zu korrigieren. Sie sind aus, bis du sie hinzufügst. Die meisten sehen sie also nie.</p>
+  <h2 id="s9"><span class="num">9</span>Erweitert: Mono, Crossfeed und Kopfhörer-EQ</h2>
+  <p class="lede">Drei Extras, um einen Mix zu prüfen und mit Kopfhörern zu arbeiten. Sie sind aus, bis du sie hinzufügst. Die meisten sehen sie also nie.</p>
   <div class="row keep">
     <div class="text">
       <h3>Tasten hinzufügen</h3>
-      <p>Klicke auf das Zahnrad, wähle <b>Erweitert</b> und aktiviere <b>Mono-Taste</b>, <b>EQ-Taste</b> oder beide. Das fügt nur die Tasten unten im Menü hinzu. Der Ton ändert sich erst, wenn du dort darauf klickst.</p>
-      <p>Die EQ-Taste erscheint, sobald das verwendete Gerät mindestens einen gespeicherten EQ hat.</p>
+      <p>Klicke auf das Zahnrad, wähle <b>Erweitert</b> und aktiviere <b>Mono-Taste</b>, <b>Crossfeed-Taste</b>, <b>EQ-Taste</b> oder alle. Das fügt nur die Tasten unten im Menü hinzu. Der Ton ändert sich erst, wenn du dort darauf klickst.</p>
+      <p>Die EQ-Taste erscheint, sobald das verwendete Gerät mindestens einen gespeicherten EQ hat. Die Crossfeed-Taste, ein Kopfhörer mit zwei Pfeilen, ist bei den Lautsprechern des Mac, Bildschirmen und AirPlay ausgeblendet.</p>
       <img class="pic w300" src="img/de/buttons.jpg" alt="">
       <div class="caption">EQ ist an, Mono ist aus</div>
       <h3>Was sie bewirken</h3>
       <ul>
         <li><b>Mono</b> spielt den linken und rechten Kanal zusammen ab, auf beiden Seiten gleich. So hörst du, wie ein Mix auf einem einzelnen Lautsprecher klingt.</li>
+        <li><b>Crossfeed</b> gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun.</li>
         <li><b>EQ</b> wendet eine gespeicherte Korrektur an, zum Beispiel eine, mit der deine Kopfhörer neutraler klingen.</li>
       </ul>
     </div>
@@ -247,6 +248,22 @@
   </div>
   <h3>Jedes Gerät hat seine eigenen Einstellungen</h3>
   <p>Die Tasten ändern das Gerät, das du gerade verwendest, und OpenAux merkt sich die Einstellung für jedes Gerät. Ein EQ für deine Kopfhörer wird nie auf deinen Lautsprechern verwendet. Alles, was auf dem Gerät spielt, läuft hindurch, auch deine DAW.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Crossfeed</h3>
+      <p>Bei Lautsprechern hört jedes Ohr beide Seiten, bei Kopfhörern nur die eigene. Crossfeed gibt etwas von jeder Seite zurück auf das andere Ohr: leiser, vor allem Bässe und tiefe Mitten, und etwa eine Viertelmillisekunde später, wie von einem Lautsprecher. Hall oder Raumklang kommt nicht hinzu.</p>
+      <p>Klicke auf den Kopfhörer, um es ein- oder auszuschalten. Klicke auf den Pfeil daneben, um eine Stärke zu wählen. Das schaltet Crossfeed auch ein.</p>
+    </div>
+    <img class="pic w300" src="img/de/crossfeed.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Leicht</b> (650 Hz, 9,5 dB) ähnelt dem Crossfeed von Jan Meier.</li>
+    <li><b>Mittel</b> (700 Hz, 6 dB) ähnelt dem von Chu Moy.</li>
+    <li><b>Stark</b> (700 Hz, 4,5 dB) ähnelt Lautsprechern, die 30° zu jeder Seite in 3 Metern Entfernung stehen.</li>
+  </ul>
+  <p>Alle drei verwenden die Methode von Bauer, bekannt als bs2b. Die erste Zahl ist die Grenzfrequenz: Darüber geht immer weniger auf die andere Seite. Die zweite gibt an, wie viel leiser der übertragene Ton im Bass ist als der direkte. Eine kleinere Zahl ist also stärker. Ton in der Mitte verliert 1 bis 2 dB Höhen.</p>
+  <p>Für ein eigenes Crossfeed wähle <b>Eigenes hinzufügen …</b> in derselben Liste oder in „Einstellungen“ › „Erweitert“. Stelle Grenzfrequenz und Pegel ein, du hörst die Änderung beim Ziehen. Deine eigenen Crossfeeds stehen für jedes Gerät bereit.</p>
+  <p>Solange Mono an ist, pausiert Crossfeed, weil beide Seiten gleich sind. Hat dein DAC oder Kopfhörerverstärker ein eigenes Crossfeed, verwende nur eines davon, und schalte 3D-Audio im Kontrollzentrum aus.</p>
   <h3>Einen EQ hinzufügen</h3>
   <p>OpenAux kann <b>ParametricEQ.txt</b>-Dateien aus jeder Quelle verwenden. Wir empfehlen <a href="https://autoeq.app">autoeq.app</a>, ein tolles kostenloses Angebot. So geht es mit autoeq.app:</p>
   <ol>
@@ -280,12 +297,12 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Umbenennen und entfernen</h3>
   <p>Klicke in „Einstellungen“ › „Erweitert“ auf die runde Taste mit den drei Punkten neben einem EQ und dann auf <b>Umbenennen …</b> oder <b>Entfernen</b>. Entfernst du den verwendeten, geht EQ dort aus.</p>
   <h3>Ausschalten</h3>
-  <p>Klicke noch einmal auf <b>Mono</b> oder <b>EQ</b>. Um die Tasten wieder auszublenden, deaktiviere sie in „Einstellungen“ › „Erweitert“. Das beendet auch ihre Wirkung, deine gespeicherten EQs bleiben erhalten.</p>
-  <div class="tip"><b>Deine Aufnahmen bleiben unverändert.</b> Mono und EQ ändern nur, was du hörst. Dateien, die du aus deiner DAW exportierst, bleiben gleich.</div>
-  <div class="tip warn"><b>Gut zu wissen.</b> Solange Mono oder EQ an ist, kommt der Ton etwas später an, um etwa zwei Hundertstelsekunden. Beim Hören oder Mischen merkst du das nicht. Schalte beide aus, wenn du bei der Aufnahme zu deiner DAW spielst oder singst.</div>
+  <p>Klicke noch einmal auf die Taste. Um die Tasten wieder auszublenden, deaktiviere sie in „Einstellungen“ › „Erweitert“. Das beendet auch ihre Wirkung, deine gespeicherten EQs und Crossfeeds bleiben erhalten.</p>
+  <div class="tip"><b>Deine Aufnahmen bleiben unverändert.</b> Mono, Crossfeed und EQ ändern nur, was du hörst. Dateien, die du aus deiner DAW exportierst, bleiben gleich.</div>
+  <div class="tip warn"><b>Gut zu wissen.</b> Solange Mono, Crossfeed oder EQ an ist, kommt der Ton etwas später an, um etwa zwei Hundertstelsekunden. Beim Hören oder Mischen merkst du das nicht. Schalte alles aus, wenn du bei der Aufnahme zu deiner DAW spielst oder singst.</div>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s10"><span class="num">10</span>Werkzeuge und Updates</h2>
   <div class="row">
     <div class="text">
@@ -310,7 +327,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Sieh an der Ausgabetaste der App nach, wohin ihr Ton geht. Spielt sie auf einem anderen Gerät, steht dessen Lautstärke unter den Apps. Stelle es lauter, wenn dort <b>Lautstärke ist auf null</b> steht, oder klicke auf den Lautsprecher, wenn dort <b>Stummgeschaltet</b> steht. Ein rotes Zeichen am App-Symbol bedeutet, dass die App selbst stumm ist.</p>
   <h3>Der Lautstärkeregler ganz oben ist grau</h3>
   <p>Bei manchen Geräten, darunter vielen Monitoren, kann der Mac die Lautstärke nicht ändern. Verwende die Regler am Gerät oder die Regler unter Apps.</p>
-  <h3>Lautstärke oder Ausgabe einer App ändert sich nicht, oder Mono und EQ gehen nicht an</h3>
+  <h3>Lautstärke oder Ausgabe einer App ändert sich nicht, oder Mono, Crossfeed und EQ gehen nicht an</h3>
   <p>Öffne <b>Systemeinstellungen › Datenschutz &amp; Sicherheit › Aufnahme von Bildschirm &amp; Systemaudio</b> und prüfe, ob OpenAux erlaubt ist.</p>
   <h3>Die EQ-Taste fehlt</h3>
   <p>Prüfe in „Einstellungen“ › „Erweitert“, ob <b>EQ-Taste</b> aktiviert ist und das verwendete Gerät mindestens einen gespeicherten EQ hat.</p>

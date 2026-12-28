@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: volume, mute and output</a></li>
     <li><span>7</span><a href="#s7">Working with DAWs</a></li>
     <li><span>8</span><a href="#s8">Settings and device priority</a></li>
-    <li><span>9</span><a href="#s9">Advanced: Mono and headphone EQ</a></li>
+    <li><span>9</span><a href="#s9">Advanced: Mono, crossfeed and headphone EQ</a></li>
     <li><span>10</span><a href="#s10">Tools and updates</a></li>
     <li><span>11</span><a href="#s11">Troubleshooting</a></li>
     <li><span>12</span><a href="#s12">Privacy, uninstalling and license</a></li>
@@ -41,7 +41,7 @@
     <li>Bring AirPods and other Bluetooth devices over from your phone with one click.</li>
     <li>Set each app's volume (up to 200%), mute it, or send it to a different device.</li>
     <li>Listen to your DAW (music and recording app) on any device, even AirPods, and switch while you work.</li>
-    <li>Play any device in mono, or correct your headphones with a saved EQ.</li>
+    <li>Play any device in mono, make headphones sound more like speakers with crossfeed, or correct them with a saved EQ.</li>
     <li>Fix most "no sound" problems without restarting your Mac.</li>
   </ul>
 </section>
@@ -53,7 +53,7 @@
     <li>Download <b>OpenAux.zip</b> from the project's Releases page on GitHub, then double-click it to unzip it.</li>
     <li>Drag <b>OpenAux</b> into your <b>Applications</b> folder, then open it.</li>
     <li>macOS blocks it the first time, because OpenAux isn't registered with Apple's paid developer program. Click <b>Done</b>. Then open <b>System Settings › Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> and enter your password. You only do this once.</li>
-    <li>The first time you change an app's volume or output, or turn on Mono or EQ, macOS asks if OpenAux may record your system audio. Click <b>Allow</b>. OpenAux needs this to adjust or move an app's sound. It never saves your audio or sends it anywhere.</li>
+    <li>The first time you change an app's volume or output, or turn on Mono, crossfeed or EQ, macOS asks if OpenAux may record your system audio. Click <b>Allow</b>. OpenAux needs this to adjust or move an app's sound. It never saves your audio or sends it anywhere.</li>
   </ol>
   <div class="tip"><b>Tip.</b> Turn on <b>Open at login</b> in OpenAux's Settings so it's always ready.</div>
   <div class="tip"><b>Can't see the icon?</b> When the menu bar is full, macOS hides some icons. Open OpenAux again from your Applications folder, and the same controls appear in a window.</div>
@@ -227,18 +227,19 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Advanced: Mono and headphone EQ</h2>
-  <p class="lede">Two extras for checking a mix and correcting headphones. They're off until you add them, so most people never see them.</p>
+  <h2 id="s9"><span class="num">9</span>Advanced: Mono, crossfeed and headphone EQ</h2>
+  <p class="lede">Three extras for checking a mix and for working on headphones. They're off until you add them, so most people never see them.</p>
   <div class="row keep">
     <div class="text">
       <h3>Adding the buttons</h3>
-      <p>Click the gear, choose <b>Advanced</b>, and turn on <b>Mono button</b>, <b>EQ button</b> or both. This only adds the buttons to the bottom of the menu. The sound changes when you click them there.</p>
-      <p>The EQ button appears once the device you're using has at least one saved EQ.</p>
+      <p>Click the gear, choose <b>Advanced</b>, and turn on <b>Mono button</b>, <b>Crossfeed button</b>, <b>EQ button</b> or all of them. This only adds the buttons to the bottom of the menu. The sound changes when you click them there.</p>
+      <p>The EQ button appears once the device you're using has at least one saved EQ. The Crossfeed button, a pair of headphones with two arrows, is hidden for the Mac's own speakers, screens and AirPlay.</p>
       <img class="pic w300" src="img/en/buttons.jpg" alt="">
       <div class="caption">EQ is on, Mono is off</div>
       <h3>What they do</h3>
       <ul>
         <li><b>Mono</b> plays the left and right channels together, the same on both sides. Use it to hear how a mix sounds on a single speaker.</li>
+        <li><b>Crossfeed</b> puts some of each side into the other ear, as speakers do.</li>
         <li><b>EQ</b> applies a saved correction, for example one that makes your headphones sound more neutral.</li>
       </ul>
     </div>
@@ -246,6 +247,22 @@
   </div>
   <h3>Each device has its own</h3>
   <p>The buttons change the device you're using, and OpenAux remembers each device's setting. An EQ for your headphones is never used on your speakers. Everything that plays on the device goes through it, including your DAW.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Crossfeed</h3>
+      <p>With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear: quieter, mostly bass and low mids, and about a quarter of a millisecond late, as from a speaker. No reverb or room sound is added.</p>
+      <p>Click the headphones to turn it on or off. Click the arrow next to them to pick a strength. This also turns crossfeed on.</p>
+    </div>
+    <img class="pic w300" src="img/en/crossfeed.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Light</b> (650 Hz, 9.5 dB) is close to Jan Meier's crossfeed.</li>
+    <li><b>Medium</b> (700 Hz, 6 dB) is close to Chu Moy's.</li>
+    <li><b>Strong</b> (700 Hz, 4.5 dB) is close to speakers 30° to each side, 3 meters away.</li>
+  </ul>
+  <p>All three use Bauer's method, known as bs2b. The first number is the cutoff: above it, less and less crosses over. The second is how much quieter the crossed sound is than the direct sound, in the bass, so a lower number is stronger. Sound in the center loses 1 to 2 dB of treble.</p>
+  <p>To make your own, choose <b>Add Your Own…</b> in the same list or in Settings › Advanced. Set the cutoff and the level, and you hear the change as you drag. Your own crossfeeds are there for every device.</p>
+  <p>While Mono is on, crossfeed pauses, because both sides are the same. If your DAC or headphone amp has its own crossfeed, use only one of them, and turn off Spatial Audio in Control Center.</p>
   <h3>Adding an EQ</h3>
   <p>OpenAux can use <b>ParametricEQ.txt</b> files from any source. We recommend <a href="https://autoeq.app">autoeq.app</a>, a great free resource. To get an EQ from autoeq.app:</p>
   <ol>
@@ -279,12 +296,12 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Renaming and removing</h3>
   <p>In Settings › Advanced, click the round button with three dots next to an EQ, then <b>Rename…</b> or <b>Remove</b>. If you remove the one in use, EQ turns off for that device.</p>
   <h3>Turning it off</h3>
-  <p>Click <b>Mono</b> or <b>EQ</b> again. To put the buttons away, turn them off in Settings › Advanced. That also stops their effect, and your saved EQs stay.</p>
-  <div class="tip"><b>Your recordings aren't changed.</b> Mono and EQ only change what you hear. Files you export from your DAW stay the same.</div>
-  <div class="tip warn"><b>Good to know.</b> While Mono or EQ is on, sound arrives slightly later, by about two hundredths of a second. You won't notice it when listening or mixing. Turn both off when you play or sing along to your DAW while recording.</div>
+  <p>Click the button again. To put the buttons away, turn them off in Settings › Advanced. That also stops their effect, and your saved EQs and crossfeeds stay.</p>
+  <div class="tip"><b>Your recordings aren't changed.</b> Mono, crossfeed and EQ only change what you hear. Files you export from your DAW stay the same.</div>
+  <div class="tip warn"><b>Good to know.</b> While Mono, crossfeed or EQ is on, sound arrives slightly later, by about two hundredths of a second. You won't notice it when listening or mixing. Turn them off when you play or sing along to your DAW while recording.</div>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s10"><span class="num">10</span>Tools and updates</h2>
   <div class="row">
     <div class="text">
@@ -309,7 +326,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Look at the app's output button to see where its sound goes. If it plays on another device, that device's volume is below the apps. Turn it up if it says <b>Volume is at zero</b>, or click the speaker if it says <b>Muted</b>. A red mark on the app's icon means the app itself is muted.</p>
   <h3>The volume slider at the top is grey</h3>
   <p>Some devices, including many monitors, don't let your Mac change their volume. Use the device's own controls or the sliders under Apps.</p>
-  <h3>An app's volume or output doesn't change, or Mono and EQ don't turn on</h3>
+  <h3>An app's volume or output doesn't change, or Mono, crossfeed and EQ don't turn on</h3>
   <p>Open <b>System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording</b> and make sure OpenAux is allowed.</p>
   <h3>The EQ button is missing</h3>
   <p>In Settings › Advanced, make sure <b>EQ button</b> is on and the device you're using has at least one saved EQ.</p>
