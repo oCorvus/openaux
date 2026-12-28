@@ -12,6 +12,10 @@
       {
         "title": "Make your own EQ",
         "text": "The user manual shows how to write one, with an example to start from."
+      },
+      {
+        "title": "EQ moved, and Quit asks first",
+        "text": "EQ is now under the output you're using: click the small arrow next to it. Quit asks before it closes OpenAux."
       }
     ],
     "de": [
@@ -26,6 +30,10 @@
       {
         "title": "Schreibe deinen eigenen EQ",
         "text": "Das Benutzerhandbuch zeigt, wie es geht, mit einem Beispiel für den Anfang."
+      },
+      {
+        "title": "EQ ist umgezogen, Beenden fragt nach",
+        "text": "EQ ist jetzt unter der verwendeten Ausgabe: Klicke auf den kleinen Pfeil daneben. „Beenden“ fragt nach, bevor OpenAux schließt."
       }
     ],
     "es": [
@@ -40,6 +48,10 @@
       {
         "title": "Crea tu propio ecualizador",
         "text": "El manual de usuario explica cómo escribirlo, con un ejemplo para empezar."
+      },
+      {
+        "title": "EQ cambia de sitio y Salir pregunta antes",
+        "text": "EQ está ahora debajo de la salida en uso: haz clic en la flecha pequeña de al lado. Salir pregunta antes de cerrar OpenAux."
       }
     ],
     "fr": [
@@ -54,6 +66,10 @@
       {
         "title": "Créez votre propre égaliseur",
         "text": "Le manuel d’utilisation explique comment l’écrire, avec un exemple pour commencer."
+      },
+      {
+        "title": "EQ a changé de place, et Quitter demande confirmation",
+        "text": "EQ se trouve maintenant sous la sortie utilisée : cliquez sur la petite flèche à côté. Quitter demande confirmation avant de fermer OpenAux."
       }
     ],
     "ja": [
@@ -68,6 +84,10 @@
       {
         "title": "自分でEQを作る",
         "text": "ユーザマニュアルで、書き方を例とともに説明しています。"
+      },
+      {
+        "title": "EQの場所が変わり、終了時に確認",
+        "text": "EQは使用中の出力の下に移動しました。横にある小さな矢印をクリックすると開きます。「終了」をクリックすると、OpenAuxを終了する前に確認します。"
       }
     ],
     "pt-BR": [
@@ -82,6 +102,10 @@
       {
         "title": "Crie seu próprio equalizador",
         "text": "O manual do usuário mostra como escrever um, com um exemplo para começar."
+      },
+      {
+        "title": "EQ mudou de lugar, e Encerrar pergunta antes",
+        "text": "EQ agora fica abaixo da saída em uso: clique na pequena seta ao lado. Encerrar pergunta antes de fechar o OpenAux."
       }
     ],
     "zh-Hans": [
@@ -96,6 +120,10 @@
       {
         "title": "编写自己的均衡器",
         "text": "用户手册介绍了编写方法，并附有可直接参考的示例。"
+      },
+      {
+        "title": "均衡器移至新位置，退出前会确认",
+        "text": "均衡器现在位于正在使用的输出下方：点按旁边的小箭头即可打开。点按“退出”后，OpenAux 会先确认再关闭。"
       }
     ]
   },
