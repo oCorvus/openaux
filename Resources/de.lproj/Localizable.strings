@@ -164,7 +164,7 @@
 "Need an EQ for your headphones?" = "Brauchst du einen EQ für deine Kopfhörer?";
 "Look for them on %@." = "Suche sie auf %@.";
 "Open %@ and pick your headphones at the top of the page." = "Öffne %@ und wähle oben auf der Seite deine Kopfhörer aus.";
-"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones." = "Wähle unter **Select equalizer app** die Option **EqualizerAPO ParametricEq**. Stelle **Sample rate** auf 48000, das passt für die meisten Kopfhörer.";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones, and press Return." = "Wähle unter **Select equalizer app** die Option **EqualizerAPO ParametricEq**. Stelle **Sample rate** auf 48000, das passt für die meisten Kopfhörer, und drücke die Eingabetaste.";
 "Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "Klicke auf den Download-Pfeil unter der Tabelle. Klicke dann in diesem Fenster neben deinen Kopfhörern auf **Importieren …** und wähle die Datei aus.";
 "autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.app ist eine kostenlose Website, die nicht zu %@ gehört. Im Benutzerhandbuch steht, wie du einen eigenen EQ schreibst.";
 "Remove" = "Entfernen";

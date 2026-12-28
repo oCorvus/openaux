@@ -302,7 +302,7 @@ private struct EQGuide: View {
 
     private var steps: [String] {
         [L("Open %@ and pick your headphones at the top of the page.", Self.link),
-         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones."),
+         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. Set **Sample rate** to 48000, which suits most headphones, and press Return."),
          L("Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file.")]
     }
 
@@ -323,6 +323,9 @@ private struct EQGuide: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(width: 300, alignment: .leading)
         .padding(16)
+        // The row's button side would otherwise make this grey and align it right.
+        .multilineTextAlignment(.leading)
+        .foregroundStyle(Color.primary)
     }
 }
 
