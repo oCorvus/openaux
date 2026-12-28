@@ -160,6 +160,14 @@
 "Volume is at zero" = "Le volume est à zéro";
 "Import Profile…" = "Importer un profil…";
 "Couldn't import the EQ profile." = "Impossible d’importer le profil d’égalisation.";
+"How to get an EQ" = "Comment obtenir un égaliseur";
+"Need an EQ for your headphones?" = "Besoin d’un égaliseur pour votre casque ?";
+"We like %@. Files from other places work too." = "Nous aimons %@. D’autres sources conviennent aussi.";
+"%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:" = "%1$@ peut utiliser des fichiers **ParametricEQ.txt** de toute provenance. Nous recommandons %2$@, une excellente ressource gratuite. Pour y obtenir un égaliseur :";
+"On %@, pick your headphones at the top of the page." = "Sur %@, choisissez votre casque en haut de la page.";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return." = "Sous **Select equalizer app**, choisissez **EqualizerAPO ParametricEq**. Pour **Sample rate**, nous recommandons de commencer par 48000. Si vous travaillez à une fréquence plus élevée, comme 96 kHz, saisissez-la à la place (96000). Appuyez sur Retour.";
+"Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "Cliquez sur la flèche de téléchargement sous le tableau. Cliquez ensuite sur **Importer…** à côté de votre casque dans cette fenêtre et choisissez le fichier.";
+"If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ." = "Si vous aimez autoeq.app, soutenez-le avec une étoile sur %1$@. C’est un projet distinct, qui ne fait pas partie de %2$@. Le manuel d’utilisation explique comment écrire votre propre égaliseur.";
 "Remove" = "Supprimer";
 "Rename" = "Renommer";
 "Rename…" = "Renommer…";

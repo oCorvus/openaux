@@ -247,20 +247,36 @@
   </div>
   <h3>Cada dispositivo tem os seus</h3>
   <p>Os botões alteram o dispositivo em uso, e o OpenAux se lembra do ajuste de cada um. Um equalizador para seus fones nunca é usado nos alto-falantes. Tudo o que toca no dispositivo passa por ele, inclusive a sua DAW.</p>
+  <h3>Adicionar um equalizador</h3>
+  <p>O OpenAux pode usar arquivos <b>ParametricEQ.txt</b> de qualquer origem. Recomendamos o <a href="https://autoeq.app">autoeq.app</a>, um ótimo recurso gratuito. Para obter um no autoeq.app:</p>
+  <ol>
+    <li>No <a href="https://autoeq.app">autoeq.app</a>, escolha seus fones na parte superior da página.</li>
+    <li>Em <b>Select equalizer app</b>, escolha <b>EqualizerAPO ParametricEq</b>. Para <b>Sample rate</b>, recomendamos começar com 48000. Se você trabalha com uma taxa mais alta, como 96 kHz, digite essa (96000). Pressione Retorno. Depois, clique na seta de download abaixo da tabela.</li>
+    <li>Em Ajustes › Avançado, clique em <b>Importar…</b> ao lado dos seus fones e escolha o arquivo. Você pode escolher vários de uma vez.</li>
+    <li>Clique em <b>EQ</b> na parte inferior do menu para ativá-lo.</li>
+  </ol>
+  <p>O OpenAux guarda a própria cópia, então você pode apagar o arquivo depois. Se você gosta do autoeq.app, apoie-o com uma estrela no <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. É um projeto separado, que não faz parte do OpenAux.</p>
   <div class="row keep">
     <div class="text">
-      <h3>Adicionar um equalizador</h3>
-      <ol>
-        <li>Obtenha um arquivo <b>ParametricEQ.txt</b> para seus fones. Várias coleções gratuitas de equalizadores para fones na internet oferecem esse formato, também usado pelo Equalizer APO.</li>
-        <li>Em Ajustes › Avançado, clique em <b>Importar…</b> ao lado dos seus fones e escolha o arquivo. Você pode escolher vários de uma vez.</li>
-        <li>Clique em <b>EQ</b> na parte inferior do menu para ativá-lo.</li>
-      </ol>
-      <p>O OpenAux guarda a própria cópia, então você pode apagar o arquivo depois.</p>
       <h3>Trocar de equalizador</h3>
       <p>Clique na seta ao lado de <b>EQ</b> e escolha um. Isso também ativa o EQ. <b>Importar Perfil…</b>, na mesma lista, adiciona outro e já passa a usá-lo.</p>
     </div>
-    <img class="pic w330" src="img/pt-BR/eq.jpg" alt="">
+    <img class="pic w300" src="img/pt-BR/eq.jpg" alt="">
   </div>
+  <div class="keep">
+  <h3>Criar seu próprio equalizador</h3>
+  <p>Um equalizador é um arquivo de texto simples, então você pode escrevê-lo no Editor de Texto. Primeiro escolha <b>Formatar › Converter em Texto Simples</b> e dê ao arquivo um nome que termine em <b>.txt</b>. Este exemplo reforça os graves e suaviza os médios altos e os agudos:</p>
+  <pre>Preamp: -4 dB
+Filter 1: ON LSC Fc 100 Hz Gain 4 dB Q 0.7
+Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
+Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
+  </div>
+  <ul>
+    <li><b>Preamp</b> abaixa tudo para abrir espaço para os aumentos. Use seu maior aumento com um sinal de menos. Se não bastar, o OpenAux abaixa mais para que nada distorça.</li>
+    <li><b>LSC</b> muda os graves abaixo de uma frequência, <b>HSC</b> os agudos acima dela e <b>PK</b> a região em volta.</li>
+    <li><b>Fc</b> é a frequência, <b>Gain</b> quanto o volume aumenta ou diminui e <b>Q</b> o quanto a mudança é estreita. Um Q maior é mais estreito.</li>
+  </ul>
+  <p>Adicione até 64 filtros, um por linha. Se o OpenAux não conseguir ler uma linha, ele diz qual é.</p>
   <h3>Renomear e remover</h3>
   <p>Em Ajustes › Avançado, clique no botão redondo com três pontos ao lado de um equalizador e depois em <b>Renomear…</b> ou <b>Remover</b>. Se você remover o que está em uso, o EQ é desativado nesse dispositivo.</p>
   <h3>Desativar</h3>

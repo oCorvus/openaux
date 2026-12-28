@@ -246,20 +246,36 @@
   </div>
   <h3>Each device has its own</h3>
   <p>The buttons change the device you're using, and OpenAux remembers each device's setting. An EQ for your headphones is never used on your speakers. Everything that plays on the device goes through it, including your DAW.</p>
+  <h3>Adding an EQ</h3>
+  <p>OpenAux can use <b>ParametricEQ.txt</b> files from any source. We recommend <a href="https://autoeq.app">autoeq.app</a>, a great free resource. To get an EQ from autoeq.app:</p>
+  <ol>
+    <li>On <a href="https://autoeq.app">autoeq.app</a>, pick your headphones at the top of the page.</li>
+    <li>Under <b>Select equalizer app</b>, choose <b>EqualizerAPO ParametricEq</b>. For <b>Sample rate</b>, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return. Then click the download arrow below the table.</li>
+    <li>In Settings › Advanced, click <b>Import…</b> next to your headphones and choose the file. You can choose several at once.</li>
+    <li>Click <b>EQ</b> at the bottom of the menu to turn it on.</li>
+  </ol>
+  <p>OpenAux keeps its own copy, so you can delete the file afterward. If you like autoeq.app, support it with a star on <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. It's a separate project, not part of OpenAux.</p>
   <div class="row keep">
     <div class="text">
-      <h3>Adding an EQ</h3>
-      <ol>
-        <li>Get a <b>ParametricEQ.txt</b> file for your headphones. Several free headphone EQ collections online offer this format, which is also used by Equalizer APO.</li>
-        <li>In Settings › Advanced, click <b>Import…</b> next to your headphones and choose the file. You can choose several at once.</li>
-        <li>Click <b>EQ</b> at the bottom of the menu to turn it on.</li>
-      </ol>
-      <p>OpenAux keeps its own copy, so you can delete the file afterward.</p>
       <h3>Switching between EQs</h3>
       <p>Click the arrow next to <b>EQ</b> and pick one. This also turns EQ on. <b>Import Profile…</b> in the same list adds another one and uses it right away.</p>
     </div>
-    <img class="pic w330" src="img/en/eq.jpg" alt="">
+    <img class="pic w300" src="img/en/eq.jpg" alt="">
   </div>
+  <div class="keep">
+  <h3>Making your own EQ</h3>
+  <p>An EQ is a plain text file, so you can write one in TextEdit. Choose <b>Format › Make Plain Text</b> first, and give the file a name ending in <b>.txt</b>. This example adds bass and softens the upper mids and treble:</p>
+  <pre>Preamp: -4 dB
+Filter 1: ON LSC Fc 100 Hz Gain 4 dB Q 0.7
+Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
+Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
+  </div>
+  <ul>
+    <li><b>Preamp</b> turns everything down to make room for boosts. Use minus your largest boost. If that isn't enough, OpenAux lowers it further so nothing distorts.</li>
+    <li><b>LSC</b> changes the bass below a frequency, <b>HSC</b> the treble above it, and <b>PK</b> the area around it.</li>
+    <li><b>Fc</b> is the frequency, <b>Gain</b> how much louder or quieter, and <b>Q</b> how narrow the change is. A higher Q is narrower.</li>
+  </ul>
+  <p>Add up to 64 filters, one per line. If OpenAux can't read a line, it tells you which one.</p>
   <h3>Renaming and removing</h3>
   <p>In Settings › Advanced, click the round button with three dots next to an EQ, then <b>Rename…</b> or <b>Remove</b>. If you remove the one in use, EQ turns off for that device.</p>
   <h3>Turning it off</h3>

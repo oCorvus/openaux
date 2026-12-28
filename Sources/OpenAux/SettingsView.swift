@@ -209,6 +209,7 @@ private struct AdvancedSettings: View {
     @State private var problem: (uid: String, text: String)?
     @State private var renaming: (uid: String, id: UUID)?
     @State private var newName = ""
+    @State private var showsGuide = false
 
     private struct Output: Identifiable { let id, name: String }
 
@@ -225,7 +226,16 @@ private struct AdvancedSettings: View {
             SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
             SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
         }
-        let outputs = outputs
+        Section(L("EQ profiles")) {
+            LabeledContent {
+                HelpLink { showsGuide = true }
+                    .accessibilityLabel(L("How to get an EQ"))
+                    .popover(isPresented: $showsGuide, arrowEdge: .trailing) { EQGuide() }
+            } label: {
+                Text(L("Need an EQ for your headphones?"))
+                Text(LocalizedStringKey(L("We like %@. Files from other places work too.", EQGuide.link)))
+            }
+        }
         ForEach(outputs) { output in
             Section {
                 LabeledContent {
@@ -240,8 +250,6 @@ private struct AdvancedSettings: View {
                     }
                 }
                 ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
-            } header: {
-                if output.id == outputs.first?.id { Text(L("EQ profiles")) }
             }
         }
         .alert(L("Rename profile"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -284,6 +292,42 @@ private struct AdvancedSettings: View {
             }
             problem = error.map { (output.id, $0.localizedDescription) }
         }
+    }
+}
+
+/// Where to get an EQ file and which kind to pick. The names in bold are the website's own, in English in every language.
+private struct EQGuide: View {
+    /// Not ours and not the only one, so only suggested: a free site with EQs made from headphone measurements.
+    static let link = "[autoeq.app](https://autoeq.app)"
+    private static let project = "[GitHub](https://github.com/jaakkopasanen/AutoEq)"
+
+    private var steps: [String] {
+        [L("On %@, pick your headphones at the top of the page.", Self.link),
+         L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return."),
+         L("Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file.")]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("How to get an EQ")).font(.headline)
+            Text(LocalizedStringKey(L("%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:", AppInfo.name, Self.link)))
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 6, verticalSpacing: 8) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    GridRow {
+                        Text(verbatim: "\(index + 1).").monospacedDigit().foregroundStyle(.secondary)
+                        Text(LocalizedStringKey(step))
+                    }
+                }
+            }
+            Text(LocalizedStringKey(L("If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ.", Self.project, AppInfo.name)))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 300, alignment: .leading)
+        .padding(16)
+        // The row's button side would otherwise make this grey and align it right.
+        .multilineTextAlignment(.leading)
+        .foregroundStyle(Color.primary)
     }
 }
 

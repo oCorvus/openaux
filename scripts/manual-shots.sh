@@ -51,8 +51,8 @@ crop() {
 for lang in "${@:-en}"; do
   mkdir -p "docs/manual/img/$lang"
   # Where the text makes something wider or taller than in English.
-  arrow=257 pop=590 mic=76 list=330
-  case $lang in de) pop=622 ;; es|pt-BR) mic=90 ;; ja) list=384 ;; zh-Hans) arrow=268 ;; esac
+  arrow=257 pop=590 mic=76 list=330 advanced=504
+  case $lang in de) pop=622 advanced=518 ;; es|pt-BR) mic=90 advanced=518 ;; fr) advanced=532 ;; ja) list=384 ;; zh-Hans) arrow=268 ;; esac
   capture menu 0 -wallpaper "$WALLPAPER"
   capture collapsed 0 --collapsed -wallpaper "$WALLPAPER"
   capture plain 0 --pinned --effects
@@ -87,7 +87,7 @@ for lang in "${@:-en}"; do
   crop eq eq                 60 266 $list 194
   crop settings-general settings-general
   crop settings-devices settings-devices
-  crop settings-advanced settings-advanced 0 0 439 442
+  crop settings-advanced settings-advanced 0 0 439 $advanced
   crop settings-about settings-about       0 0 439 572
   du -ch "docs/manual/img/$lang"/*.jpg | tail -1
 done

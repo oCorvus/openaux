@@ -160,6 +160,14 @@
 "Volume is at zero" = "音量为零";
 "Import Profile…" = "导入描述文件…";
 "Couldn't import the EQ profile." = "无法导入均衡器描述文件。";
+"How to get an EQ" = "如何获取均衡器";
+"Need an EQ for your headphones?" = "需要适合你耳机的均衡器？";
+"We like %@. Files from other places work too." = "推荐 %@，其他来源的文件也可以使用。";
+"%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:" = "%1$@ 可以使用任何来源的 **ParametricEQ.txt** 文件。我们推荐 %2$@，这是一个很棒的免费资源。获取方法：";
+"On %@, pick your headphones at the top of the page." = "在 %@ 的页面顶部选择你的耳机。";
+"Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return." = "在 **Select equalizer app** 下选择 **EqualizerAPO ParametricEq**。**Sample rate** 建议先用 48000。如果你使用更高的采样率（例如 96 kHz），请改为输入该值（96000）。按下 Return 键。";
+"Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "点按表格下方的下载箭头。然后在此窗口中点按耳机旁的 **导入…** 并选择文件。";
+"If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ." = "如果你喜欢 autoeq.app，可以在 %1$@ 上为它加星以示支持。它是独立项目，不属于 %2$@。用户手册介绍了如何编写自己的均衡器。";
 "Remove" = "移除";
 "Rename" = "重新命名";
 "Rename…" = "重新命名…";

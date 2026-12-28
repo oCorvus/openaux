@@ -153,6 +153,7 @@ enum Demo {
 
     /// `-click x,y` clicks there (from the top left of the sample desktop), to show an open menu. The sample
     /// desktop then fills the screen, so nothing real shows next to the menu or through its glass.
+    /// With `--settings`, from the top left of the Settings window.
     private static let clickPoint: NSPoint? = {
         let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap { Double($0) } ?? []
         return at.count == 2 ? NSPoint(x: at[0], y: at[1]) : nil
@@ -176,6 +177,7 @@ enum Demo {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
             SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
+            if let w = SettingsWindow.shared.nsWindow, let clickPoint { click(clickPoint, in: w) }
             return SettingsWindow.shared.nsWindow
         }
         // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
@@ -203,16 +205,19 @@ enum Demo {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
         }
-        if let clickPoint {
-            let at = NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: w.frame.height - clickPoint.y)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                    if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                                      windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(event, atStart: false) }
-                }
+        if let clickPoint { click(NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: clickPoint.y), in: w) }
+        return w
+    }
+
+    /// Clicks a second from now, at a point from the window's top left.
+    private static func click(_ point: NSPoint, in w: NSWindow) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            let at = NSPoint(x: point.x, y: w.frame.height - point.y)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                  windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(event, atStart: false) }
             }
         }
-        return w
     }
 }
 /// A piece of desktop for the screenshots: wallpaper, a menu bar with the usual system icons, and the panel
