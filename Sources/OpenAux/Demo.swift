@@ -157,7 +157,7 @@ enum Demo {
     }
 
     /// `-click x,y` clicks there (from the top left of the sample desktop), to show an open menu. The sample
-    /// desktop then fills the screen, so nothing real shows next to the menu or through its glass.
+    /// desktop then fills the screen, so nothing real shows next to the menu (see also `cover`).
     /// With `--settings`, from the top left of the Settings window.
     private static let clickPoint: NSPoint? = {
         let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap { Double($0) } ?? []
@@ -184,7 +184,10 @@ enum Demo {
             SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
             if CommandLine.arguments.contains("--own-crossfeed") { DeviceEffects.shared.editCrossfeed() }
-            if let w = SettingsWindow.shared.nsWindow, let clickPoint { click(clickPoint, in: w) }
+            if let w = SettingsWindow.shared.nsWindow {
+                cover(behind: w, light: light)
+                if let clickPoint { click(clickPoint, in: w) }
+            }
             return SettingsWindow.shared.nsWindow
         }
         // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
@@ -208,12 +211,33 @@ enum Demo {
         }
         if inBackground {
             w.orderBack(nil)
+            cover(behind: w, light: light)
         } else {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
         }
         if let clickPoint { click(NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: clickPoint.y), in: w) }
         return w
+    }
+
+    private static var backdrop: NSWindow?
+
+    /// Fills the screen behind a demo window, so that no real window or desktop shows through its glass. A menu opens
+    /// above everything, so for a shot of one, both also come in front of all real windows for those few seconds.
+    private static func cover(behind w: NSWindow, light: Bool) {
+        guard let screen = w.screen ?? NSScreen.main else { return }
+        let b = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        b.title = "Backdrop"
+        b.backgroundColor = NSColor(white: light ? 0.93 : 0.11, alpha: 1)
+        b.isReleasedWhenClosed = false
+        b.ignoresMouseEvents = true
+        if clickPoint != nil {
+            w.level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 1)
+            b.level = NSWindow.Level(rawValue: w.level.rawValue - 1)
+            w.orderFrontRegardless()
+        }
+        b.order(.below, relativeTo: w.windowNumber)
+        backdrop = b
     }
 
     /// Clicks a second from now, at a point from the window's top left.

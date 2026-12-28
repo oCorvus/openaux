@@ -1,6 +1,7 @@
 #!/bin/bash
 # Makes the manual's pictures, docs/manual/img/<language>/*.jpg, from a demo build with sample devices and apps.
-# The demo stays behind your windows (only the three open menus show up for a moment), so you can keep working.
+# The demo stays behind your windows, except for the pictures of an open menu: those fill the screen for a few seconds, so that
+# nothing real shows through the menu.
 # Usage: scripts/manual-shots.sh [language...], English without one. "--keep" also keeps the whole captures in build/check/manual/.
 set -euo pipefail
 cd "$(dirname "$0")/.."

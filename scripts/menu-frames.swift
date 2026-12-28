@@ -12,8 +12,14 @@ let windows = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID
 func frame(_ w: [String: Any]) -> CGRect { CGRect(dictionaryRepresentation: w[kCGWindowBounds as String] as! CFDictionary)! }
 func layer(_ w: [String: Any]) -> Int { w[kCGWindowLayer as String] as? Int ?? 0 }
 
-guard let desktop = windows.first(where: { layer($0) == 0 }).map(frame) else { fail("no demo window") }
-let menus = windows.filter { layer($0) > 0 }
+guard let desktop = windows.first(where: { layer($0) <= 100 }).map(frame) else { fail("no demo window") }
+// The demo has to be in front of every real window, or those would show through the menu's glass.
+let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+if let real = all.first(where: { ($0[kCGWindowOwnerPID as String] as? Int32) != pid && layer($0) < 100 && frame($0).intersects(desktop) }),
+   let ours = all.firstIndex(where: { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && layer($0) <= 100 }),
+   let theirs = all.firstIndex(where: { ($0[kCGWindowNumber as String] as? Int) == (real[kCGWindowNumber as String] as? Int) }),
+   theirs < ours { fail("a real window is in front of the sample desktop") }
+let menus = windows.filter { layer($0) > 100 } // Demo.swift keeps its own windows below menus, which are at 101
 guard let menu = menus.first, let id = menu[kCGWindowNumber as String] as? Int else { fail("no open menu") }
 for m in menus where !desktop.contains(frame(m)) { fail("the menu goes past the sample desktop: \(frame(m)) in \(desktop)") }
 
