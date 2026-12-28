@@ -3,8 +3,10 @@ import Foundation
 /// What a device does to everything played on it. Nil in the code means: nothing.
 struct SoundEffect: Equatable {
     var isMono = false
+    /// Does nothing in mono, where both sides are the same.
+    var crossfeed: Crossfeed?
     var eq: EQProfile?
-    var isEmpty: Bool { !isMono && eq == nil }
+    var isEmpty: Bool { !isMono && crossfeed == nil && eq == nil }
 }
 
 /// Applies a `SoundEffect` on the audio thread. A change fades over one audio cycle, so it never clicks.
@@ -12,22 +14,33 @@ struct SoundEffect: Equatable {
 final class EffectProcessor {
     private final class Setting {
         let isMono: Bool, preamp: Double, count: Int
+        let crossfeed: Crossfeed.Filter?
         let coefficients, memory: UnsafeMutablePointer<Double> // 5 and 4 for each filter
+        let crossed: UnsafeMutablePointer<Double> // crossfeed's memory, 3 for each side: low, high, last input
         init(_ effect: SoundEffect?, rate: Double) {
             isMono = effect?.isMono ?? false
+            crossfeed = isMono ? nil : effect?.crossfeed.map { Crossfeed.Filter($0, rate: rate) }
             let filters = effect?.eq?.bands.compactMap { EQProfile.coefficients($0, rate: rate) } ?? []
             preamp = effect?.eq.map { pow(10, $0.safePreamp(rate: rate) / 20) } ?? 1
             count = filters.count
             coefficients = .allocate(capacity: max(1, count * 5)); memory = .allocate(capacity: max(1, count * 4))
             memory.initialize(repeating: 0, count: max(1, count * 4))
+            crossed = .allocate(capacity: 6); crossed.initialize(repeating: 0, count: 6)
             for (i, k) in filters.enumerated() { for j in 0..<5 { coefficients[i * 5 + j] = k[j] } }
         }
-        deinit { coefficients.deallocate(); memory.deallocate() }
-        var isEmpty: Bool { !isMono && count == 0 && preamp == 1 }
+        deinit { coefficients.deallocate(); memory.deallocate(); crossed.deallocate() }
+        var isEmpty: Bool { !isMono && crossfeed == nil && count == 0 && preamp == 1 }
 
         @inline(__always) func run(_ left: Float32, _ right: Float32) -> (Float32, Float32) {
             var a = Double(left), b = Double(right)
             if isMono { a = (a + b) * 0.5; b = a }
+            if let c = crossfeed {
+                let l = crossed, r = crossed + 3
+                l[0] = c.lowA0 * a + c.lowB1 * l[0] + 1e-25; r[0] = c.lowA0 * b + c.lowB1 * r[0] + 1e-25
+                l[1] = c.highA0 * a + c.highA1 * l[2] + c.highB1 * l[1] + 1e-25; r[1] = c.highA0 * b + c.highA1 * r[2] + c.highB1 * r[1] + 1e-25
+                l[2] = a; r[2] = b
+                a = l[1] + r[0]; b = r[1] + l[0]
+            }
             a *= preamp; b *= preamp
             for i in 0..<count {
                 let k = coefficients + i * 5, z = memory + i * 4

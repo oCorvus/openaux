@@ -110,6 +110,9 @@ enum Demo {
     static let isSideMuted = CommandLine.arguments.contains("--side-muted")
     /// `--effects` adds the Mono and EQ buttons, with EQ on.
     static let effects = CommandLine.arguments.contains("--effects")
+    /// `--crossfeed` adds the Crossfeed button, turned on; `--own-crossfeed` opens the window to make one, in Settings.
+    static let crossfeed = CommandLine.arguments.contains("--crossfeed")
+    static let ownCrossfeeds = crossfeed ? [CrossfeedPreset(id: "own", name: L("My crossfeed"), crossfeed: Crossfeed(cutoff: 800, level: 7))] : []
     /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
     static let isBlocked = CommandLine.arguments.contains("--blocked")
     static let effectSettings: [String: DeviceEffects.Setting] = [
@@ -121,6 +124,7 @@ enum Demo {
         var setting = DeviceEffects.Setting(name: name)
         for name in names { _ = setting.add(EQProfile(name: name, preamp: -6, bands: [])) }
         setting.isEQOn = isOn
+        setting.isCrossfeedOn = crossfeed && isOn
         return setting
     }
 
@@ -177,6 +181,7 @@ enum Demo {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
             SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
+            if CommandLine.arguments.contains("--own-crossfeed") { DeviceEffects.shared.editCrossfeed() }
             if let w = SettingsWindow.shared.nsWindow, let clickPoint { click(clickPoint, in: w) }
             return SettingsWindow.shared.nsWindow
         }
@@ -305,7 +310,8 @@ enum Demo {
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
     static let sideVolume: Float = 0, isSideMuted = false
-    static let effects = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
+    static let effects = false, crossfeed = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
+    static let ownCrossfeeds: [CrossfeedPreset] = []
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }

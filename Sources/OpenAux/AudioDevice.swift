@@ -24,6 +24,16 @@ struct AudioDevice: Identifiable, Hashable {
         return name.lowercased().contains("headphone")
     }
 
+    /// Crossfeed is for headphones. Speakers and screens do it by themselves, in the room. An audio interface or a
+    /// USB device may have headphones plugged in, so those count.
+    var canCrossfeed: Bool {
+        switch transportType {
+        case kAudioDeviceTransportTypeBuiltIn: return isHeadphoneJack
+        case kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort, kAudioDeviceTransportTypeAirPlay: return false
+        default: return true
+        }
+    }
+
     /// Software devices such as BlackHole or Teams Audio.
     var isVirtual: Bool {
         transportType == kAudioDeviceTransportTypeVirtual || transportType == kAudioDeviceTransportTypeAggregate

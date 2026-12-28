@@ -107,6 +107,63 @@ do { // Filters, against the analog filter they stand for (seen through the bili
     let step = zip(out, out.dropFirst()).map { abs($1 - $0) }.max()!
     check(step < 0.25 * 2 * .pi * 200 / 48_000 * 1.6, "no clicks when switching (largest step \(step))")
 }
+do { // Crossfeed
+    for preset in CrossfeedPreset.builtIn {
+        let c = preset.crossfeed
+        for rate in [24_000.0, 44_100, 48_000, 96_000, 192_000] {
+            // A tone on the left only: what's in each ear, against the formula.
+            let n = Int(rate), tones = [40.0, 200, 700, 2000, 8000].filter { $0 < rate * 0.45 }
+            var x = (0..<2 * n).map { i in Float(tones.reduce(0) { $0 + 0.1 * sin(2 * .pi * $1 * Double(i) / rate) }) }, y = [Float](repeating: 0, count: 2 * n)
+            let before = Array(x[n...])
+            EffectProcessor(SoundEffect(crossfeed: c), rate: rate).process(left: &x, right: &y, frames: 2 * n)
+            let worst = tones.map { f -> Double in
+                let e = c.response(at: f, rate: rate), was = level(before, f, rate)
+                return max(abs(level(Array(x[n...]), f, rate) - was - e.same), abs(level(Array(y[n...]), f, rate) - was - e.other))
+            }.max()!
+            check(worst < 0.01, "crossfeed \(preset.name) at \(Int(rate)) Hz within \(String(format: "%.4f", worst)) dB of theory")
+        }
+        let bass = c.response(at: 20)
+        check(abs(bass.same - bass.other - c.level) < 0.02, "in the bass, the other ear gets \(c.level) dB less")
+        // Centred sound keeps its bass and loses 1 to 2 dB of treble; no steady sound gets louder.
+        func centre(_ f: Double) -> Double {
+            var l = (0..<96_000).map { Float(0.5 * sin(2 * .pi * f * Double($0) / 48_000)) }, r = l; let was = level(Array(l[48_000...]), f, 48_000)
+            EffectProcessor(SoundEffect(crossfeed: c), rate: 48_000).process(left: &l, right: &r, frames: 96_000)
+            return level(Array(l[48_000...]), f, 48_000) - was
+        }
+        check(abs(centre(50)) < 0.05 && (-2 ... -1).contains(centre(10_000)), "a centred sound: \(String(format: "%.2f dB at 50 Hz, %.2f dB at 10 kHz", centre(50), centre(10_000)))")
+        let loudest = stride(from: 20.0, to: 20_000, by: 10).map { f in let e = c.response(at: f); return pow(10, e.same / 20) + pow(10, e.other / 20) }.max()!
+        check(loudest <= 1.0001, "no steady sound gets louder (\(String(format: "%.4f", loudest)))")
+        // Music mastered to full scale, with much more side than real mixes have.
+        var l: [Float] = [], r: [Float] = [], a = 0.0, b = 0.0
+        for _ in 0..<480_000 {
+            a = 0.9 * a + Double.random(in: -1...1); b = 0.9 * b + Double.random(in: -1...1)
+            l.append(Float(max(-1, min(1, a + 0.5 * b)))); r.append(Float(max(-1, min(1, 0.5 * a + b))))
+        }
+        EffectProcessor(SoundEffect(crossfeed: c), rate: 48_000).process(left: &l, right: &r, frames: l.count)
+        let over = (l + r).filter { abs($0) > 1 }.count, top = (l + r).map { abs($0) }.max()!
+        print("      heavily clipped noise: \(over) of \(l.count * 2) samples over, highest \(String(format: "%+.2f", 20 * log10(top))) dB")
+    }
+    var l: [Float] = [0.5, -0.25], r: [Float] = [0.1, 0.75]
+    EffectProcessor(SoundEffect(isMono: true, crossfeed: .init(cutoff: 700, level: 4.5)), rate: 48_000).process(left: &l, right: &r, frames: 2)
+    check(l == r && abs(l[0] - 0.3) < 1e-7 && abs(l[1] - 0.25) < 1e-7, "mono stays plain mono with crossfeed on")
+    for bad in [Crossfeed(cutoff: -5, level: 0), Crossfeed(cutoff: 1e9, level: -40), Crossfeed(cutoff: 0, level: 900)] {
+        var l = (0..<48_000).map { _ in Float.random(in: -1...1) }, r = l
+        EffectProcessor(SoundEffect(crossfeed: bad), rate: 48_000).process(left: &l, right: &r, frames: 48_000)
+        check(l.allSatisfy { $0.isFinite && abs($0) < 2 }, "impossible settings stay harmless")
+    }
+    let e = EffectProcessor(nil, rate: 48_000)
+    var out: [Float] = []
+    for block in 0..<200 {
+        if block % 5 == 2 { e.set(SoundEffect(crossfeed: .init(cutoff: 300 + Double(block) * 8, level: 1 + Double(block % 14)))) }
+        if block % 20 == 10 { e.set(nil) }
+        var u = (0..<512).map { Float(0.25 * sin(2 * .pi * 200 * Double(block * 512 + $0) / 48_000)) }, v = u.map { $0 * -0.3 }
+        e.process(left: &u, right: &v, frames: 512); out += u
+    }
+    let step = zip(out, out.dropFirst()).map { abs($1 - $0) }.max()!
+    check(step < 0.25 * 2 * .pi * 200 / 48_000 * 1.6, "no clicks while dragging a slider (largest step \(step))")
+    let mine = [CrossfeedPreset(name: "Mine", crossfeed: .init(cutoff: 800, level: 7))]
+    check(CrossfeedPreset.freeName(" mine ", fallback: "x", among: mine) == "mine 2" && CrossfeedPreset.freeName("  ", fallback: "x", among: mine) == "x", "own crossfeeds keep different names")
+}
 /// Runs the buffer with simulated clocks: `ppm` is how much faster the source runs, `jitter` how late callbacks may come.
 func simulate(_ source: Double, _ output: Double, ppm: Double, seconds: Double, jitter: Double = 0.0015) -> (sound: [Float], underruns: Int, delays: [Double]) {
     let buffer = DriftBuffer(channels: 2, sourceRate: source, outputRate: output)
@@ -235,6 +292,13 @@ do { // Saved profiles
     check(defaults.data(forKey: "deviceEffects") != nil, "and stays in the old place too")
     defaults.removeObject(forKey: "deviceEffects")
     check(DeviceEffectsFile.load(from: file, defaults: defaults) == moved, "reads back what it saved")
+    // Exactly how 0.5.0 saved it, before crossfeed.
+    try! Data(#"{"uid-9":{"chosenID":"6F9619FF-8B86-D011-B42D-00C04FC964FF","isEQOn":true,"isMono":false,"name":"Headphones","profiles":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","profile":{"bands":[{"frequency":105,"gain":4,"kind":"lowShelf","q":0.7}],"name":"Flat","preamp":-6}}]}}"#.utf8).write(to: file)
+    var kept = DeviceEffectsFile.load(from: file, defaults: defaults)
+    check(kept["uid-9"]?.chosen?.name == "Flat" && kept["uid-9"]?.isEQOn == true && kept["uid-9"]?.isCrossfeedOn == false, "EQs saved by 0.5.0 are still there")
+    kept["uid-9"]?.crossfeedID = "strong"; kept["uid-9"]?.isCrossfeedOn = true
+    try! DeviceEffectsFile.save(kept, to: file)
+    check(DeviceEffectsFile.load(from: file, defaults: defaults) == kept, "crossfeed is saved and read back")
     try! Data("{broken".utf8).write(to: file)
     check(DeviceEffectsFile.load(from: file, defaults: defaults).isEmpty
           && FileManager.default.fileExists(atPath: folder.appending(path: "a/Device Effects (unreadable).json").path), "a damaged file is put aside, not lost")
