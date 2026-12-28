@@ -223,14 +223,14 @@ private struct AdvancedSettings: View {
 
     var body: some View {
         Section(L("Show in menu")) {
-            SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
+            SettingSwitch(L("Mono"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
             LabeledContent {
-                Toggle(L("Crossfeed button"), isOn: $effects.showsCrossfeed).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+                Toggle(L("Crossfeed"), isOn: $effects.showsCrossfeed).labelsHidden().toggleStyle(.switch).controlSize(.mini)
             } label: {
-                HStack(spacing: 6) { Text(L("Crossfeed button")); CrossfeedIcon().accessibilityHidden(true) } // so its icon in the menu is known
+                HStack(spacing: 6) { Text(L("Crossfeed")); CrossfeedIcon().accessibilityHidden(true) } // so its icon in the menu is known
                 Text(L("Lets you turn crossfeed on or off for each pair of headphones."))
             }
-            SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
+            SettingSwitch(L("EQ"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
         }
         CrossfeedSettings(effects: effects)
         Section(L("EQ profiles")) {

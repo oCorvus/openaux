@@ -233,8 +233,9 @@
   <div class="row keep">
     <div class="text">
       <h3>Ajouter les boutons</h3>
-      <p>Cliquez sur la roue dentée, choisissez <b>Avancé</b> et activez <b>Bouton Mono</b>, <b>Bouton Crossfeed</b>, <b>Bouton EQ</b> ou tous. Cela ajoute seulement les boutons en bas du menu. Le son change quand vous cliquez dessus à cet endroit.</p>
-      <p>Le bouton EQ apparaît dès que l’appareil utilisé a au moins un égaliseur enregistré. Le bouton Crossfeed, un casque avec deux flèches, est masqué pour les haut-parleurs du Mac, les écrans et AirPlay.</p>
+      <p>Cliquez sur la roue dentée, choisissez <b>Avancé</b> et activez <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> ou tous. Cela les ajoute seulement en bas du menu. Le son change quand vous les activez à cet endroit.</p>
+      <p>Mono a son propre bouton. Crossfeed (un casque avec deux flèches) et EQ en partagent un : cliquez dessus pour choisir dans une liste. Il est bleu tant que l’un des deux est activé, et l’autre est estompé.</p>
+      <p>EQ apparaît dès que l’appareil utilisé a au moins un égaliseur enregistré. Crossfeed est masqué pour les haut-parleurs du Mac, les écrans et AirPlay.</p>
       <img class="pic w300" src="img/fr/buttons.jpg" alt="">
       <div class="caption">EQ est activé, Mono est désactivé</div>
       <h3>Ce qu’ils font</h3>
@@ -252,7 +253,7 @@
     <div class="text">
       <h3>Crossfeed</h3>
       <p>Avec des enceintes, chaque oreille entend les deux côtés. Avec un casque, chaque oreille n’entend que le sien. Le crossfeed renvoie une partie de chaque côté vers l’autre oreille : moins fort, surtout les graves et les bas médiums, et environ un quart de milliseconde plus tard, comme depuis une enceinte. Aucune réverbération ni son de pièce n’est ajouté.</p>
-      <p>Cliquez sur le casque pour l’activer ou le désactiver. Cliquez sur la flèche à côté pour choisir une intensité. Cela active aussi le crossfeed.</p>
+      <p>Cliquez sur le casque en bas du menu et choisissez une intensité sous <b>Crossfeed</b>. Pour le désactiver, choisissez <b>Désactivé</b>.</p>
     </div>
     <img class="pic w300" src="img/fr/crossfeed.jpg" alt="">
   </div>
@@ -270,13 +271,13 @@
     <li>Sur <a href="https://autoeq.app">autoeq.app</a>, choisissez votre casque en haut de la page.</li>
     <li>Sous <b>Select equalizer app</b>, choisissez <b>EqualizerAPO ParametricEq</b>. Pour <b>Sample rate</b>, nous recommandons de commencer par 48000. Si vous travaillez à une fréquence plus élevée, comme 96 kHz, saisissez-la à la place (96000). Appuyez sur Retour. Cliquez ensuite sur la flèche de téléchargement sous le tableau.</li>
     <li>Dans Réglages › Avancé, cliquez sur <b>Importer…</b> à côté de votre casque et choisissez le fichier. Vous pouvez en choisir plusieurs à la fois.</li>
-    <li>Cliquez sur <b>EQ</b> en bas du menu pour l’activer.</li>
+    <li>Cliquez sur <b>EQ</b> en bas du menu et choisissez-le.</li>
   </ol>
   <p>OpenAux garde sa propre copie : vous pouvez ensuite supprimer le fichier. Si vous aimez autoeq.app, soutenez-le avec une étoile sur <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. C’est un projet distinct, qui ne fait pas partie d’OpenAux.</p>
   <div class="row keep">
     <div class="text">
       <h3>Passer d’un égaliseur à l’autre</h3>
-      <p>Cliquez sur la flèche à côté de <b>EQ</b> et choisissez-en un. Cela active aussi EQ. Dans la même liste, <b>Importer un profil…</b> en ajoute un autre et l’utilise aussitôt.</p>
+      <p>Cliquez sur <b>EQ</b> en bas du menu et choisissez-en un. Dans la même liste, <b>Importer un profil…</b> en ajoute un autre et l’utilise aussitôt.</p>
     </div>
     <img class="pic w300" src="img/fr/eq.jpg" alt="">
   </div>
@@ -297,7 +298,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Renommer et supprimer</h3>
   <p>Dans Réglages › Avancé, cliquez sur le bouton rond à trois points à côté d’un égaliseur, puis sur <b>Renommer…</b> ou <b>Supprimer</b>. Si vous supprimez celui qui est utilisé, EQ se désactive pour cet appareil.</p>
   <h3>Les désactiver</h3>
-  <p>Cliquez de nouveau sur le bouton. Pour retirer les boutons, désactivez-les dans Réglages › Avancé. Leur effet s’arrête alors aussi, et vos égaliseurs et crossfeeds enregistrés sont conservés.</p>
+  <p>Cliquez de nouveau sur <b>Mono</b>, ou choisissez <b>Désactivé</b> dans la liste pour le crossfeed ou EQ. Pour retirer les boutons, désactivez-les dans Réglages › Avancé. Leur effet s’arrête alors aussi, et vos égaliseurs et crossfeeds enregistrés sont conservés.</p>
   <div class="tip"><b>Vos enregistrements ne changent pas.</b> Mono, le crossfeed et EQ ne modifient que ce que vous entendez. Les fichiers que vous exportez depuis votre STAN restent identiques.</div>
   <div class="tip warn"><b>Bon à savoir.</b> Quand Mono, le crossfeed ou EQ est activé, le son arrive un peu plus tard, d’environ deux centièmes de seconde. Vous ne le remarquerez pas en écoutant ou en mixant. Désactivez-les quand vous jouez ou chantez avec votre STAN pendant un enregistrement.</div>
 </section>
@@ -329,8 +330,8 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Certains appareils, dont de nombreux moniteurs, ne laissent pas le Mac régler leur volume. Utilisez les commandes de l’appareil ou les curseurs de la section Apps.</p>
   <h3>Le volume ou la sortie d’une app ne change pas, ou Mono, le crossfeed et EQ ne s’activent pas</h3>
   <p>Ouvrez <b>Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système</b> et vérifiez qu’OpenAux est autorisée.</p>
-  <h3>Le bouton EQ n’apparaît pas</h3>
-  <p>Dans Réglages › Avancé, vérifiez que <b>Bouton EQ</b> est activé et que l’appareil utilisé a au moins un égaliseur enregistré.</p>
+  <h3>EQ n’apparaît pas dans le menu</h3>
+  <p>Dans Réglages › Avancé, vérifiez que <b>EQ</b> est activé et que l’appareil utilisé a au moins un égaliseur enregistré.</p>
   <h3>Le casque sonne comme un appel téléphonique</h3>
   <p>Désactivez <b>Garder le micro de … activé</b> ou choisissez un micro qui n’est pas celui du casque.</p>
   <h3>Un appareil Bluetooth ne se connecte pas</h3>

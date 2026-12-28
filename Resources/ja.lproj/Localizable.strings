@@ -134,9 +134,7 @@
 "Fills in only this, and you can change it before sending: %@" = "自動で入力されるのは次の内容だけで、送信前に変更できます：%@";
 "Advanced" = "詳細";
 "Show in menu" = "メニューに表示";
-"Mono button" = "モノラルボタン";
 "Lets you turn mono on or off for each device." = "デバイスごとにモノラルのオン/オフを切り替えられます。";
-"EQ button" = "EQボタン";
 "Lets you turn headphone EQ on or off for each device." = "デバイスごとにヘッドフォンEQのオン/オフを切り替えられます。";
 "EQ profiles" = "EQプロファイル";
 "No profile" = "プロファイルなし";
@@ -154,7 +152,6 @@
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "音声を取り込めませんでした。「システム設定」›「プライバシーとセキュリティ」›「画面収録とシステムオーディオ録音」で%@を許可してください。";
 "Options for %@" = "%@のオプション";
 "Rename profile" = "プロファイル名を変更";
-"EQ profiles for %@" = "%@のEQプロファイル";
 "Name" = "名前";
 "Cancel" = "キャンセル";
 "Volume is at zero" = "音量がゼロです";
@@ -172,7 +169,6 @@
 "Rename" = "名称変更";
 "Rename…" = "名称変更…";
 "Crossfeed" = "クロスフィード";
-"Crossfeed button" = "クロスフィードボタン";
 "Lets you turn crossfeed on or off for each pair of headphones." = "ヘッドフォンごとにクロスフィードのオン／オフを切り替えられます。";
 "What does crossfeed do?" = "クロスフィードとは？";
 "What crossfeed does" = "クロスフィードの働き";
@@ -199,7 +195,7 @@
 "Switch to headphones to hear it." = "聞くにはヘッドフォンに切り替えてください。";
 "Crossfeed is paused while Mono is on." = "モノラルがオンの間、クロスフィードは一時停止します。";
 "Crossfeed for %1$@: %2$@" = "%1$@のクロスフィード：%2$@";
-"Crossfeed strength for %@" = "%@のクロスフィードの強さ";
+"Off" = "オフ";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**理由。** スピーカーでは、それぞれの耳に左右両方の音が届きます。ヘッドフォンでは片側の音しか届きません。クロスフィードは、左右の音の一部を反対側の耳にも戻します。";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**反対側に送る音。** 主に低音と中低音です。カットオフより上では1オクターブあたり6 dBずつ小さくなります。スピーカーの音のように、約0.25ミリ秒遅れて届きます。";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**数値の意味。** 700 Hz、4.5 dBは、カットオフが700 Hzで、低音では反対側に送る音が直接の音より4.5 dB小さいという意味です。dBの数値が小さいほど強くなります。";

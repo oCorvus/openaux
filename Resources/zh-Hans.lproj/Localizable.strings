@@ -134,9 +134,7 @@
 "Fills in only this, and you can change it before sending: %@" = "仅自动填写以下内容，发送前可以更改：%@";
 "Advanced" = "高级";
 "Show in menu" = "在菜单中显示";
-"Mono button" = "单声道按钮";
 "Lets you turn mono on or off for each device." = "可为每个设备打开或关闭单声道。";
-"EQ button" = "均衡器按钮";
 "Lets you turn headphone EQ on or off for each device." = "可为每个设备打开或关闭耳机均衡器。";
 "EQ profiles" = "均衡器描述文件";
 "No profile" = "无描述文件";
@@ -154,7 +152,6 @@
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "无法采集音频。请在“系统设置”›“隐私与安全性”›“录屏与系统录音”中允许 %@。";
 "Options for %@" = "%@的选项";
 "Rename profile" = "重新命名描述文件";
-"EQ profiles for %@" = "%@的均衡器描述文件";
 "Name" = "名称";
 "Cancel" = "取消";
 "Volume is at zero" = "音量为零";
@@ -172,7 +169,6 @@
 "Rename" = "重新命名";
 "Rename…" = "重新命名…";
 "Crossfeed" = "交叉馈送";
-"Crossfeed button" = "交叉馈送按钮";
 "Lets you turn crossfeed on or off for each pair of headphones." = "可为每副耳机单独打开或关闭交叉馈送。";
 "What does crossfeed do?" = "交叉馈送有什么作用？";
 "What crossfeed does" = "交叉馈送的作用";
@@ -199,7 +195,7 @@
 "Switch to headphones to hear it." = "切换到耳机后才能听到。";
 "Crossfeed is paused while Mono is on." = "单声道打开时，交叉馈送会暂停。";
 "Crossfeed for %1$@: %2$@" = "%1$@ 的交叉馈送：%2$@";
-"Crossfeed strength for %@" = "%@ 的交叉馈送强度";
+"Off" = "关闭";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**原因。** 使用扬声器时，每只耳朵都能听到两侧的声音。使用耳机时，每只耳朵只能听到自己那一侧。交叉馈送会将每一侧的部分声音送回另一只耳朵。";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**送过去的声音。** 主要是低频和中低频。高于截止频率后，每倍频程衰减 6 dB。声音会晚约四分之一毫秒到达，就像来自扬声器。";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**数字的含义。** 700 Hz，4.5 dB 表示截止频率为 700 Hz，并且在低频中，送到另一侧的声音比直达声低 4.5 dB。dB 数字越小，效果越强。";

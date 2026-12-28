@@ -233,8 +233,9 @@
   <div class="row keep">
     <div class="text">
       <h3>Añadir los botones</h3>
-      <p>Haz clic en el engranaje, elige <b>Avanzado</b> y activa <b>Botón Mono</b>, <b>Botón Crossfeed</b>, <b>Botón EQ</b> o todos. Esto solo añade los botones a la parte inferior del menú. El sonido cambia cuando haces clic en ellos allí.</p>
-      <p>El botón EQ aparece cuando el dispositivo en uso tiene al menos un ecualizador guardado. El botón Crossfeed, unos auriculares con dos flechas, se oculta con los altavoces del Mac, las pantallas y AirPlay.</p>
+      <p>Haz clic en el engranaje, elige <b>Avanzado</b> y activa <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> o todos. Esto solo los añade a la parte inferior del menú. El sonido cambia cuando los activas allí.</p>
+      <p>Mono tiene su propio botón. Crossfeed (unos auriculares con dos flechas) y EQ comparten uno: haz clic en él para elegir en una lista. Es azul mientras uno de los dos está activado, y el otro se ve atenuado.</p>
+      <p>EQ aparece cuando el dispositivo en uso tiene al menos un ecualizador guardado. Crossfeed se oculta con los altavoces del Mac, las pantallas y AirPlay.</p>
       <img class="pic w300" src="img/es/buttons.jpg" alt="">
       <div class="caption">EQ activado, Mono desactivado</div>
       <h3>Qué hacen</h3>
@@ -252,7 +253,7 @@
     <div class="text">
       <h3>Crossfeed</h3>
       <p>Con altavoces, cada oído oye los dos lados. Con auriculares, cada oído oye solo el suyo. El crossfeed devuelve parte de cada lado al otro oído: más bajo, sobre todo graves y medios graves, y alrededor de un cuarto de milisegundo más tarde, como desde un altavoz. No se añade reverberación ni sonido de sala.</p>
-      <p>Haz clic en los auriculares para activarlo o desactivarlo. Haz clic en la flecha de al lado para elegir una intensidad. Esto también activa el crossfeed.</p>
+      <p>Haz clic en los auriculares en la parte inferior del menú y elige una intensidad en <b>Crossfeed</b>. Para desactivarlo, elige <b>Desactivado</b>.</p>
     </div>
     <img class="pic w300" src="img/es/crossfeed.jpg" alt="">
   </div>
@@ -270,13 +271,13 @@
     <li>En <a href="https://autoeq.app">autoeq.app</a>, elige tus auriculares en la parte superior de la página.</li>
     <li>En <b>Select equalizer app</b>, elige <b>EqualizerAPO ParametricEq</b>. Para <b>Sample rate</b>, recomendamos empezar con 48000. Si trabajas con una frecuencia más alta, como 96 kHz, introduce esa (96000). Pulsa Retorno. Después, haz clic en la flecha de descarga debajo de la tabla.</li>
     <li>En Ajustes › Avanzado, haz clic en <b>Importar…</b> junto a tus auriculares y elige el archivo. Puedes elegir varios a la vez.</li>
-    <li>Haz clic en <b>EQ</b> en la parte inferior del menú para activarlo.</li>
+    <li>Haz clic en <b>EQ</b> en la parte inferior del menú y elígelo.</li>
   </ol>
   <p>OpenAux guarda su propia copia, así que después puedes eliminar el archivo. Si te gusta autoeq.app, apóyalo con una estrella en <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. Es un proyecto independiente que no forma parte de OpenAux.</p>
   <div class="row keep">
     <div class="text">
       <h3>Cambiar de ecualizador</h3>
-      <p>Haz clic en la flecha junto a <b>EQ</b> y elige uno. Esto también activa EQ. <b>Importar perfil…</b>, en la misma lista, añade otro y lo usa al momento.</p>
+      <p>Haz clic en <b>EQ</b> en la parte inferior del menú y elige uno. <b>Importar perfil…</b>, en la misma lista, añade otro y lo usa al momento.</p>
     </div>
     <img class="pic w300" src="img/es/eq.jpg" alt="">
   </div>
@@ -297,7 +298,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Cambiar el nombre y eliminar</h3>
   <p>En Ajustes › Avanzado, haz clic en el botón redondo con tres puntos junto a un ecualizador y luego en <b>Cambiar nombre…</b> o <b>Eliminar</b>. Si eliminas el que está en uso, EQ se desactiva para ese dispositivo.</p>
   <h3>Desactivarlos</h3>
-  <p>Vuelve a hacer clic en el botón. Para quitar los botones, desactívalos en Ajustes › Avanzado. Así también dejan de actuar, y tus ecualizadores y crossfeeds guardados se conservan.</p>
+  <p>Vuelve a hacer clic en <b>Mono</b>, o elige <b>Desactivado</b> en la lista para crossfeed o EQ. Para quitar los botones, desactívalos en Ajustes › Avanzado. Así también dejan de actuar, y tus ecualizadores y crossfeeds guardados se conservan.</p>
   <div class="tip"><b>Tus grabaciones no cambian.</b> Mono, el crossfeed y EQ solo cambian lo que oyes. Los archivos que exportas desde tu DAW quedan igual.</div>
   <div class="tip warn"><b>Conviene saberlo.</b> Con Mono, el crossfeed o EQ activado, el sonido llega un poco más tarde, unas dos centésimas de segundo. No lo notarás al escuchar o mezclar. Desactívalos cuando toques o cantes con tu DAW mientras grabas.</div>
 </section>
@@ -329,8 +330,8 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Algunos dispositivos, como muchos monitores, no permiten que el Mac cambie su volumen. Usa los controles del propio dispositivo o los de la sección Apps.</p>
   <h3>El volumen o la salida de una app no cambia, o Mono, el crossfeed y EQ no se activan</h3>
   <p>Abre <b>Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y del audio del sistema</b> y comprueba que OpenAux tenga permiso.</p>
-  <h3>Falta el botón EQ</h3>
-  <p>En Ajustes › Avanzado, comprueba que <b>Botón EQ</b> esté activado y que el dispositivo en uso tenga al menos un ecualizador guardado.</p>
+  <h3>EQ no aparece en el menú</h3>
+  <p>En Ajustes › Avanzado, comprueba que <b>EQ</b> esté activado y que el dispositivo en uso tenga al menos un ecualizador guardado.</p>
   <h3>Los auriculares suenan como una llamada telefónica</h3>
   <p>Desactiva <b>Mantener activo el micrófono de …</b> o elige un micrófono que no sea el de los auriculares.</p>
   <h3>Un dispositivo Bluetooth no se conecta</h3>

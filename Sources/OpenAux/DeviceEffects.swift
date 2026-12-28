@@ -80,11 +80,11 @@ final class DeviceEffects: ObservableObject {
     func toggleMono(_ device: AudioDevice) {
         toggle(device) { $0.isMono.toggle() }
     }
-    func toggleCrossfeed(_ device: AudioDevice) {
-        toggle(device) { $0.isCrossfeedOn.toggle() }
+    func turnOffCrossfeed(_ device: AudioDevice) {
+        toggle(device) { $0.isCrossfeedOn = false }
     }
-    func toggleEQ(_ device: AudioDevice) {
-        toggle(device) { $0.isEQOn = $0.chosen != nil && !$0.isEQOn }
+    func turnOffEQ(_ device: AudioDevice) {
+        toggle(device) { $0.isEQOn = false }
     }
     private func toggle(_ device: AudioDevice, _ edit: (inout Setting) -> Void) {
         let mono = isMono(device), crossfeed = isCrossfeedOn(device), eq = isEQOn(device)

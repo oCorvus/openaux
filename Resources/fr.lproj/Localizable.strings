@@ -134,9 +134,7 @@
 "Fills in only this, and you can change it before sending: %@" = "Seules ces informations sont préremplies, et vous pouvez les modifier avant l’envoi : %@";
 "Advanced" = "Avancé";
 "Show in menu" = "Afficher dans le menu";
-"Mono button" = "Bouton Mono";
 "Lets you turn mono on or off for each device." = "Permet d’activer ou de désactiver le son mono pour chaque appareil.";
-"EQ button" = "Bouton EQ";
 "Lets you turn headphone EQ on or off for each device." = "Permet d’activer ou de désactiver l’égalisation du casque pour chaque appareil.";
 "EQ profiles" = "Profils d’égalisation";
 "No profile" = "Aucun profil";
@@ -154,7 +152,6 @@
 "Couldn't capture audio. In System Settings › Privacy & Security › Screen & System Audio Recording, allow %@." = "Impossible de capter le son. Dans Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système, autorisez %@.";
 "Options for %@" = "Options pour %@";
 "Rename profile" = "Renommer le profil";
-"EQ profiles for %@" = "Profils d’égalisation pour %@";
 "Name" = "Nom";
 "Cancel" = "Annuler";
 "Volume is at zero" = "Le volume est à zéro";
@@ -172,7 +169,6 @@
 "Rename" = "Renommer";
 "Rename…" = "Renommer…";
 "Crossfeed" = "Crossfeed";
-"Crossfeed button" = "Bouton Crossfeed";
 "Lets you turn crossfeed on or off for each pair of headphones." = "Permet d’activer ou de désactiver le crossfeed pour chaque casque.";
 "What does crossfeed do?" = "Que fait le crossfeed ?";
 "What crossfeed does" = "Ce que fait le crossfeed";
@@ -199,7 +195,7 @@
 "Switch to headphones to hear it." = "Passez à un casque pour l’entendre.";
 "Crossfeed is paused while Mono is on." = "Le crossfeed est en pause tant que Mono est activé.";
 "Crossfeed for %1$@: %2$@" = "Crossfeed pour %1$@ : %2$@";
-"Crossfeed strength for %@" = "Intensité du crossfeed pour %@";
+"Off" = "Désactivé";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**Pourquoi.** Avec des enceintes, chaque oreille entend les deux côtés. Avec un casque, chaque oreille n’entend que le sien. Le crossfeed renvoie une partie de chaque côté vers l’autre oreille.";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**Ce qui passe.** Surtout les graves et les bas médiums. Au-dessus de la fréquence de coupure, le son baisse de 6 dB par octave. Il arrive environ un quart de milliseconde plus tard, comme depuis une enceinte.";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**Les chiffres.** 700 Hz, 4,5 dB signifie que la fréquence de coupure est de 700 Hz et que, dans les graves, le son croisé est 4,5 dB plus faible que le son direct. Un nombre de dB plus petit est plus fort.";
