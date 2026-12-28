@@ -19,6 +19,9 @@ struct MenuView: View {
     @AppStorage("section.input") private var inputOpen = true
     @AppStorage("section.apps") private var appsOpen = true
 
+    /// Quit only asks at first, so that a missed click on the button next to it can't quit.
+    @State private var asksToQuit = false
+
     /// The volume and the footer always stay visible; the lists between them scroll when they don't fit.
     static let barHeight: CGFloat = 50
 
@@ -76,21 +79,48 @@ struct MenuView: View {
                 HStack(spacing: 0) { EffectButtons(device: device, isSpread: true) }
                     .frame(height: 26).padding(.top, 12)
             }
-            HStack(spacing: 0) {
-                gear
+            Group { if asksToQuit { quitQuestion } else { mainButtons } }
+                .frame(height: Self.barHeight)
+        }
+        .onChange(of: room.openings) { asksToQuit = false }
+        .task(id: asksToQuit) {
+            // The buttons come back by themselves, but VoiceOver needs time to read the question.
+            guard asksToQuit, !NSWorkspace.shared.isVoiceOverEnabled else { return }
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled { asksToQuit = false }
+        }
+    }
+
+    private var mainButtons: some View {
+        HStack(spacing: 0) {
+            gear
+            Spacer(minLength: EffectButtons.gap)
+            if !effectsNeedLine, let device = audio.defaultDevice {
+                EffectButtons(device: device, isSpread: EffectButtons.kinds(for: device, effects).count > 2)
                 Spacer(minLength: EffectButtons.gap)
-                if !effectsNeedLine, let device = audio.defaultDevice {
-                    EffectButtons(device: device, isSpread: EffectButtons.kinds(for: device, effects).count > 2)
-                    Spacer(minLength: EffectButtons.gap)
-                }
-                FooterButton(help: L("Quit %@", AppInfo.name)) {
-                    NSApplication.shared.terminate(nil)
-                } label: {
-                    Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
-                        .padding(.horizontal, 12).frame(height: 26)
-                }
             }
-            .frame(height: Self.barHeight)
+            FooterButton(help: L("Quit %@", AppInfo.name)) { asksToQuit = true } label: {
+                Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.horizontal, 12).frame(height: 26)
+            }
+        }
+    }
+
+    /// Takes the place of the buttons after a click on Quit. Cancel covers the spot where Quit was, so a double-click
+    /// there doesn't quit either.
+    private var quitQuestion: some View {
+        HStack(spacing: 0) {
+            FooterButton(help: L("Quit %@", AppInfo.name), isOn: true, color: .red) {
+                NSApplication.shared.terminate(nil)
+            } label: {
+                Text(L("Quit %@", AppInfo.name)).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.horizontal, 12).frame(height: 26)
+            }
+            Spacer(minLength: EffectButtons.gap)
+            FooterButton(help: L("Cancel")) { asksToQuit = false } label: {
+                Text(L("Cancel")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.horizontal, 12).frame(minWidth: EffectButtons.quitWidth, minHeight: 26, maxHeight: 26)
+            }
         }
     }
 
@@ -348,6 +378,7 @@ private struct FooterButton<Label: View>: View {
     let help: String
     /// Blue, for buttons that switch something on and off.
     var isOn = false
+    var color = Color.accentColor
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
@@ -355,7 +386,7 @@ private struct FooterButton<Label: View>: View {
     var body: some View {
         Button(action: action) {
             label.foregroundStyle(isOn ? Color.white : Color.primary)
-                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+                .background(Capsule().fill(isOn ? color : Color.primary.opacity(hovering ? 0.18 : 0.1)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -392,8 +423,9 @@ private struct EffectButtons: View {
             case .eq: return textWidths.eq + 45
             }
         }
-        return 26 + textWidths.quit + 24 + widths.reduce(0, +) + gap * CGFloat(kinds.count + 1) <= 280
+        return 26 + quitWidth + widths.reduce(0, +) + gap * CGFloat(kinds.count + 1) <= 280
     }
+    static var quitWidth: CGFloat { textWidths.quit + 24 }
     private static let textWidths: (mono: CGFloat, eq: CGFloat, quit: CGFloat) = {
         func width(_ text: String) -> CGFloat {
             (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 12, weight: .medium)]).width.rounded(.up)
