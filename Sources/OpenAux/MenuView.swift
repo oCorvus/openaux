@@ -103,10 +103,10 @@ struct MenuView: View {
     /// there doesn't quit either.
     private var quitQuestion: some View {
         HStack(spacing: 0) {
-            FooterButton(help: L("Quit %@", AppInfo.name), isOn: true, color: Color(.sRGB, red: 0.82, green: 0.08, blue: 0.13)) {
+            FooterButton(help: L("Quit %@", AppInfo.name), isRed: true) {
                 NSApplication.shared.terminate(nil)
             } label: {
-                Text(L("Quit %@", AppInfo.name)).font(.system(size: 12, weight: .medium)).fixedSize()
+                Text(L("Quit %@", AppInfo.name)).font(.system(size: 12, weight: .semibold)).fixedSize()
                     .padding(.horizontal, 12).frame(height: 26)
             }
             Spacer(minLength: 6)
@@ -381,20 +381,37 @@ private struct OverlayScroller: NSViewRepresentable {
     func updateNSView(_ view: Finder, context: Context) { view.apply() }
 }
 
+private extension Image {
+    /// One colour as a picture, because glass blends plain colours with what's behind it: orange turned pale yellow
+    /// in Dark Mode, and red coral.
+    static func swatch(_ color: NSColor) -> Image {
+        Image(nsImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+            color.setFill()
+            rect.fill()
+            return true
+        }).renderingMode(.original).resizable()
+    }
+}
+
 /// Grey capsule or circle in the footer, a little darker under the pointer.
 private struct FooterButton<Label: View>: View {
     let help: String
-    /// In `color`: blue for a button that switches something on and off, red for one that quits.
+    /// Blue, for buttons that switch something on and off.
     var isOn = false
-    var color = Color.accentColor
+    /// Apple's own red, for the one that quits.
+    var isRed = false
+    private static var red: Image { .swatch(.systemRed) }
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            label.foregroundStyle(isOn ? Color.white : Color.primary)
-                .background(Capsule().fill(isOn ? color : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+            label.foregroundStyle(isOn || isRed ? Color.white : Color.primary)
+                .background {
+                    if isRed { Self.red.clipShape(Capsule()) }
+                    else { Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)) }
+                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -1069,19 +1086,10 @@ private struct AppVolumeSlider: View {
 
     /// Of a small slider: how far the knob's centre stays from the ends, and half its width.
     static let knobInset: CGFloat = 8, knobRadius: CGFloat = 8
-    private static let orange = swatch(.systemOrange)
+    private static let orange = Image.swatch(.systemOrange)
     /// The mark: grey, and white (black in Light Mode, where white would disappear) under the pointer.
-    private static let markDark = swatch(NSColor(white: 0.62, alpha: 1)), markLight = swatch(NSColor(white: 0.45, alpha: 1))
-    private static let markDarkOver = swatch(.white), markLightOver = swatch(NSColor(white: 0.1, alpha: 1))
-
-    /// A picture, because glass blends plain colours with what's behind it: orange turned pale yellow in Dark Mode.
-    private static func swatch(_ color: NSColor) -> Image {
-        Image(nsImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
-            color.setFill()
-            rect.fill()
-            return true
-        }).renderingMode(.original).resizable()
-    }
+    private static let markDark = Image.swatch(NSColor(white: 0.62, alpha: 1)), markLight = Image.swatch(NSColor(white: 0.45, alpha: 1))
+    private static let markDarkOver = Image.swatch(.white), markLightOver = Image.swatch(NSColor(white: 0.1, alpha: 1))
 
     var body: some View {
         Slider(value: Binding(get: { Double(volume) }, set: { set(Float($0)) }),
