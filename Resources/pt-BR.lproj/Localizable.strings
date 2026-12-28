@@ -162,11 +162,12 @@
 "Couldn't import the EQ profile." = "Não foi possível importar o perfil de equalização.";
 "How to get an EQ" = "Como obter um equalizador";
 "Need an EQ for your headphones?" = "Precisa de um equalizador para seus fones?";
-"Look for them on %@." = "Procure-os em %@.";
-"Open %@ and pick your headphones at the top of the page." = "Abra %@ e escolha seus fones na parte superior da página.";
+"We like %@. Files from other places work too." = "Gostamos do %@. Outras fontes também funcionam.";
+"%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:" = "O %1$@ pode usar arquivos **ParametricEQ.txt** de qualquer origem. Recomendamos o %2$@, um ótimo recurso gratuito. Para obter um equalizador lá:";
+"On %@, pick your headphones at the top of the page." = "No %@, escolha seus fones na parte superior da página.";
 "Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return." = "Em **Select equalizer app**, escolha **EqualizerAPO ParametricEq**. Para **Sample rate**, recomendamos começar com 48000. Se você trabalha com uma taxa mais alta, como 96 kHz, digite essa (96000). Pressione Retorno.";
 "Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "Clique na seta de download abaixo da tabela. Depois, clique em **Importar…** ao lado dos seus fones nesta janela e escolha o arquivo.";
-"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.app é um site gratuito que não faz parte do %@. O manual do usuário mostra como escrever seu próprio equalizador.";
+"If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ." = "Se você gosta do autoeq.app, apoie-o com uma estrela no %1$@. É um projeto separado, que não faz parte do %2$@. O manual do usuário mostra como escrever seu próprio equalizador.";
 "Remove" = "Remover";
 "Rename" = "Renomear";
 "Rename…" = "Renomear…";

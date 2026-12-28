@@ -233,7 +233,7 @@ private struct AdvancedSettings: View {
                     .popover(isPresented: $showsGuide, arrowEdge: .trailing) { EQGuide() }
             } label: {
                 Text(L("Need an EQ for your headphones?"))
-                Text(LocalizedStringKey(L("Look for them on %@.", EQGuide.link)))
+                Text(LocalizedStringKey(L("We like %@. Files from other places work too.", EQGuide.link)))
             }
         }
         ForEach(outputs) { output in
@@ -297,11 +297,12 @@ private struct AdvancedSettings: View {
 
 /// Where to get an EQ file and which kind to pick. The names in bold are the website's own, in English in every language.
 private struct EQGuide: View {
-    /// Not ours, so only suggested: a free site with measured EQs for thousands of headphones.
+    /// Not ours and not the only one, so only suggested: a free site with EQs made from headphone measurements.
     static let link = "[autoeq.app](https://autoeq.app)"
+    private static let project = "[GitHub](https://github.com/jaakkopasanen/AutoEq)"
 
     private var steps: [String] {
-        [L("Open %@ and pick your headphones at the top of the page.", Self.link),
+        [L("On %@, pick your headphones at the top of the page.", Self.link),
          L("Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return."),
          L("Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file.")]
     }
@@ -309,6 +310,7 @@ private struct EQGuide: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L("How to get an EQ")).font(.headline)
+            Text(LocalizedStringKey(L("%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:", AppInfo.name, Self.link)))
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 6, verticalSpacing: 8) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     GridRow {
@@ -317,7 +319,7 @@ private struct EQGuide: View {
                     }
                 }
             }
-            Text(L("autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ.", AppInfo.name))
+            Text(LocalizedStringKey(L("If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ.", Self.project, AppInfo.name)))
                 .font(.callout).foregroundStyle(.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)

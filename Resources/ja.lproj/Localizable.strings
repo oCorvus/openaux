@@ -162,11 +162,12 @@
 "Couldn't import the EQ profile." = "EQプロファイルを読み込めませんでした。";
 "How to get an EQ" = "EQの入手方法";
 "Need an EQ for your headphones?" = "ヘッドフォン用のEQが必要ですか？";
-"Look for them on %@." = "%@で探せます。";
-"Open %@ and pick your headphones at the top of the page." = "%@を開き、ページの一番上でお使いのヘッドフォンを選びます。";
+"We like %@. Files from other places work too." = "おすすめは%@です。ほかで入手したファイルも使えます。";
+"%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:" = "%1$@では、どこで入手した**ParametricEQ.txt**ファイルでも使えます。おすすめは、無料で使えるすばらしいサイト%2$@です。入手方法：";
+"On %@, pick your headphones at the top of the page." = "%@で、ページの一番上からお使いのヘッドフォンを選びます。";
 "Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return." = "**Select equalizer app**で**EqualizerAPO ParametricEq**を選びます。**Sample rate**は、まず48000をおすすめします。96 kHzなど、より高いレートで作業する場合は、その値（96000）を入力します。Returnキーを押します。";
 "Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "表の下にあるダウンロードの矢印をクリックします。次に、このウインドウでヘッドフォンの横にある「**読み込む…**」をクリックし、ファイルを選びます。";
-"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.appは無料のWebサイトで、%@の一部ではありません。自分でEQを書く方法はユーザマニュアルで説明しています。";
+"If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ." = "autoeq.appが気に入ったら、%1$@でスターを付けて応援してください。%2$@とは別のプロジェクトです。自分でEQを書く方法はユーザマニュアルで説明しています。";
 "Remove" = "削除";
 "Rename" = "名称変更";
 "Rename…" = "名称変更…";

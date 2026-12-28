@@ -162,11 +162,12 @@
 "Couldn't import the EQ profile." = "Das EQ-Profil konnte nicht importiert werden.";
 "How to get an EQ" = "So bekommst du einen EQ";
 "Need an EQ for your headphones?" = "Brauchst du einen EQ für deine Kopfhörer?";
-"Look for them on %@." = "Suche sie auf %@.";
-"Open %@ and pick your headphones at the top of the page." = "Öffne %@ und wähle oben auf der Seite deine Kopfhörer aus.";
+"We like %@. Files from other places work too." = "Wir mögen %@. Dateien aus anderen Quellen gehen auch.";
+"%1$@ can use **ParametricEQ.txt** files from any source. We recommend %2$@, a great free resource. To get an EQ there:" = "%1$@ kann **ParametricEQ.txt**-Dateien aus jeder Quelle verwenden. Wir empfehlen %2$@, ein tolles kostenloses Angebot. So bekommst du dort einen EQ:";
+"On %@, pick your headphones at the top of the page." = "Wähle auf %@ oben auf der Seite deine Kopfhörer aus.";
 "Under **Select equalizer app**, choose **EqualizerAPO ParametricEq**. For **Sample rate**, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return." = "Wähle unter **Select equalizer app** die Option **EqualizerAPO ParametricEq**. Für **Sample rate** empfehlen wir zum Einstieg 48000. Arbeitest du mit einer höheren Rate, etwa 96 kHz, gib stattdessen diese ein (96000). Drücke die Eingabetaste.";
 "Click the download arrow below the table. Then click **Import…** next to your headphones in this window and choose the file." = "Klicke auf den Download-Pfeil unter der Tabelle. Klicke dann in diesem Fenster neben deinen Kopfhörern auf **Importieren …** und wähle die Datei aus.";
-"autoeq.app is a free website that isn't part of %@. The user manual shows how to write your own EQ." = "autoeq.app ist eine kostenlose Website, die nicht zu %@ gehört. Im Benutzerhandbuch steht, wie du einen eigenen EQ schreibst.";
+"If you like autoeq.app, support it with a star on %1$@. It's a separate project, not part of %2$@. The user manual shows how to write your own EQ." = "Wenn dir autoeq.app gefällt, unterstütze es mit einem Stern auf %1$@. Es ist ein eigenes Projekt und gehört nicht zu %2$@. Im Benutzerhandbuch steht, wie du einen eigenen EQ schreibst.";
 "Remove" = "Entfernen";
 "Rename" = "Umbenennen";
 "Rename…" = "Umbenennen …";
