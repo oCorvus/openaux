@@ -48,7 +48,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/feature-eq.jpg" alt="Mono and EQ buttons at the bottom of the menu, with a list of saved EQ profiles">
+      <img src="docs/images/feature-eq.jpg" alt="Crossfeed and EQ under the output in use, with a list of saved EQ profiles">
       <p><b>Correct your headphones, or listen in mono</b><br>Import a measured EQ profile for your headphones and switch it on and off from the menu. Optional: you add the buttons in Settings.</p>
     </td>
     <td width="50%" valign="top">

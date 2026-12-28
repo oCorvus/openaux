@@ -52,19 +52,21 @@ crop() {
 for lang in "${@:-en}"; do
   mkdir -p "docs/manual/img/$lang"
   # Where the text makes something wider or taller than in English.
-  arrow=257 pop=590 mic=76 list=330 advanced=504
-  case $lang in de) pop=622 advanced=518 ;; es|pt-BR) mic=90 advanced=518 ;; fr) advanced=532 ;; ja) list=384 ;; zh-Hans) arrow=268 ;; esac
+  pop=590 mic=76 list=330 advanced=504
+  case $lang in de) pop=622 advanced=518 ;; es|pt-BR) mic=90 advanced=518 ;; fr) advanced=532 ;; ja) list=384 ;; esac
   capture menu 0 -wallpaper "$WALLPAPER"
   capture collapsed 0 --collapsed -wallpaper "$WALLPAPER"
-  capture plain 0 --pinned --effects
+  capture plain 0 --pinned
+  capture effects 0 --effects --crossfeed --effects-open
   capture connecting 0 --connecting
   capture mic 0 --expanded
   capture zero 0 -sideVolume 0
   capture boost 0 --boost
   capture rate 880 --pinned -click 335,172
   capture output 560 --apps-only -click 349,251
-  capture eq 341 --collapsed --effects -click $arrow,288
-  capture crossfeed 341 --collapsed --effects --crossfeed -click $strength
+  # The capsules on the lines for crossfeed and EQ, under the output in use.
+  capture crossfeed 480 --effects --crossfeed --effects-open -click 335,170
+  capture eq 480 --effects --crossfeed --effects-open -click 335,198
   for tab in general devices advanced about; do
     extra=(); [ $tab = advanced ] && extra=(--effects --crossfeed); [ $tab = about ] && extra=(--notes)
     capture "settings-$tab" 0 --settings $tab --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)" ${extra[@]+"${extra[@]}"}
@@ -85,9 +87,9 @@ for lang in "${@:-en}"; do
   crop sync plain            70 612 300  30
   crop daw plain             70 642 300  30
   crop boost boost           70 578 300 134
-  crop buttons plain         70 836 300  38
-  crop eq eq                 60 266 $list 194
-  crop crossfeed crossfeed   60 266 $list 220
+  crop buttons effects       60 124 320  92
+  crop eq eq                 60 124 $list 260
+  crop crossfeed crossfeed   60 124 $list 260
   crop settings-general settings-general
   crop settings-devices settings-devices
   crop settings-advanced settings-advanced 0 0 439 $advanced
