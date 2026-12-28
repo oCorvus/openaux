@@ -478,7 +478,7 @@ private struct CrossfeedGraph: View {
 private struct CrossfeedGuide: View {
     private var points: [String] {
         [L("**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear."),
-         L("**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker."),
+         L("**What crosses over.** Mostly sound below the cutoff. Above it, sound fades by 6 dB per octave. With the three built-in strengths, bass arrives about a quarter of a millisecond late, similar to a speaker. The delay is shorter for higher sounds, and with a higher cutoff."),
          L("**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger."),
          L("**What else changes.** With the three built-in strengths, sound in the center loses 1 to 2 dB of treble. Sound on one side loses 2.5 to 4 dB of bass in that ear, and the other ear gains some. No reverb or room sound is added."),
          L("**Your files.** Only what you hear changes, not what your DAW exports. Like Mono and EQ, crossfeed delays the sound by about 0.02 seconds."),

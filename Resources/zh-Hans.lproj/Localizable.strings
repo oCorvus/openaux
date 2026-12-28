@@ -203,7 +203,7 @@
 "Expanded" = "已展开";
 "Collapsed" = "已折叠";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**原因。** 使用扬声器时，每只耳朵都能听到两侧的声音。使用耳机时，每只耳朵只能听到自己那一侧。交叉馈送会将每一侧的部分声音送回另一只耳朵。";
-"**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**送过去的声音。** 主要是低频和中低频。高于截止频率后，每倍频程衰减 6 dB。声音会晚约四分之一毫秒到达，就像来自扬声器。";
+"**What crosses over.** Mostly sound below the cutoff. Above it, sound fades by 6 dB per octave. With the three built-in strengths, bass arrives about a quarter of a millisecond late, similar to a speaker. The delay is shorter for higher sounds, and with a higher cutoff." = "**送过去的声音。** 主要是低于截止频率的声音。高于截止频率后，每倍频程衰减 6 dB。使用三种内置强度时，低频会晚约四分之一毫秒到达，与来自扬声器的情况相似。声音频率越高、截止频率越高，延迟越短。";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**数字的含义。** 700 Hz，4.5 dB 表示截止频率为 700 Hz，并且在低频中，送到另一侧的声音比直达声低 4.5 dB。dB 数字越小，效果越强。";
 "**What else changes.** With the three built-in strengths, sound in the center loses 1 to 2 dB of treble. Sound on one side loses 2.5 to 4 dB of bass in that ear, and the other ear gains some. No reverb or room sound is added." = "**其他变化。** 使用三种内置强度时，中间的声音会损失 1 到 2 dB 高频。只在一侧的声音，在该侧耳朵会损失 2.5 到 4 dB 低频，另一只耳朵则会增加一些。不会添加混响或房间声。";
 "**Your files.** Only what you hear changes, not what your DAW exports. Like Mono and EQ, crossfeed delays the sound by about 0.02 seconds." = "**你的文件。** 只改变你听到的声音，不改变 DAW 导出的文件。与单声道和均衡器一样，声音会延迟约 0.02 秒。";
