@@ -52,8 +52,15 @@ crop() {
 for lang in "${@:-en}"; do
   mkdir -p "docs/manual/img/$lang"
   # Where the text makes something wider or taller than in English.
-  pop=590 mic=76 list=330 advanced=504
-  case $lang in de) pop=622 advanced=518 ;; es|pt-BR) mic=90 advanced=518 ;; fr) advanced=532 ;; ja) list=384 ;; esac
+  pop=590 mic=76 crossfeed=500 eq=418 advanced=593
+  case $lang in
+    de) pop=622 crossfeed=513 eq=444 advanced=621 ;;
+    es) mic=90 crossfeed=496 eq=423 advanced=621 ;;
+    fr) crossfeed=508 eq=441 advanced=639 ;;
+    ja) crossfeed=542 eq=468 ;;
+    pt-BR) mic=90 crossfeed=508 eq=423 advanced=621 ;;
+    zh-Hans) eq=413 ;;
+  esac
   capture menu 0 -wallpaper "$WALLPAPER"
   capture collapsed 0 --collapsed -wallpaper "$WALLPAPER"
   capture plain 0 --pinned
@@ -64,9 +71,9 @@ for lang in "${@:-en}"; do
   capture boost 0 --boost
   capture rate 880 --pinned -click 335,172
   capture output 560 --apps-only -click 349,251
-  # The capsules on the lines for crossfeed and EQ, under the output in use.
-  capture crossfeed 480 --effects --crossfeed --effects-open -click 335,170
-  capture eq 480 --effects --crossfeed --effects-open -click 335,198
+  # The arrows in the capsules for crossfeed and EQ, under the output in use.
+  capture crossfeed 480 --effects --crossfeed --effects-open -click 348,170
+  capture eq 480 --effects --crossfeed --effects-open -click 348,198
   for tab in general devices advanced about; do
     extra=(); [ $tab = advanced ] && extra=(--effects --crossfeed); [ $tab = about ] && extra=(--notes)
     capture "settings-$tab" 0 --settings $tab --pinned -outputPriority "(demo.90002, demo.90003, demo.90007, demo.90001)" ${extra[@]+"${extra[@]}"}
@@ -87,11 +94,13 @@ for lang in "${@:-en}"; do
   crop sync plain            70 612 300  30
   crop daw plain             70 642 300  30
   crop boost boost           70 578 300 134
-  crop buttons effects       60 124 320  92
-  crop eq eq                 60 124 $list 260
-  crop crossfeed crossfeed   60 124 $list 260
+  # These three start at the panel's edge, because the arrow is in its margin.
+  crop buttons effects       60 120 306  96
+  crop crossfeed crossfeed   60 120 $crossfeed 226
+  crop eq eq                 60 120 $eq 226
   crop settings-general settings-general
   crop settings-devices settings-devices
+  # Down to the end of the crossfeed part; the EQ profiles are further down.
   crop settings-advanced settings-advanced 0 0 439 $advanced
   crop settings-about settings-about       0 0 439 572
   du -ch "docs/manual/img/$lang"/*.jpg | tail -1
