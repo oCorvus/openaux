@@ -196,6 +196,12 @@
 "Crossfeed is paused while Mono is on." = "El crossfeed se detiene mientras Mono está activado.";
 "Crossfeed for %1$@: %2$@" = "Crossfeed para %1$@: %2$@";
 "Off" = "Desactivado";
+"%@ on" = "%@: sí";
+"%@ off" = "%@: no";
+"%@ paused" = "%@: en pausa";
+"Crossfeed and EQ for %@" = "Crossfeed y EQ para %@";
+"Expanded" = "Expandido";
+"Collapsed" = "Contraído";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**Por qué.** Con altavoces, cada oído oye los dos lados. Con auriculares, cada oído oye solo el suyo. El crossfeed devuelve parte de cada lado al otro oído.";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**Qué se cruza.** Sobre todo graves y medios graves. Por encima de la frecuencia de corte baja 6 dB por octava. Llega alrededor de un cuarto de milisegundo más tarde, como desde un altavoz.";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**Los números.** 700 Hz, 4,5 dB significa que la frecuencia de corte es de 700 Hz y que, en los graves, el sonido cruzado es 4,5 dB más bajo que el directo. Un número de dB menor es más fuerte.";

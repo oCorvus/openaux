@@ -18,6 +18,8 @@ struct MenuView: View {
     @AppStorage("section.output") private var outputOpen = true
     @AppStorage("section.input") private var inputOpen = true
     @AppStorage("section.apps") private var appsOpen = true
+    /// Crossfeed and EQ, under the output in use.
+    @AppStorage("section.effects") private var effectsOpen = false
 
     /// Quit only asks at first, so that a missed click on the button next to it can't quit.
     @State private var asksToQuit = false
@@ -81,7 +83,15 @@ struct MenuView: View {
         HStack(spacing: 0) {
             gear
             Spacer(minLength: 6)
-            if let device = audio.defaultDevice { EffectButtons(device: device, effects: effects) }
+            if effects.showsMono, let device = audio.defaultDevice {
+                let isOn = effects.isMono(device)
+                FooterButton(help: L("Mono for %@", device.name), isOn: isOn) { effects.toggleMono(device) } label: {
+                    Text(L("Mono")).font(.system(size: 12, weight: .medium)).fixedSize()
+                        .padding(.horizontal, 12).frame(height: 26)
+                }
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Spacer(minLength: 6)
+            }
             FooterButton(help: L("Quit %@", AppInfo.name)) { asksToQuit = true } label: {
                 Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
                     .padding(.horizontal, 12).frame(height: 26)
@@ -93,7 +103,7 @@ struct MenuView: View {
     /// there doesn't quit either.
     private var quitQuestion: some View {
         HStack(spacing: 0) {
-            FooterButton(help: L("Quit %@", AppInfo.name), isOn: true, color: .red) {
+            FooterButton(help: L("Quit %@", AppInfo.name), isOn: true, color: Color(.sRGB, red: 0.82, green: 0.08, blue: 0.13)) {
                 NSApplication.shared.terminate(nil)
             } label: {
                 Text(L("Quit %@", AppInfo.name)).font(.system(size: 12, weight: .medium)).fixedSize()
@@ -129,15 +139,26 @@ struct MenuView: View {
     }
 
     @ViewBuilder private var outputSection: some View {
-        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name)
+        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name,
+                      summaryView: audio.defaultDevice.flatMap { device in
+                          let status = EffectStatus(device, effects)
+                          return status.isEmpty ? nil : AnyView(EffectSummary(name: device.name, status: status))
+                      })
         if outputOpen {
         VStack(spacing: 0) { // rows 32 pt apart, like macOS's
             ForEach(audio.visibleDevices) { device in
-                DeviceRow(device: device, isSelected: device.id == (audio.switchingTo ?? audio.defaultID), isHidden: false,
+                let isSelected = device.id == (audio.switchingTo ?? audio.defaultID)
+                let status = isSelected ? EffectStatus(device, effects) : EffectStatus()
+                DeviceRow(device: device, isSelected: isSelected, isHidden: false, effects: status,
                           setRate: { audio.setSampleRate(device, $0) },
                           keepListed: keepListed(device),
                           select: { audio.select(device) },
                           toggleHidden: { audio.setHidden(device, true) })
+                    .overlay(alignment: .leading) {
+                        // In the margin, like the arrows in Finder's lists, so the name keeps its room.
+                        if !status.isEmpty { EffectsArrow(isOpen: $effectsOpen, isOn: status.isOn, name: device.name).offset(x: -12) }
+                    }
+                if !status.isEmpty, effectsOpen { EffectRows(device: device, status: status, effects: effects) }
             }
             disconnectedRows(audio.disconnectedOutputs, asInput: false)
             if !audio.hiddenDevices.isEmpty {
@@ -234,7 +255,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(effectsOpen)\(audio.defaultDevice.map { EffectStatus($0, effects).count } ?? 0)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
@@ -382,124 +403,186 @@ private struct FooterButton<Label: View>: View {
     }
 }
 
-/// Mono, and one button for Crossfeed and EQ, for one device. Each part is there only if it was added in
-/// Settings › Advanced, Crossfeed only for a device that can be headphones, and EQ only for one with a profile.
-/// Goes between the gear and Quit, and shares out the free room.
-private struct EffectButtons: View {
-    let device: AudioDevice
-    @ObservedObject var effects: DeviceEffects
+/// Whether crossfeed and EQ are on for a device. Each is there only if it was added in Settings › Advanced, crossfeed
+/// only for a device that can be headphones, and EQ only for one with a profile.
+private struct EffectStatus {
+    enum State { case on, off, paused }
+    var crossfeed, eq: State?
 
-    var body: some View {
-        if effects.showsMono {
-            mono
-            Spacer(minLength: 6)
+    init() {}
+    init(_ device: AudioDevice, _ effects: DeviceEffects) {
+        if effects.showsCrossfeed, device.canCrossfeed {
+            crossfeed = !effects.isCrossfeedOn(device) ? .off : effects.isCrossfeedPaused(device) ? .paused : .on
         }
-        let hasCrossfeed = effects.showsCrossfeed && device.canCrossfeed
-        let profile = effects.showsEQ ? effects.settings[device.uid]?.chosen : nil
-        if hasCrossfeed || profile != nil {
-            HeadphonesButton(device: device, hasCrossfeed: hasCrossfeed, profile: profile, effects: effects)
-            Spacer(minLength: 6)
-        }
+        if effects.showsEQ, effects.settings[device.uid]?.chosen != nil { eq = effects.isEQOn(device) ? .on : .off }
     }
 
-    private var mono: some View {
-        let isOn = effects.isMono(device)
-        return FooterButton(help: L("Mono for %@", device.name), isOn: isOn) { effects.toggleMono(device) } label: {
-            Text(L("Mono")).font(.system(size: 12, weight: .medium)).fixedSize()
-                .padding(.horizontal, 12).frame(height: 26)
+    var count: Int { (crossfeed == nil ? 0 : 1) + (eq == nil ? 0 : 1) }
+    var isEmpty: Bool { count == 0 }
+    var isOn: Bool { crossfeed == .on || eq == .on }
+
+    /// "Crossfeed on · EQ off", with what's on in blue.
+    var text: AttributedString {
+        var text = AttributedString()
+        for (name, state) in [(L("Crossfeed"), crossfeed), (L("EQ"), eq)] {
+            guard let state else { continue }
+            if !text.characters.isEmpty { text += AttributedString(" · ") }
+            switch state {
+            case .on:
+                var part = AttributedString(L("%@ on", name))
+                part.swiftUI.foregroundColor = Color.accentColor
+                part.swiftUI.font = Font.system(size: 10, weight: .semibold)
+                text += part
+            case .off: text += AttributedString(L("%@ off", name))
+            case .paused: text += AttributedString(L("%@ paused", name))
+            }
         }
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        return text
     }
 }
 
-/// Opens a list to pick a crossfeed and an EQ. Shows both names, and dims the one that's off while the other is on.
-/// Mono pauses crossfeed.
-private struct HeadphonesButton: View {
-    let device: AudioDevice
-    let hasCrossfeed: Bool
-    /// The chosen EQ profile; nil leaves EQ out.
-    let profile: EQProfile?
-    @ObservedObject var effects: DeviceEffects
-    @State private var hovering = false
-
-    private var isPaused: Bool { effects.isCrossfeedPaused(device) }
-    private var crossfeedOn: Bool { hasCrossfeed && effects.isCrossfeedOn(device) && !isPaused }
-    private var eqOn: Bool { profile != nil && effects.isEQOn(device) }
+/// The output in use while the section is closed, after a mark for crossfeed and EQ: blue is on, faded is off.
+private struct EffectSummary: View {
+    let name: String
+    let status: EffectStatus
 
     var body: some View {
-        let isOn = crossfeedOn || eqOn
-        Menu {
-            if hasCrossfeed { crossfeedChoices }
-            if profile != nil { eqChoices }
-        } label: {
-            HStack(spacing: 7) {
-                if hasCrossfeed { CrossfeedIcon().opacity(crossfeedOn || !(isOn || isPaused) ? 1 : 0.45) }
-                if profile != nil {
-                    Text(L("EQ")).font(.system(size: 12, weight: .medium)).fixedSize().opacity(eqOn || !isOn ? 1 : 0.45)
+        HStack(spacing: 6) {
+            HStack(spacing: 5) {
+                if let crossfeed = status.crossfeed {
+                    CrossfeedIcon().scaleEffect(0.875).frame(width: 14, height: 14).modifier(Mark(isOn: crossfeed == .on))
                 }
-                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                if let eq = status.eq { Text(L("EQ")).font(.caption.weight(.semibold)).fixedSize().modifier(Mark(isOn: eq == .on)) }
             }
-            .foregroundStyle(isOn ? Color.white : Color.primary)
-            .padding(.leading, 11).padding(.trailing, 9).frame(height: 26)
-            .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
-            .contentShape(Capsule())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(status.text))
+            Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
         }
-        .menuStyle(.button)
+    }
+
+    private struct Mark: ViewModifier {
+        let isOn: Bool
+        func body(content: Content) -> some View {
+            content.foregroundStyle(isOn ? Color.accentColor : Color.primary).opacity(isOn ? 1 : 0.35)
+        }
+    }
+}
+
+/// Opens and closes crossfeed and EQ under the output in use. Blue while either is on.
+private struct EffectsArrow: View {
+    @Binding var isOpen: Bool
+    let isOn: Bool
+    let name: String
+    @State private var hovering = false
+
+    var body: some View {
+        Button { isOpen.toggle() } label: {
+            Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                .rotationEffect(.degrees(isOpen ? 90 : 0))
+                .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.9 : 0.55))
+                .frame(width: 18, height: 32)
+                .contentShape(Rectangle())
+        }
         .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
         .onHover { hovering = $0 }
-        .help(summary)
-        .accessibilityLabel(summary)
+        .help(L("Crossfeed and EQ for %@", name))
+        .accessibilityLabel(L("Crossfeed and EQ for %@", name))
+        .accessibilityValue(isOpen ? L("Expanded") : L("Collapsed"))
     }
+}
 
-    /// What's on, a line for each.
-    private var summary: String {
-        var lines: [String] = []
-        if hasCrossfeed {
-            let chosen = effects.crossfeed(for: device.uid)
-            lines.append(isPaused ? L("Crossfeed is paused while Mono is on.")
-                         : L("Crossfeed for %1$@: %2$@", device.name, crossfeedOn ? "\(chosen.name), \(chosen.numbers)" : L("Off")))
-        }
-        if let profile { lines.append(L("EQ for %1$@: %2$@", device.name, eqOn ? profile.name : L("Off"))) }
-        return lines.joined(separator: "\n")
-    }
+/// Crossfeed and EQ for the output in use, each with a list to pick from. Lined up with the device's name.
+private struct EffectRows: View {
+    let device: AudioDevice
+    let status: EffectStatus
+    @ObservedObject var effects: DeviceEffects
 
-    private var crossfeedChoices: some View {
-        Section(isPaused ? L("Crossfeed is paused while Mono is on.") : L("Crossfeed")) {
-            Group {
-                choice(L("Off"), isChosen: !effects.isCrossfeedOn(device)) { effects.turnOffCrossfeed(device) }
-                ForEach(effects.crossfeeds) { preset in
-                    choice("\(ShortName.shorten(preset.name)) (\(preset.numbers))",
-                           isChosen: effects.isCrossfeedOn(device) && effects.crossfeed(for: device.uid).id == preset.id) {
-                        effects.chooseCrossfeed(preset.id, for: device)
+    var body: some View {
+        VStack(spacing: 0) {
+            if let crossfeed = status.crossfeed {
+                let chosen = effects.crossfeed(for: device.uid), isOff = crossfeed == .off
+                EffectRow(title: L("Crossfeed"), value: isOff ? L("Off") : chosen.name, isOn: crossfeed == .on,
+                          help: crossfeed == .paused ? L("Crossfeed is paused while Mono is on.")
+                              : L("Crossfeed for %1$@: %2$@", device.name, isOff ? L("Off") : "\(chosen.name), \(chosen.numbers)")) {
+                    if crossfeed == .paused { Section(L("Crossfeed is paused while Mono is on.")) { crossfeedChoices } } else { crossfeedChoices }
+                    Divider()
+                    Button(L("Add Your Own…")) {
+                        SettingsWindow.shared.show(.advanced)
+                        effects.editCrossfeed()
                     }
                 }
+                .opacity(crossfeed == .paused ? 0.6 : 1)
             }
-            .disabled(isPaused)
-            Button(L("Add Your Own…")) {
-                SettingsWindow.shared.show(.advanced)
-                effects.editCrossfeed()
+            if let eq = status.eq, let profile = effects.settings[device.uid]?.chosen {
+                let value = eq == .on ? profile.name : L("Off")
+                EffectRow(title: L("EQ"), value: value, isOn: eq == .on, help: L("EQ for %1$@: %2$@", device.name, value)) {
+                    eqChoices
+                    Divider()
+                    Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
+                }
             }
+        }
+        .padding(.top, 2).padding(.bottom, 4)
+    }
+
+    @ViewBuilder private var crossfeedChoices: some View {
+        let isOn = effects.isCrossfeedOn(device)
+        choice(L("Off"), isChosen: !isOn) { effects.turnOffCrossfeed(device) }
+        ForEach(effects.crossfeeds) { preset in
+            choice("\(ShortName.shorten(preset.name)) (\(preset.numbers))",
+                   isChosen: isOn && effects.crossfeed(for: device.uid).id == preset.id) { effects.chooseCrossfeed(preset.id, for: device) }
         }
     }
 
-    private var eqChoices: some View {
-        let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
-        return Section(L("EQ")) {
-            choice(L("Off"), isChosen: !eqOn) { effects.turnOffEQ(device) }
-            ForEach(profiles) { saved in
-                choice(short[saved.profile.name] ?? saved.profile.name, isChosen: eqOn && effects.chosenID(for: device.uid) == saved.id) {
-                    effects.choose(saved.id, uid: device.uid, turnOn: true)
-                }
-                .accessibilityLabel(saved.profile.name)
+    @ViewBuilder private var eqChoices: some View {
+        let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name)), isOn = effects.isEQOn(device)
+        choice(L("Off"), isChosen: !isOn) { effects.turnOffEQ(device) }
+        ForEach(profiles) { saved in
+            choice(short[saved.profile.name] ?? saved.profile.name, isChosen: isOn && effects.chosenID(for: device.uid) == saved.id) {
+                effects.choose(saved.id, uid: device.uid, turnOn: true)
             }
-            Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
+            .accessibilityLabel(saved.profile.name)
         }
     }
 
     private func choice(_ title: String, isChosen: Bool, choose: @escaping () -> Void) -> some View {
         Toggle(title, isOn: Binding(get: { isChosen }, set: { _ in choose() }))
+    }
+}
+
+/// A name, and a capsule with what's chosen, which opens the list. Blue while it's on.
+private struct EffectRow<Items: View>: View {
+    let title, value: String
+    let isOn: Bool
+    let help: String
+    @ViewBuilder let menu: Items
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title).fixedSize()
+            Spacer(minLength: 0)
+            Menu { menu } label: {
+                HStack(spacing: 5) {
+                    Text(ShortName.shorten(value, to: 130)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                }
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(isOn ? Color.white : Color.primary)
+                .padding(.leading, 10).padding(.trailing, 8).frame(height: 22)
+                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+                .contentShape(Capsule())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .onHover { hovering = $0 }
+            .help(help)
+            .accessibilityLabel(help)
+        }
+        .padding(.leading, 40).padding(.trailing, 6)
+        .frame(height: 28)
     }
 }
 
@@ -612,6 +695,8 @@ private struct DeviceRow: View {
     @ObservedObject private var battery = BatteryMonitor.shared
     let isSelected: Bool
     let isHidden: Bool
+    /// What to say under the name.
+    var effects = EffectStatus()
     var symbolOverride: String? = nil
     var setRate: ((Double) -> Void)? = nil
     var keepMicOn: Bool? = nil
@@ -670,9 +755,18 @@ private struct DeviceRow: View {
                         .foregroundStyle(isSelected ? Color.white : Color.primary)
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(isSelected ? Color.accentColor : Color.primary.opacity(0.1)))
-                    Text(device.name).lineLimit(1).truncationMode(.middle)
-                    ConnectionBadge(transportType: device.transportType, isHeadphoneJack: device.isHeadphoneJack)
-                        .help(device.name) // full name on hover when it's cut off
+                    VStack(alignment: .leading, spacing: -1) {
+                        HStack(spacing: 8) {
+                            Text(device.name).lineLimit(1).truncationMode(.middle)
+                            ConnectionBadge(transportType: device.transportType, isHeadphoneJack: device.isHeadphoneJack)
+                                .help(device.name) // full name on hover when it's cut off
+                        }
+                        if !effects.isEmpty {
+                            Text(effects.text).font(.system(size: 10)).foregroundStyle(.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                    }
+                    .frame(height: 26) // two lines fit in the row's 32 points
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())

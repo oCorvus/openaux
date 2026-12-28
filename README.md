@@ -92,7 +92,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - **Sync All**: one click sends every app back to your main output.
 - Your choices are remembered and come back when the app opens again.
 
-**Headphone EQ, crossfeed and mono** (optional; add the buttons in Settings › Advanced)
+**Headphone EQ, crossfeed and mono** (optional; add them in Settings › Advanced)
 - **EQ**: import measured headphone profiles (ParametricEQ.txt files) from any source. We recommend [autoeq.app](https://autoeq.app), a great free resource; if you like it too, give [the project](https://github.com/jaakkopasanen/AutoEq) a star. A short guide is in Settings › Advanced. Save several for each device and switch between them in the menu.
 - **Crossfeed**: puts some of each side into the other ear, as speakers do. Pick Light, Medium or Strong ([Bauer's method](https://bs2b.sourceforge.net/)), or set your own cutoff and level.
 - **Mono**: plays the same sound on both sides, for example to check a mix.

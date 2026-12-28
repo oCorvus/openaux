@@ -111,6 +111,7 @@ enum Demo {
     /// `--effects` adds the Mono and EQ buttons, with EQ on.
     static let effects = CommandLine.arguments.contains("--effects")
     /// `--crossfeed` adds the Crossfeed button, turned on; `--own-crossfeed` opens the window to make one, in Settings.
+    /// `--effects-open` opens crossfeed and EQ under the output in use.
     static let crossfeed = CommandLine.arguments.contains("--crossfeed")
     static let ownCrossfeeds = crossfeed ? [CrossfeedPreset(id: "own", name: L("My crossfeed"), crossfeed: Crossfeed(cutoff: 800, level: 7))] : []
     /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
@@ -176,6 +177,7 @@ enum Demo {
         let appsOnly = CommandLine.arguments.contains("--apps-only")
         let open = ["output": !collapsed && !appsOnly, "input": !collapsed && !appsOnly, "apps": !collapsed]
         for (key, value) in open { UserDefaults.standard.set(value, forKey: "section.\(key)") }
+        UserDefaults.standard.set(CommandLine.arguments.contains("--effects-open"), forKey: "section.effects")
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)

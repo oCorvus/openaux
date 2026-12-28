@@ -196,6 +196,12 @@
 "Crossfeed is paused while Mono is on." = "单声道打开时，交叉馈送会暂停。";
 "Crossfeed for %1$@: %2$@" = "%1$@ 的交叉馈送：%2$@";
 "Off" = "关闭";
+"%@ on" = "%@已开";
+"%@ off" = "%@已关";
+"%@ paused" = "%@已暂停";
+"Crossfeed and EQ for %@" = "%@ 的交叉馈送和均衡器";
+"Expanded" = "已展开";
+"Collapsed" = "已折叠";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**原因。** 使用扬声器时，每只耳朵都能听到两侧的声音。使用耳机时，每只耳朵只能听到自己那一侧。交叉馈送会将每一侧的部分声音送回另一只耳朵。";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**送过去的声音。** 主要是低频和中低频。高于截止频率后，每倍频程衰减 6 dB。声音会晚约四分之一毫秒到达，就像来自扬声器。";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**数字的含义。** 700 Hz，4.5 dB 表示截止频率为 700 Hz，并且在低频中，送到另一侧的声音比直达声低 4.5 dB。dB 数字越小，效果越强。";

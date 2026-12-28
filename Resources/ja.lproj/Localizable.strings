@@ -196,6 +196,12 @@
 "Crossfeed is paused while Mono is on." = "モノラルがオンの間、クロスフィードは一時停止します。";
 "Crossfeed for %1$@: %2$@" = "%1$@のクロスフィード：%2$@";
 "Off" = "オフ";
+"%@ on" = "%@ オン";
+"%@ off" = "%@ オフ";
+"%@ paused" = "%@ 一時停止中";
+"Crossfeed and EQ for %@" = "%@のクロスフィードとEQ";
+"Expanded" = "展開済み";
+"Collapsed" = "折りたたみ済み";
 "**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear." = "**理由。** スピーカーでは、それぞれの耳に左右両方の音が届きます。ヘッドフォンでは片側の音しか届きません。クロスフィードは、左右の音の一部を反対側の耳にも戻します。";
 "**What crosses over.** Mostly bass and low mids. Above the cutoff it fades by 6 dB per octave. It arrives about a quarter of a millisecond late, as from a speaker." = "**反対側に送る音。** 主に低音と中低音です。カットオフより上では1オクターブあたり6 dBずつ小さくなります。スピーカーの音のように、約0.25ミリ秒遅れて届きます。";
 "**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger." = "**数値の意味。** 700 Hz、4.5 dBは、カットオフが700 Hzで、低音では反対側に送る音が直接の音より4.5 dB小さいという意味です。dBの数値が小さいほど強くなります。";
