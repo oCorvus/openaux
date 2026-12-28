@@ -195,7 +195,8 @@
 "Switch to headphones to hear it." = "Mude para fones de ouvido para ouvir.";
 "Crossfeed is paused while Mono is on." = "O crossfeed fica pausado enquanto o Mono está ativado.";
 "Crossfeed for %1$@: %2$@" = "Crossfeed para %1$@: %2$@";
-"Off" = "Desativado";
+"EQ profiles for %@" = "Perfis de equalização para %@";
+"Crossfeed strength for %@" = "Intensidade do crossfeed para %@";
 "%@ on" = "%@: sim";
 "%@ off" = "%@: não";
 "%@ paused" = "%@: em pausa";

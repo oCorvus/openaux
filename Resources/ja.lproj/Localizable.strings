@@ -195,7 +195,8 @@
 "Switch to headphones to hear it." = "聞くにはヘッドフォンに切り替えてください。";
 "Crossfeed is paused while Mono is on." = "モノラルがオンの間、クロスフィードは一時停止します。";
 "Crossfeed for %1$@: %2$@" = "%1$@のクロスフィード：%2$@";
-"Off" = "オフ";
+"EQ profiles for %@" = "%@のEQプロファイル";
+"Crossfeed strength for %@" = "%@のクロスフィードの強さ";
 "%@ on" = "%@ オン";
 "%@ off" = "%@ オフ";
 "%@ paused" = "%@ 一時停止中";

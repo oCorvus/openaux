@@ -508,7 +508,7 @@ private struct EffectsArrow: View {
     }
 }
 
-/// Crossfeed and EQ for the output in use, each with a list to pick from. Lined up with the device's name.
+/// Crossfeed and EQ for the output in use, each with a switch and a list to pick from. Lined up with the device's name.
 private struct EffectRows: View {
     let device: AudioDevice
     let status: EffectStatus
@@ -517,10 +517,11 @@ private struct EffectRows: View {
     var body: some View {
         VStack(spacing: 0) {
             if let crossfeed = status.crossfeed {
-                let chosen = effects.crossfeed(for: device.uid), isOff = crossfeed == .off
-                EffectRow(title: L("Crossfeed"), value: isOff ? L("Off") : chosen.name, isOn: crossfeed == .on,
+                let chosen = effects.crossfeed(for: device.uid)
+                EffectRow(title: L("Crossfeed"), value: chosen.name, isOn: crossfeed == .on,
                           help: crossfeed == .paused ? L("Crossfeed is paused while Mono is on.")
-                              : L("Crossfeed for %1$@: %2$@", device.name, isOff ? L("Off") : "\(chosen.name), \(chosen.numbers)")) {
+                              : L("Crossfeed for %1$@: %2$@", device.name, "\(chosen.name), \(chosen.numbers)"),
+                          menuHelp: L("Crossfeed strength for %@", device.name), toggle: { effects.toggleCrossfeed(device) }) {
                     if crossfeed == .paused { Section(L("Crossfeed is paused while Mono is on.")) { crossfeedChoices } } else { crossfeedChoices }
                     Divider()
                     Button(L("Add Your Own…")) {
@@ -531,8 +532,8 @@ private struct EffectRows: View {
                 .opacity(crossfeed == .paused ? 0.6 : 1)
             }
             if let eq = status.eq, let profile = effects.settings[device.uid]?.chosen {
-                let value = eq == .on ? profile.name : L("Off")
-                EffectRow(title: L("EQ"), value: value, isOn: eq == .on, help: L("EQ for %1$@: %2$@", device.name, value)) {
+                EffectRow(title: L("EQ"), value: profile.name, isOn: eq == .on, help: L("EQ for %1$@: %2$@", device.name, profile.name),
+                          menuHelp: L("EQ profiles for %@", device.name), toggle: { effects.toggleEQ(device) }) {
                     eqChoices
                     Divider()
                     Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
@@ -542,20 +543,17 @@ private struct EffectRows: View {
         .padding(.top, 2).padding(.bottom, 4)
     }
 
-    @ViewBuilder private var crossfeedChoices: some View {
-        let isOn = effects.isCrossfeedOn(device)
-        choice(L("Off"), isChosen: !isOn) { effects.turnOffCrossfeed(device) }
+    private var crossfeedChoices: some View {
         ForEach(effects.crossfeeds) { preset in
             choice("\(ShortName.shorten(preset.name)) (\(preset.numbers))",
-                   isChosen: isOn && effects.crossfeed(for: device.uid).id == preset.id) { effects.chooseCrossfeed(preset.id, for: device) }
+                   isChosen: effects.crossfeed(for: device.uid).id == preset.id) { effects.chooseCrossfeed(preset.id, for: device) }
         }
     }
 
     @ViewBuilder private var eqChoices: some View {
-        let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name)), isOn = effects.isEQOn(device)
-        choice(L("Off"), isChosen: !isOn) { effects.turnOffEQ(device) }
+        let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
         ForEach(profiles) { saved in
-            choice(short[saved.profile.name] ?? saved.profile.name, isChosen: isOn && effects.chosenID(for: device.uid) == saved.id) {
+            choice(short[saved.profile.name] ?? saved.profile.name, isChosen: effects.chosenID(for: device.uid) == saved.id) {
                 effects.choose(saved.id, uid: device.uid, turnOn: true)
             }
             .accessibilityLabel(saved.profile.name)
@@ -567,36 +565,53 @@ private struct EffectRows: View {
     }
 }
 
-/// A name, and a capsule with what's chosen, which opens the list. Blue while it's on.
+/// A name, and a capsule in two parts: what's chosen, which switches it on and off, and an arrow, which opens the list.
+/// Blue while it's on. It keeps its size, so the pointer stays on the switch when comparing.
 private struct EffectRow<Items: View>: View {
     let title, value: String
     let isOn: Bool
-    let help: String
+    let help, menuHelp: String
+    let toggle: () -> Void
     @ViewBuilder let menu: Items
-    @State private var hovering = false
+    @State private var overToggle = false
+    @State private var overArrow = false
 
     var body: some View {
         HStack(spacing: 8) {
             Text(title).fixedSize()
             Spacer(minLength: 0)
-            Menu { menu } label: {
-                HStack(spacing: 5) {
-                    Text(ShortName.shorten(value, to: 130)).lineLimit(1)
-                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+            HStack(spacing: 0) {
+                Button(action: toggle) {
+                    Text(ShortName.shorten(value, to: 130)).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        .opacity(isOn ? 1 : 0.6)
+                        .padding(.leading, 10).padding(.trailing, 7).frame(height: 22)
+                        .background(overToggle && !isOn ? Color.primary.opacity(0.08) : .clear)
+                        .contentShape(Rectangle())
                 }
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(isOn ? Color.white : Color.primary)
-                .padding(.leading, 10).padding(.trailing, 8).frame(height: 22)
-                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
-                .contentShape(Capsule())
+                .buttonStyle(.plain)
+                .onHover { overToggle = $0 }
+                .help(help)
+                .accessibilityLabel(help)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 12)
+                Menu { menu } label: {
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                        .padding(.leading, 7).padding(.trailing, 9).frame(height: 22)
+                        .background(overArrow && !isOn ? Color.primary.opacity(0.08) : .clear)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .onHover { overArrow = $0 }
+                .help(menuHelp)
+                .accessibilityLabel(menuHelp)
             }
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .onHover { hovering = $0 }
-            .help(help)
-            .accessibilityLabel(help)
+            .foregroundStyle(isOn ? Color.white : Color.primary)
+            .background(isOn ? Color.accentColor : Color.primary.opacity(0.1))
+            .clipShape(Capsule())
         }
         .padding(.leading, 40).padding(.trailing, 6)
         .frame(height: 28)

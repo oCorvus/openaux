@@ -195,7 +195,8 @@
 "Switch to headphones to hear it." = "切换到耳机后才能听到。";
 "Crossfeed is paused while Mono is on." = "单声道打开时，交叉馈送会暂停。";
 "Crossfeed for %1$@: %2$@" = "%1$@ 的交叉馈送：%2$@";
-"Off" = "关闭";
+"EQ profiles for %@" = "%@的均衡器描述文件";
+"Crossfeed strength for %@" = "%@ 的交叉馈送强度";
 "%@ on" = "%@已开";
 "%@ off" = "%@已关";
 "%@ paused" = "%@已暂停";
