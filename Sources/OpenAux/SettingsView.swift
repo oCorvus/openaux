@@ -223,9 +223,16 @@ private struct AdvancedSettings: View {
 
     var body: some View {
         Section(L("Show in menu")) {
-            SettingSwitch(L("Mono button"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
-            SettingSwitch(L("EQ button"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
+            SettingSwitch(L("Mono"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
+            LabeledContent {
+                Toggle(L("Crossfeed"), isOn: $effects.showsCrossfeed).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+            } label: {
+                HStack(spacing: 6) { Text(L("Crossfeed")); CrossfeedIcon().accessibilityHidden(true) } // so its icon in the menu is known
+                Text(L("Lets you turn crossfeed on or off for each pair of headphones."))
+            }
+            SettingSwitch(L("EQ"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
         }
+        CrossfeedSettings(effects: effects)
         Section(L("EQ profiles")) {
             LabeledContent {
                 HelpLink { showsGuide = true }
@@ -292,6 +299,205 @@ private struct AdvancedSettings: View {
             }
             problem = error.map { (output.id, $0.localizedDescription) }
         }
+    }
+}
+
+/// The built-in crossfeeds and the user's own. Which one a device uses is picked in the menu.
+private struct CrossfeedSettings: View {
+    @ObservedObject var effects: DeviceEffects
+    @State private var showsGuide = false
+
+    var body: some View {
+        Section(L("Crossfeed")) {
+            LabeledContent {
+                HelpLink { showsGuide = true }
+                    .accessibilityLabel(L("What crossfeed does"))
+                    .popover(isPresented: $showsGuide, arrowEdge: .trailing) { CrossfeedGuide() }
+            } label: {
+                Text(L("What does crossfeed do?"))
+                Text(L("Sends some of each side to the other ear, as speakers do."))
+            }
+            ForEach(CrossfeedPreset.builtIn) { row($0) }
+            ForEach(effects.ownCrossfeeds) { preset in
+                HStack(spacing: 8) {
+                    row(preset)
+                    Menu {
+                        Button(L("Edit…")) { effects.editCrossfeed(preset) }
+                        Button(L("Remove"), role: .destructive) { effects.removeCrossfeed(preset.id) }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+                    }
+                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                    .accessibilityLabel(L("Options for %@", preset.name))
+                }
+            }
+            HStack {
+                Spacer()
+                Button(L("Add Your Own…")) { effects.editCrossfeed() }
+            }
+        }
+        // Closing it in any way ends the preview.
+        .sheet(isPresented: Binding(get: { effects.draft != nil }, set: { if !$0 { effects.cancelDraft() } })) {
+            if let draft = effects.draft { CrossfeedEditor(effects: effects, draft: draft) }
+        }
+    }
+
+    private func row(_ preset: CrossfeedPreset) -> some View {
+        HStack(spacing: 8) {
+            Text(preset.name).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 0)
+            Text(preset.numbers).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Makes or changes a crossfeed, with two sliders and what each ear gets.
+private struct CrossfeedEditor: View {
+    @ObservedObject var effects: DeviceEffects
+    let draft: CrossfeedDraft
+    @State private var name: String
+
+    init(effects: DeviceEffects, draft: CrossfeedDraft) {
+        self.effects = effects; self.draft = draft
+        _name = State(initialValue: draft.preset.name)
+    }
+
+    private var crossfeed: Crossfeed { draft.preset.crossfeed }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Form {
+                Section(L("Your own crossfeed")) {
+                    TextField(L("Name"), text: $name)
+                    slider(L("Cutoff"), L("%@ Hz", CrossfeedPreset.number(crossfeed.cutoff)), cutoff,
+                           L("Sound above this crosses over less and less, 6 dB per octave."))
+                    slider(L("Level"), L("%@ dB", CrossfeedPreset.number(crossfeed.level)), level,
+                           L("How much quieter the crossed sound is than the direct sound, in the bass. Drag right for stronger."))
+                }
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        CrossfeedGraph(crossfeed: crossfeed).frame(height: 140)
+                        HStack(spacing: 14) { key(.accentColor, L("Same ear")); key(.orange, L("Other ear")) }
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button(L("Cancel"), role: .cancel) { effects.cancelDraft() }.keyboardShortcut(.cancelAction)
+                Button(L("Save")) { effects.saveDraft(name: name) }.keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 20)
+        }
+        .frame(width: 420)
+    }
+
+    /// What to expect to hear, or why there's nothing.
+    private var note: String {
+        guard let uid = draft.uid, AudioManager.shared.defaultDevice?.uid == uid else { return L("Switch to headphones to hear it.") }
+        if let problem = effects.problems[uid] { return problem }
+        if effects.showsMono, effects.settings[uid]?.isMono == true { return L("Turn off Mono to hear it.") }
+        return L("You hear changes as you drag.")
+    }
+
+    /// Even steps for the ear, so by octaves, to the nearest 10 Hz.
+    private var cutoff: Binding<Double> {
+        let low = Crossfeed.cutoffs.lowerBound, span = log(Crossfeed.cutoffs.upperBound / low)
+        return Binding(get: { log(crossfeed.cutoff / low) / span },
+                       set: { effects.setDraft(Crossfeed(cutoff: (low * exp($0 * span) / 10).rounded() * 10, level: crossfeed.level)) })
+    }
+    /// Stronger to the right, so the dB go down.
+    private var level: Binding<Double> {
+        let low = Crossfeed.levels.lowerBound, high = Crossfeed.levels.upperBound
+        return Binding(get: { (high - crossfeed.level) / (high - low) },
+                       set: { effects.setDraft(Crossfeed(cutoff: crossfeed.cutoff, level: ((high - $0 * (high - low)) * 2).rounded() / 2)) })
+    }
+
+    private func slider(_ title: String, _ value: String, _ position: Binding<Double>, _ note: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack { Text(title); Spacer(); Text(value).monospacedDigit() }
+            Slider(value: position).labelsHidden().accessibilityLabel(title).accessibilityValue(value)
+            Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func key(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 5) {
+            Capsule().fill(color).frame(width: 12, height: 3)
+            Text(text).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// What a sound on one side becomes in each ear, 20 Hz to 20 kHz, 0 to -30 dB.
+private struct CrossfeedGraph: View {
+    let crossfeed: Crossfeed
+
+    var body: some View {
+        Canvas { context, size in
+            let left = 30.0, right = size.width - 4, top = 6.0, bottom = size.height - 18
+            func x(_ hz: Double) -> Double { left + (right - left) * log(hz / 20) / log(1000) }
+            func y(_ db: Double) -> Double { top + (bottom - top) * -db / 30 }
+            func label(_ text: String, _ point: CGPoint, _ anchor: UnitPoint) {
+                context.draw(Text(verbatim: text).font(.system(size: 10)).foregroundStyle(.secondary), at: point, anchor: anchor)
+            }
+            func line(_ from: CGPoint, _ to: CGPoint) -> Path { Path { $0.move(to: from); $0.addLine(to: to) } }
+            for db in [0.0, -10, -20, -30] {
+                context.stroke(line(CGPoint(x: left, y: y(db)), CGPoint(x: right, y: y(db))), with: .color(.primary.opacity(0.12)))
+                label("\(Int(db))", CGPoint(x: left - 6, y: y(db)), .trailing)
+            }
+            for (hz, text) in [(100.0, "100"), (1000, "1k"), (10_000, "10k")] {
+                context.stroke(line(CGPoint(x: x(hz), y: top), CGPoint(x: x(hz), y: bottom)), with: .color(.primary.opacity(0.08)))
+                label(text, CGPoint(x: x(hz), y: size.height), .bottom)
+            }
+            label("Hz", CGPoint(x: right, y: size.height), .bottomTrailing)
+            label("dB", CGPoint(x: left - 6, y: size.height), .bottomTrailing)
+            context.stroke(line(CGPoint(x: x(crossfeed.cutoff), y: top), CGPoint(x: x(crossfeed.cutoff), y: bottom)),
+                           with: .color(.primary.opacity(0.4)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            var same = Path(), other = Path()
+            for i in 0...160 {
+                let hz = 20 * pow(1000, Double(i) / 160), level = crossfeed.response(at: hz)
+                let a = CGPoint(x: x(hz), y: y(level.same)), b = CGPoint(x: x(hz), y: y(level.other))
+                if i == 0 { same.move(to: a); other.move(to: b) } else {
+                    same.addLine(to: a)
+                    if level.other > -30 { other.addLine(to: b) }
+                }
+            }
+            context.stroke(same, with: .color(.accentColor), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            context.stroke(other, with: .color(.orange), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Exactly what crossfeed does to the sound, for people who won't use a setting they can't explain.
+private struct CrossfeedGuide: View {
+    private var points: [String] {
+        [L("**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear."),
+         L("**What crosses over.** Mostly sound below the cutoff. Above it, sound fades by 6 dB per octave. With the three built-in strengths, bass arrives about a quarter of a millisecond late, similar to a speaker. The delay is shorter for higher sounds, and with a higher cutoff."),
+         L("**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger."),
+         L("**What else changes.** With the three built-in strengths, sound in the center loses 1 to 2 dB of treble. Sound on one side loses 2.5 to 4 dB of bass in that ear, and the other ear gains some. No reverb or room sound is added."),
+         L("**Your files.** Only what you hear changes, not what your DAW exports. Like Mono and EQ, crossfeed delays the sound by about 0.02 seconds."),
+         L("**Use only one.** Turn off crossfeed on your DAC or headphone amp, and Spatialize Stereo in Control Center.")]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(L("What crossfeed does")).font(.headline)
+            ForEach(points, id: \.self) { Text(LocalizedStringKey($0)) }
+            Text(L("This is Bauer's method (bs2b). Light is close to Jan Meier's crossfeed, Medium to Chu Moy's, and Strong to speakers 30° to each side, 3 meters away."))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 320, alignment: .leading)
+        .padding(16)
+        // The row's button side would otherwise make this grey and align it right.
+        .multilineTextAlignment(.leading)
+        .foregroundStyle(Color.primary)
     }
 }
 

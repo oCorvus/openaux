@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: volumen, silencio y salida</a></li>
     <li><span>7</span><a href="#s7">Trabajar con una DAW</a></li>
     <li><span>8</span><a href="#s8">Ajustes y prioridad de dispositivos</a></li>
-    <li><span>9</span><a href="#s9">Avanzado: mono y ecualizador para auriculares</a></li>
+    <li><span>9</span><a href="#s9">Avanzado: mono, crossfeed y ecualizador para auriculares</a></li>
     <li><span>10</span><a href="#s10">Herramientas y actualizaciones</a></li>
     <li><span>11</span><a href="#s11">Solución de problemas</a></li>
     <li><span>12</span><a href="#s12">Privacidad, desinstalación y licencia</a></li>
@@ -41,7 +41,7 @@
     <li>Traer los AirPods y otros dispositivos Bluetooth del teléfono al Mac con un clic.</li>
     <li>Ajustar el volumen de cada app (hasta el 200 %), silenciarla o enviarla a otro dispositivo.</li>
     <li>Escuchar tu DAW (app de música y grabación) en cualquier dispositivo, incluso en unos AirPods, y cambiar mientras trabajas.</li>
-    <li>Escuchar cualquier dispositivo en mono o corregir tus auriculares con un ecualizador guardado.</li>
+    <li>Escuchar cualquier dispositivo en mono, hacer que los auriculares suenen más como altavoces con el crossfeed o corregirlos con un ecualizador guardado.</li>
     <li>Resolver la mayoría de los problemas de «no hay sonido» sin reiniciar el Mac.</li>
   </ul>
   <p class="ai-note">Este manual y los textos de la app se han traducido con IA y pueden contener errores. En caso de duda, consulta la versión en inglés.</p>
@@ -54,7 +54,7 @@
     <li>Descarga <b>OpenAux.zip</b> desde la página Releases del proyecto en GitHub y haz doble clic para descomprimirlo.</li>
     <li>Arrastra <b>OpenAux</b> a la carpeta <b>Aplicaciones</b> y ábrela.</li>
     <li>macOS la bloquea la primera vez porque OpenAux no está registrada en el programa de pago para desarrolladores de Apple. Haz clic en <b>Aceptar</b>. Después abre <b>Ajustes del Sistema › Privacidad y seguridad</b>, desplázate hacia abajo, haz clic en <b>Abrir igualmente</b> e introduce tu contraseña. Solo tienes que hacerlo una vez.</li>
-    <li>La primera vez que cambies el volumen o la salida de una app, o que actives Mono o EQ, macOS te preguntará si OpenAux puede grabar el audio del sistema. Haz clic en <b>Permitir</b>. OpenAux lo necesita para ajustar o redirigir el sonido de las apps. Nunca guarda tu audio ni lo envía a ningún sitio.</li>
+    <li>La primera vez que cambies el volumen o la salida de una app, o que actives Mono, el crossfeed o EQ, macOS te preguntará si OpenAux puede grabar el audio del sistema. Haz clic en <b>Permitir</b>. OpenAux lo necesita para ajustar o redirigir el sonido de las apps. Nunca guarda tu audio ni lo envía a ningún sitio.</li>
   </ol>
   <div class="tip"><b>Consejo.</b> Activa <b>Abrir al iniciar sesión</b> en los Ajustes de OpenAux para tenerla siempre a mano.</div>
   <div class="tip"><b>¿No ves el icono?</b> Cuando la barra de menús está llena, macOS oculta algunos iconos. Vuelve a abrir OpenAux desde la carpeta Aplicaciones y verás los mismos controles en una ventana.</div>
@@ -75,7 +75,7 @@
         <li><b>Entrada</b>: qué micrófono usa el Mac.</li>
         <li><b>Apps</b>: las apps que están sonando.</li>
         <li><b>El engranaje</b>: abre los Ajustes. Un punto azul indica que hay una versión nueva.</li>
-        <li><b>Salir</b>: cierra OpenAux.</li>
+        <li><b>Salir</b>: cierra OpenAux después de que lo confirmes.</li>
       </ul>
       <p>En una pantalla pequeña, las listas se desplazan. El volumen, el engranaje y Salir siempre quedan a la vista.</p>
       <h3>Abrir y cerrar secciones</h3>
@@ -228,40 +228,58 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Avanzado: mono y ecualizador para auriculares</h2>
-  <p class="lede">Dos extras para comprobar una mezcla y corregir unos auriculares. Están desactivados hasta que los añades, así que la mayoría de la gente nunca los ve.</p>
+  <h2 id="s9"><span class="num">9</span>Avanzado: mono, crossfeed y ecualizador para auriculares</h2>
+  <p class="lede">Tres extras para comprobar una mezcla y trabajar con auriculares. Están desactivados hasta que los añades, así que la mayoría de la gente nunca los ve.</p>
   <div class="row keep">
     <div class="text">
-      <h3>Añadir los botones</h3>
-      <p>Haz clic en el engranaje, elige <b>Avanzado</b> y activa <b>Botón Mono</b>, <b>Botón EQ</b> o ambos. Esto solo añade los botones a la parte inferior del menú. El sonido cambia cuando haces clic en ellos allí.</p>
-      <p>El botón EQ aparece cuando el dispositivo en uso tiene al menos un ecualizador guardado.</p>
+      <h3>Añadirlos al menú</h3>
+      <p>Haz clic en el engranaje, elige <b>Avanzado</b> y activa <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> o todos. Esto solo los añade al menú. El sonido cambia cuando los activas allí.</p>
+      <p>Mono está en la parte inferior del menú. Crossfeed y EQ están debajo de la salida en uso: haz clic en la flecha pequeña a la izquierda de su icono para abrirlos. Debajo del nombre del dispositivo se indica qué está activado, y dos marcas pequeñas lo muestran cuando Salida está cerrada.</p>
+      <p>EQ aparece cuando el dispositivo en uso tiene al menos un ecualizador guardado. Crossfeed se oculta con los altavoces del Mac, las pantallas y AirPlay.</p>
       <img class="pic w300" src="img/es/buttons.jpg" alt="">
-      <div class="caption">EQ activado, Mono desactivado</div>
+      <div class="caption">Crossfeed y EQ activados</div>
       <h3>Qué hacen</h3>
       <ul>
         <li><b>Mono</b> reproduce juntos los canales izquierdo y derecho, igual en ambos lados. Úsalo para oír cómo suena una mezcla en un solo altavoz.</li>
+        <li><b>Crossfeed</b> lleva parte de cada lado al otro oído, como hacen los altavoces.</li>
         <li><b>EQ</b> aplica una corrección guardada, por ejemplo una que haga que tus auriculares suenen más neutros.</li>
       </ul>
     </div>
     <img class="pic win" src="img/es/settings-advanced.jpg" alt="">
   </div>
   <h3>Cada dispositivo tiene los suyos</h3>
-  <p>Los botones afectan al dispositivo en uso, y OpenAux recuerda el ajuste de cada uno. Un ecualizador para tus auriculares nunca se usa en los altavoces. Todo lo que suena en el dispositivo pasa por él, incluida tu DAW.</p>
+  <p>Afectan al dispositivo en uso, y OpenAux recuerda el ajuste de cada uno. Un ecualizador para tus auriculares nunca se usa en los altavoces. Todo lo que suena en el dispositivo pasa por él, incluida tu DAW.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Crossfeed</h3>
+      <p>Con altavoces, cada oído oye los dos lados. Con auriculares, cada oído oye solo el suyo. El crossfeed devuelve parte de cada lado al otro oído: más bajo, sobre todo graves y medios graves, y un poco más tarde, de forma parecida a un altavoz. Con las tres intensidades incluidas, es alrededor de un cuarto de milisegundo en los graves y menos en los sonidos más agudos. No se añade reverberación ni sonido de sala.</p>
+    </div>
+    <img class="pic scaled" src="img/es/crossfeed.jpg" alt="">
+  </div>
+  <p>Haz clic en la flecha junto a la salida en uso. Junto a <b>Crossfeed</b>, haz clic en la intensidad para activarlo o desactivarlo, y en la flecha de al lado para elegir otra.</p>
+  <ul>
+    <li><b>Suave</b> (650 Hz, 9,5 dB) se parece al crossfeed de Jan Meier.</li>
+    <li><b>Medio</b> (700 Hz, 6 dB) se parece al de Chu Moy.</li>
+    <li><b>Fuerte</b> (700 Hz, 4,5 dB) se parece a unos altavoces a 30° a cada lado y a 3 metros.</li>
+  </ul>
+  <p>Los tres usan el método de Bauer, conocido como bs2b. El primer número es la frecuencia de corte: por encima de ella pasa cada vez menos sonido. El segundo indica cuánto más bajo es el sonido cruzado que el directo en los graves, así que un número menor es más fuerte. El sonido del centro pierde de 1 a 2 dB de agudos.</p>
+  <p>Para crear el tuyo, elige <b>Añadir el tuyo…</b> en la misma lista o en Ajustes › Avanzado. Ajusta la frecuencia de corte y el nivel, y oirás el cambio mientras arrastras. Tus propios crossfeeds están disponibles en todos los dispositivos.</p>
+  <p>Mientras Mono está activado, el crossfeed se detiene, porque los dos lados son iguales. Si tu DAC o amplificador de auriculares tiene su propio crossfeed, usa solo uno de los dos y desactiva el audio espacial en el centro de control.</p>
   <h3>Añadir un ecualizador</h3>
   <p>OpenAux puede usar archivos <b>ParametricEQ.txt</b> de cualquier origen. Recomendamos <a href="https://autoeq.app">autoeq.app</a>, un recurso gratuito estupendo. Para conseguir uno en autoeq.app:</p>
   <ol>
     <li>En <a href="https://autoeq.app">autoeq.app</a>, elige tus auriculares en la parte superior de la página.</li>
     <li>En <b>Select equalizer app</b>, elige <b>EqualizerAPO ParametricEq</b>. Para <b>Sample rate</b>, recomendamos empezar con 48000. Si trabajas con una frecuencia más alta, como 96 kHz, introduce esa (96000). Pulsa Retorno. Después, haz clic en la flecha de descarga debajo de la tabla.</li>
     <li>En Ajustes › Avanzado, haz clic en <b>Importar…</b> junto a tus auriculares y elige el archivo. Puedes elegir varios a la vez.</li>
-    <li>Haz clic en <b>EQ</b> en la parte inferior del menú para activarlo.</li>
+    <li>En el menú, haz clic en la flecha junto a esos auriculares y elígelo junto a <b>EQ</b>.</li>
   </ol>
   <p>OpenAux guarda su propia copia, así que después puedes eliminar el archivo. Si te gusta autoeq.app, apóyalo con una estrella en <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. Es un proyecto independiente que no forma parte de OpenAux.</p>
   <div class="row keep">
     <div class="text">
       <h3>Cambiar de ecualizador</h3>
-      <p>Haz clic en la flecha junto a <b>EQ</b> y elige uno. Esto también activa EQ. <b>Importar perfil…</b>, en la misma lista, añade otro y lo usa al momento.</p>
+      <p>Junto a <b>EQ</b>, haz clic en la flecha y elige uno. Haz clic en su nombre para desactivarlo y activarlo, por ejemplo para comparar. <b>Importar perfil…</b>, en la misma lista, añade otro y lo usa al momento.</p>
     </div>
-    <img class="pic w300" src="img/es/eq.jpg" alt="">
+    <img class="pic scaled" src="img/es/eq.jpg" alt="">
   </div>
   <div class="keep">
   <h3>Crear tu propio ecualizador</h3>
@@ -280,12 +298,12 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <h3>Cambiar el nombre y eliminar</h3>
   <p>En Ajustes › Avanzado, haz clic en el botón redondo con tres puntos junto a un ecualizador y luego en <b>Cambiar nombre…</b> o <b>Eliminar</b>. Si eliminas el que está en uso, EQ se desactiva para ese dispositivo.</p>
   <h3>Desactivarlos</h3>
-  <p>Vuelve a hacer clic en <b>Mono</b> o <b>EQ</b>. Para quitar los botones, desactívalos en Ajustes › Avanzado. Así también dejan de actuar, y tus ecualizadores guardados se conservan.</p>
-  <div class="tip"><b>Tus grabaciones no cambian.</b> Mono y EQ solo cambian lo que oyes. Los archivos que exportas desde tu DAW quedan igual.</div>
-  <div class="tip warn"><b>Conviene saberlo.</b> Con Mono o EQ activado, el sonido llega un poco más tarde, unas dos centésimas de segundo. No lo notarás al escuchar o mezclar. Desactiva ambos cuando toques o cantes con tu DAW mientras grabas.</div>
+  <p>Vuelve a hacer clic en <b>Mono</b>, o en el nombre junto a <b>Crossfeed</b> o <b>EQ</b>. Para quitarlos del menú, desactívalos en Ajustes › Avanzado. Así también dejan de actuar, y tus ecualizadores y crossfeeds guardados se conservan.</p>
+  <div class="tip"><b>Tus grabaciones no cambian.</b> Mono, el crossfeed y EQ solo cambian lo que oyes. Los archivos que exportas desde tu DAW quedan igual.</div>
+  <div class="tip warn"><b>Conviene saberlo.</b> Con Mono, el crossfeed o EQ activado, el sonido llega un poco más tarde, unas dos centésimas de segundo. No lo notarás al escuchar o mezclar. Desactívalos cuando toques o cantes con tu DAW mientras grabas.</div>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s10"><span class="num">10</span>Herramientas y actualizaciones</h2>
   <div class="row">
     <div class="text">
@@ -310,10 +328,10 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Mira el botón de salida de la app para ver adónde va su sonido. Si suena en otro dispositivo, el volumen de este aparece debajo de las apps. Súbelo si indica <b>El volumen está a cero</b>, o haz clic en el altavoz si indica <b>Silenciado</b>. Un símbolo rojo en el icono de la app significa que la propia app está silenciada.</p>
   <h3>El control de volumen superior está en gris</h3>
   <p>Algunos dispositivos, como muchos monitores, no permiten que el Mac cambie su volumen. Usa los controles del propio dispositivo o los de la sección Apps.</p>
-  <h3>El volumen o la salida de una app no cambia, o Mono y EQ no se activan</h3>
+  <h3>El volumen o la salida de una app no cambia, o Mono, el crossfeed y EQ no se activan</h3>
   <p>Abre <b>Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y del audio del sistema</b> y comprueba que OpenAux tenga permiso.</p>
-  <h3>Falta el botón EQ</h3>
-  <p>En Ajustes › Avanzado, comprueba que <b>Botón EQ</b> esté activado y que el dispositivo en uso tenga al menos un ecualizador guardado.</p>
+  <h3>EQ no aparece en el menú</h3>
+  <p>En Ajustes › Avanzado, comprueba que <b>EQ</b> esté activado y que el dispositivo en uso tenga al menos un ecualizador guardado.</p>
   <h3>Los auriculares suenan como una llamada telefónica</h3>
   <p>Desactiva <b>Mantener activo el micrófono de …</b> o elige un micrófono que no sea el de los auriculares.</p>
   <h3>Un dispositivo Bluetooth no se conecta</h3>

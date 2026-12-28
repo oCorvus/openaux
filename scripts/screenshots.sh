@@ -16,7 +16,7 @@ shots=(light dark light-collapsed dark-collapsed settings-devices feature-apps f
 # Or only the ones you name, e.g. scripts/screenshots.sh light-de. "check-de" opens every section and
 # saves to build/check/ instead, to see that a translation fits; "stuck" previews the inline Reset Audio button,
 # "boost" and "boost-dark" sliders up to 200%, "short" a screen the menu doesn't fit on, "settings-<tab>[-dark]" the Settings window (general, devices, advanced, about),
-# "effects", "effects-dark" and "effects-collapsed" the Mono and EQ buttons ("effects-blocked" when macOS blocks them,
+# "effects", "effects-dark" and "effects-collapsed" Mono, and EQ under the output in use ("effects-blocked" when macOS blocks them,
 # "effects-zero" and "effects-muted" with the speakers' volume at zero or muted),
 # "menu-output" and "menu-eq" an open menu, "menu-output-long" and "menu-eq-long" with very long names,
 # "update" and "updating" the About tab when there's a new version, "updated" the menu after an update and "notes" and
@@ -48,11 +48,11 @@ for shot in "${shots[@]}"; do
   menu=""  # height of the panel with its wallpaper, for shots of an open menu
   case "$shot" in menu-*) mkdir -p build/check; lang="${SHOT_LANG:-en}"; out="build/check/$shot-$lang.png"
     args=(--demo -AppleLanguages "($lang)" --light --effects)
-    case "$shot" in menu-eq*) menu=341; args+=(--collapsed -click 257,288) ;; *) menu=844; args+=(-click 349,619) ;; esac
+    case "$shot" in menu-eq*) menu=480; args+=(--effects-open -click 348,170) ;; *) menu=844; args+=(-click 349,619) ;; esac
     case "$shot" in *-long) args+=(--long-names) ;; esac ;; esac
   crop=""  # left, top, width and height in points, for the README's feature pictures
   case "$shot" in feature-*) out="docs/images/$shot.png"; args+=(--light)
-    case "$shot" in *-apps) crop="30 545 380 212" ;; *-eq) menu=341; crop="30 256 380 212"; args+=(--collapsed --effects -click 257,288) ;;
+    case "$shot" in *-apps) crop="30 545 380 212" ;; *-eq) menu=480; crop="0 115 474 264"; args+=(--effects --crossfeed --effects-open -click 348,198) ;;
       *-output) menu=560; crop="60 206 590 330"; args+=(--apps-only -click 349,251) ;; esac ;; esac
   case "$shot" in settings-*) mkdir -p build/check; out="build/check/$shot.png"
     [ "$shot" = settings-devices ] && out="docs/images/settings-devices.png"  # in the README

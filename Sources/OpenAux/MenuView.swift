@@ -18,6 +18,11 @@ struct MenuView: View {
     @AppStorage("section.output") private var outputOpen = true
     @AppStorage("section.input") private var inputOpen = true
     @AppStorage("section.apps") private var appsOpen = true
+    /// Crossfeed and EQ, under the output in use.
+    @AppStorage("section.effects") private var effectsOpen = false
+
+    /// Quit only asks at first, so that a missed click on the button next to it can't quit.
+    @State private var asksToQuit = false
 
     /// The volume and the footer always stay visible; the lists between them scroll when they don't fit.
     static let barHeight: CGFloat = 50
@@ -28,7 +33,7 @@ struct MenuView: View {
                 .padding(.horizontal, 20)
                 .frame(height: Self.barHeight)
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
-            FittingScroll(maxHeight: room.height - 2 * Self.barHeight - 2 - (showsWhatsNew ? WhatsNewRow.height + 1 : 0),
+            FittingScroll(maxHeight: room.height - Self.barHeight * 2 - 2 - (showsWhatsNew ? WhatsNewRow.height + 1 : 0),
                           flash: room.openings) { sections }
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
             if showsWhatsNew {
@@ -38,7 +43,6 @@ struct MenuView: View {
             }
             footer
                 .padding(.horizontal, 20)
-                .frame(height: Self.barHeight)
         }
         .frame(width: 320) // fits "AirPods Max 2"-length names next to the battery and the rate pill
         .modifier(PanelBackground(enabled: isPanel))
@@ -64,45 +68,97 @@ struct MenuView: View {
 
     /// Settings on the left, Quit on the right, lined up with the circles and pills in the lists.
     private var footer: some View {
-        HStack {
-            FooterButton(help: updates.availableUpdate.map { L("Version %@ is available.", $0.version) } ?? L("Settings")) {
-                // The update's Install button is in About, so the dot leads straight to it.
-                SettingsWindow.shared.show(updates.availableUpdate == nil ? nil : .about)
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .medium))
-                    .frame(width: 26, height: 26)
-                    .accessibilityLabel(L("Settings"))
+        Group { if asksToQuit { quitQuestion } else { mainButtons } }
+            .frame(height: Self.barHeight)
+            .onChange(of: room.openings) { asksToQuit = false }
+            .task(id: asksToQuit) {
+                // The buttons come back by themselves, but VoiceOver needs time to read the question.
+                guard asksToQuit, !NSWorkspace.shared.isVoiceOverEnabled else { return }
+                try? await Task.sleep(for: .seconds(5))
+                if !Task.isCancelled { asksToQuit = false }
             }
-            .overlay(alignment: .topTrailing) {
-                if updates.availableUpdate != nil {
-                    Circle().fill(Color.accentColor).frame(width: 8, height: 8).allowsHitTesting(false)
+    }
+
+    private var mainButtons: some View {
+        HStack(spacing: 0) {
+            gear
+            Spacer(minLength: 6)
+            if effects.showsMono, let device = audio.defaultDevice {
+                let isOn = effects.isMono(device)
+                FooterButton(help: L("Mono for %@", device.name), isOn: isOn) { effects.toggleMono(device) } label: {
+                    Text(L("Mono")).font(.system(size: 12, weight: .medium)).fixedSize()
+                        .padding(.horizontal, 12).frame(height: 26)
                 }
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Spacer(minLength: 6)
             }
-            Spacer()
-            if let device = audio.defaultDevice {
-                EffectButtons(device: device)
-                Spacer()
-            }
-            FooterButton(help: L("Quit %@", AppInfo.name)) {
-                NSApplication.shared.terminate(nil)
-            } label: {
+            FooterButton(help: L("Quit %@", AppInfo.name)) { asksToQuit = true } label: {
                 Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
                     .padding(.horizontal, 12).frame(height: 26)
             }
         }
     }
 
+    /// Takes the place of the buttons after a click on Quit. Cancel covers the spot where Quit was, so a double-click
+    /// there doesn't quit either.
+    private var quitQuestion: some View {
+        HStack(spacing: 0) {
+            FooterButton(help: L("Quit %@", AppInfo.name), isRed: true) {
+                NSApplication.shared.terminate(nil)
+            } label: {
+                Text(L("Quit %@", AppInfo.name)).font(.system(size: 12, weight: .semibold)).fixedSize()
+                    .padding(.horizontal, 12).frame(height: 26)
+            }
+            Spacer(minLength: 6)
+            FooterButton(help: L("Cancel")) { asksToQuit = false } label: {
+                ZStack {
+                    Text(L("Quit")).hidden() // never narrower than Quit
+                    Text(L("Cancel"))
+                }
+                .font(.system(size: 12, weight: .medium)).fixedSize()
+                .padding(.horizontal, 12).frame(height: 26)
+            }
+        }
+    }
+
+    private var gear: some View {
+        FooterButton(help: updates.availableUpdate.map { L("Version %@ is available.", $0.version) } ?? L("Settings")) {
+            // The update's Install button is in About, so the dot leads straight to it.
+            SettingsWindow.shared.show(updates.availableUpdate == nil ? nil : .about)
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 26, height: 26)
+                .accessibilityLabel(L("Settings"))
+        }
+        .overlay(alignment: .topTrailing) {
+            if updates.availableUpdate != nil {
+                Circle().fill(Color.accentColor).frame(width: 8, height: 8).allowsHitTesting(false)
+            }
+        }
+    }
+
     @ViewBuilder private var outputSection: some View {
-        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name)
+        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name,
+                      summaryView: audio.defaultDevice.flatMap { device in
+                          let status = EffectStatus(device, effects)
+                          return status.isEmpty ? nil : AnyView(EffectSummary(name: device.name, status: status))
+                      })
         if outputOpen {
         VStack(spacing: 0) { // rows 32 pt apart, like macOS's
             ForEach(audio.visibleDevices) { device in
-                DeviceRow(device: device, isSelected: device.id == (audio.switchingTo ?? audio.defaultID), isHidden: false,
+                let isSelected = device.id == (audio.switchingTo ?? audio.defaultID)
+                let status = isSelected ? EffectStatus(device, effects) : EffectStatus()
+                DeviceRow(device: device, isSelected: isSelected, isHidden: false, effects: status,
                           setRate: { audio.setSampleRate(device, $0) },
                           keepListed: keepListed(device),
                           select: { audio.select(device) },
                           toggleHidden: { audio.setHidden(device, true) })
+                    .overlay(alignment: .leading) {
+                        // In the margin, like the arrows in Finder's lists, so the name keeps its room.
+                        if !status.isEmpty { EffectsArrow(isOpen: $effectsOpen, isOn: status.isOn, name: device.name).offset(x: -12) }
+                    }
+                if !status.isEmpty, effectsOpen { EffectRows(device: device, status: status, effects: effects) }
             }
             disconnectedRows(audio.disconnectedOutputs, asInput: false)
             if !audio.hiddenDevices.isEmpty {
@@ -199,7 +255,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsWhatsNew)\(outputOpen)\(effectsOpen)\(audio.defaultDevice.map { EffectStatus($0, effects).count } ?? 0)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
@@ -325,19 +381,42 @@ private struct OverlayScroller: NSViewRepresentable {
     func updateNSView(_ view: Finder, context: Context) { view.apply() }
 }
 
+private extension Image {
+    /// One colour as a picture, because glass blends plain colours with what's behind it: orange turned pale yellow
+    /// in Dark Mode, and red coral.
+    static func swatch(_ color: NSColor) -> Image {
+        Image(nsImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+            color.setFill()
+            rect.fill()
+            return true
+        }).renderingMode(.original).resizable()
+    }
+}
+
+/// For buttons that open a menu. The plain style's pressed look could stay on after the menu closed.
+private struct MenuButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
+}
+
 /// Grey capsule or circle in the footer, a little darker under the pointer.
 private struct FooterButton<Label: View>: View {
     let help: String
     /// Blue, for buttons that switch something on and off.
     var isOn = false
+    /// Apple's own red, for the one that quits.
+    var isRed = false
+    private static var red: Image { .swatch(.systemRed) }
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            label.foregroundStyle(isOn ? Color.white : Color.primary)
-                .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)))
+            label.foregroundStyle(isOn || isRed ? Color.white : Color.primary)
+                .background {
+                    if isRed { Self.red.clipShape(Capsule()) }
+                    else { Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.1)) }
+                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -346,83 +425,230 @@ private struct FooterButton<Label: View>: View {
     }
 }
 
-/// Mono and EQ for one device. Each button is there only if it was added in Settings › Advanced, and EQ only
-/// for a device with a profile.
-private struct EffectButtons: View {
-    let device: AudioDevice
-    @ObservedObject private var effects = DeviceEffects.shared
+/// Whether crossfeed and EQ are on for a device. Each is there only if it was added in Settings › Advanced, crossfeed
+/// only for a device that can be headphones, and EQ only for one with a profile.
+private struct EffectStatus {
+    enum State { case on, off, paused }
+    var crossfeed, eq: State?
 
-    var body: some View {
-        HStack(spacing: 6) {
-            if effects.showsMono {
-                button(L("Mono"), help: L("Mono for %@", device.name), isOn: effects.isMono(device)) { effects.toggleMono(device) }
-            }
-            if effects.showsEQ, let profile = effects.settings[device.uid]?.chosen {
-                EQButton(device: device, profile: profile, effects: effects)
-            }
+    init() {}
+    init(_ device: AudioDevice, _ effects: DeviceEffects) {
+        if effects.showsCrossfeed, device.canCrossfeed {
+            crossfeed = !effects.isCrossfeedOn(device) ? .off : effects.isCrossfeedPaused(device) ? .paused : .on
         }
+        if effects.showsEQ, effects.settings[device.uid]?.chosen != nil { eq = effects.isEQOn(device) ? .on : .off }
     }
 
-    private func button(_ title: String, help: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        FooterButton(help: help, isOn: isOn, action: action) {
-            Text(title).font(.system(size: 12, weight: .medium)).fixedSize()
-                .padding(.horizontal, 12).frame(height: 26)
+    var count: Int { (crossfeed == nil ? 0 : 1) + (eq == nil ? 0 : 1) }
+    var isEmpty: Bool { count == 0 }
+    var isOn: Bool { crossfeed == .on || eq == .on }
+
+    /// "Crossfeed on · EQ off", with what's on in blue.
+    var text: AttributedString {
+        var text = AttributedString()
+        for (name, state) in [(L("Crossfeed"), crossfeed), (L("EQ"), eq)] {
+            guard let state else { continue }
+            if !text.characters.isEmpty { text += AttributedString(" · ") }
+            switch state {
+            case .on:
+                var part = AttributedString(L("%@ on", name))
+                part.swiftUI.foregroundColor = Color.accentColor
+                part.swiftUI.font = Font.system(size: 10, weight: .semibold)
+                text += part
+            case .off: text += AttributedString(L("%@ off", name))
+            case .paused: text += AttributedString(L("%@ paused", name))
+            }
         }
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        return text
     }
 }
 
-/// Turns EQ on and off, with an arrow to pick one of the device's profiles.
-private struct EQButton: View {
+/// The output in use while the section is closed, after a mark for crossfeed and EQ: blue is on, faded is off.
+private struct EffectSummary: View {
+    let name: String
+    let status: EffectStatus
+
+    var body: some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 5) {
+                if let crossfeed = status.crossfeed {
+                    CrossfeedIcon().scaleEffect(0.875).frame(width: 14, height: 14).modifier(Mark(isOn: crossfeed == .on))
+                }
+                if let eq = status.eq { Text(L("EQ")).font(.caption.weight(.semibold)).fixedSize().modifier(Mark(isOn: eq == .on)) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(status.text))
+            Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+        }
+    }
+
+    private struct Mark: ViewModifier {
+        let isOn: Bool
+        func body(content: Content) -> some View {
+            content.foregroundStyle(isOn ? Color.accentColor : Color.primary).opacity(isOn ? 1 : 0.35)
+        }
+    }
+}
+
+/// Opens and closes crossfeed and EQ under the output in use. Blue while either is on.
+private struct EffectsArrow: View {
+    @Binding var isOpen: Bool
+    let isOn: Bool
+    let name: String
+    @State private var hovering = false
+
+    var body: some View {
+        Button { isOpen.toggle() } label: {
+            Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                .rotationEffect(.degrees(isOpen ? 90 : 0))
+                .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(hovering ? 0.9 : 0.55))
+                .frame(width: 18, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(L("Crossfeed and EQ for %@", name))
+        .accessibilityLabel(L("Crossfeed and EQ for %@", name))
+        .accessibilityValue(isOpen ? L("Expanded") : L("Collapsed"))
+    }
+}
+
+/// Crossfeed and EQ for the output in use, each with a switch and a list to pick from. Lined up with the device's name.
+private struct EffectRows: View {
     let device: AudioDevice
-    let profile: EQProfile
+    let status: EffectStatus
     @ObservedObject var effects: DeviceEffects
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let crossfeed = status.crossfeed {
+                let chosen = effects.crossfeed(for: device.uid)
+                EffectRow(title: L("Crossfeed"), value: chosen.name, isOn: crossfeed == .on,
+                          help: crossfeed == .paused ? L("Crossfeed is paused while Mono is on.")
+                              : L("Crossfeed for %1$@: %2$@", device.name, "\(chosen.name), \(chosen.numbers)"),
+                          menuHelp: L("Crossfeed strength for %@", device.name), toggle: { effects.toggleCrossfeed(device) }) {
+                    if crossfeed == .paused { Section(L("Crossfeed is paused while Mono is on.")) { crossfeedChoices } } else { crossfeedChoices }
+                    Divider()
+                    Button(L("Add Your Own…")) {
+                        SettingsWindow.shared.show(.advanced)
+                        effects.editCrossfeed()
+                    }
+                }
+                .opacity(crossfeed == .paused ? 0.6 : 1)
+            }
+            if let eq = status.eq, let profile = effects.settings[device.uid]?.chosen {
+                EffectRow(title: L("EQ"), value: profile.name, isOn: eq == .on, help: L("EQ for %1$@: %2$@", device.name, profile.name),
+                          menuHelp: L("EQ profiles for %@", device.name), toggle: { effects.toggleEQ(device) }) {
+                    eqChoices
+                    Divider()
+                    Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
+                }
+            }
+        }
+        .padding(.top, 2).padding(.bottom, 4)
+    }
+
+    private var crossfeedChoices: some View {
+        ForEach(effects.crossfeeds) { preset in
+            choice("\(ShortName.shorten(preset.name)) (\(preset.numbers))",
+                   isChosen: effects.crossfeed(for: device.uid).id == preset.id) { effects.chooseCrossfeed(preset.id, for: device) }
+        }
+    }
+
+    @ViewBuilder private var eqChoices: some View {
+        let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
+        ForEach(profiles) { saved in
+            choice(short[saved.profile.name] ?? saved.profile.name, isChosen: effects.chosenID(for: device.uid) == saved.id) {
+                effects.choose(saved.id, uid: device.uid, turnOn: true)
+            }
+            .accessibilityLabel(saved.profile.name)
+        }
+    }
+
+    private func choice(_ title: String, isChosen: Bool, choose: @escaping () -> Void) -> some View {
+        Toggle(title, isOn: Binding(get: { isChosen }, set: { _ in choose() }))
+    }
+}
+
+/// A name, and a capsule in two parts: what's chosen, which switches it on and off, and an arrow, which opens the list.
+/// Blue while it's on. It keeps its size, so the pointer stays on the switch when comparing.
+private struct EffectRow<Items: View>: View {
+    let title, value: String
+    let isOn: Bool
+    let help, menuHelp: String
+    let toggle: () -> Void
+    @ViewBuilder let menu: Items
     @State private var overToggle = false
     @State private var overArrow = false
 
     var body: some View {
-        let isOn = effects.isEQOn(device)
-        HStack(spacing: 0) {
-            Button { effects.toggleEQ(device) } label: {
-                Text(L("EQ")).font(.system(size: 12, weight: .medium)).fixedSize()
-                    .padding(.leading, 12).padding(.trailing, 8).frame(height: 26)
-                    .background(overToggle && !isOn ? Color.primary.opacity(0.08) : .clear)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .onHover { overToggle = $0 }
-            .help(L("EQ for %1$@: %2$@", device.name, profile.name))
-            .accessibilityAddTraits(isOn ? .isSelected : [])
-            Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 14)
-            Menu {
-                let profiles = effects.profiles(for: device.uid), short = ShortName.map(profiles.map(\.profile.name))
-                Section(ShortName.shorten(device.name)) {
-                    ForEach(profiles) { saved in
-                        Toggle(short[saved.profile.name] ?? saved.profile.name, isOn: Binding(get: { effects.chosenID(for: device.uid) == saved.id },
-                                                                 set: { _ in effects.choose(saved.id, uid: device.uid, turnOn: true) }))
-                            .accessibilityLabel(saved.profile.name)
-                    }
+        HStack(spacing: 8) {
+            Text(title).fixedSize()
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Button(action: toggle) {
+                    Text(ShortName.shorten(value, to: 130)).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        .opacity(isOn ? 1 : 0.6)
+                        .padding(.leading, 10).padding(.trailing, 7).frame(height: 22)
+                        .background(overToggle && !isOn ? Color.primary.opacity(0.08) : .clear)
+                        .contentShape(Rectangle())
                 }
-                Divider()
-                Button(L("Import Profile…")) { ProfileImport.chooseAndUse(uid: device.uid, name: device.name) }
-            } label: {
-                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(isOn ? Color.white : Color.primary)
-                    .padding(.leading, 6).padding(.trailing, 9).frame(height: 26)
-                    .background(overArrow && !isOn ? Color.primary.opacity(0.08) : .clear)
-                    .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .onHover { overToggle = $0 }
+                .help(help)
+                .accessibilityLabel(help)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Rectangle().fill(isOn ? Color.white.opacity(0.4) : Color.primary.opacity(0.2)).frame(width: 1, height: 12)
+                Menu { menu } label: {
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                        .padding(.leading, 7).padding(.trailing, 9).frame(height: 22)
+                        .background(overArrow && !isOn ? Color.primary.opacity(0.08) : .clear)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(MenuButtonStyle())
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .onHover { overArrow = $0 }
+                .help(menuHelp)
+                .accessibilityLabel(menuHelp)
             }
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .onHover { overArrow = $0 }
-            .help(L("EQ profiles for %@", device.name))
-            .accessibilityLabel(L("EQ profiles for %@", device.name))
+            .foregroundStyle(isOn ? Color.white : Color.primary)
+            .background(isOn ? Color.accentColor : Color.primary.opacity(0.1))
+            .clipShape(Capsule())
         }
-        .foregroundStyle(isOn ? Color.white : Color.primary)
-        .background(isOn ? Color.accentColor : Color.primary.opacity(0.1))
-        .clipShape(Capsule())
+        .padding(.leading, 40).padding(.trailing, 6)
+        .frame(height: 28)
+    }
+}
+
+/// Headphones with an arrow going each way.
+struct CrossfeedIcon: View {
+    static let size: CGFloat = 16
+
+    var body: some View {
+        ZStack {
+            Path { p in
+                p.move(to: CGPoint(x: 1.5, y: 9.6))
+                p.addArc(center: CGPoint(x: 8, y: 8), radius: 6.5, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+                p.addLine(to: CGPoint(x: 14.5, y: 9.6))
+            }
+            .stroke(style: StrokeStyle(lineWidth: 1.35, lineCap: .round, lineJoin: .round))
+            Path { p in
+                for x in [2.4, 13.6] { p.move(to: CGPoint(x: x, y: 9.7)); p.addLine(to: CGPoint(x: x, y: 13.3)) }
+            }
+            .stroke(style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            Path { p in
+                p.addLines([CGPoint(x: 5.4, y: 9.1), CGPoint(x: 10.4, y: 9.1)])
+                p.addLines([CGPoint(x: 8.9, y: 7.5), CGPoint(x: 10.6, y: 9.1), CGPoint(x: 8.9, y: 10.7)])
+                p.addLines([CGPoint(x: 10.6, y: 12.9), CGPoint(x: 5.6, y: 12.9)])
+                p.addLines([CGPoint(x: 7.1, y: 11.3), CGPoint(x: 5.4, y: 12.9), CGPoint(x: 7.1, y: 14.5)])
+            }
+            .stroke(style: StrokeStyle(lineWidth: 1.15, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: Self.size, height: Self.size)
+        .accessibilityElement()
     }
 }
 
@@ -506,6 +732,8 @@ private struct DeviceRow: View {
     @ObservedObject private var battery = BatteryMonitor.shared
     let isSelected: Bool
     let isHidden: Bool
+    /// What to say under the name.
+    var effects = EffectStatus()
     var symbolOverride: String? = nil
     var setRate: ((Double) -> Void)? = nil
     var keepMicOn: Bool? = nil
@@ -544,7 +772,7 @@ private struct DeviceRow: View {
                     pill
                 }
                 .menuStyle(.button)
-                .buttonStyle(.plain)
+                .buttonStyle(MenuButtonStyle())
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .help(L("Sample rate. Click to change."))
@@ -564,9 +792,18 @@ private struct DeviceRow: View {
                         .foregroundStyle(isSelected ? Color.white : Color.primary)
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(isSelected ? Color.accentColor : Color.primary.opacity(0.1)))
-                    Text(device.name).lineLimit(1).truncationMode(.middle)
-                    ConnectionBadge(transportType: device.transportType, isHeadphoneJack: device.isHeadphoneJack)
-                        .help(device.name) // full name on hover when it's cut off
+                    VStack(alignment: .leading, spacing: -1) {
+                        HStack(spacing: 8) {
+                            Text(device.name).lineLimit(1).truncationMode(.middle)
+                            ConnectionBadge(transportType: device.transportType, isHeadphoneJack: device.isHeadphoneJack)
+                                .help(device.name) // full name on hover when it's cut off
+                        }
+                        if !effects.isEmpty {
+                            Text(effects.text).font(.system(size: 10)).foregroundStyle(.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                    }
+                    .frame(height: 26) // two lines fit in the row's 32 points
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
@@ -765,7 +1002,7 @@ private struct AppsSection: View {
                 .background(Circle().fill(current == .none ? Color.primary.opacity(0.1) : Color.accentColor))
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(MenuButtonStyle())
         .menuIndicator(.hidden)
         .fixedSize()
         .help(destinationName(for: app))
@@ -869,19 +1106,10 @@ private struct AppVolumeSlider: View {
 
     /// Of a small slider: how far the knob's centre stays from the ends, and half its width.
     static let knobInset: CGFloat = 8, knobRadius: CGFloat = 8
-    private static let orange = swatch(.systemOrange)
+    private static let orange = Image.swatch(.systemOrange)
     /// The mark: grey, and white (black in Light Mode, where white would disappear) under the pointer.
-    private static let markDark = swatch(NSColor(white: 0.62, alpha: 1)), markLight = swatch(NSColor(white: 0.45, alpha: 1))
-    private static let markDarkOver = swatch(.white), markLightOver = swatch(NSColor(white: 0.1, alpha: 1))
-
-    /// A picture, because glass blends plain colours with what's behind it: orange turned pale yellow in Dark Mode.
-    private static func swatch(_ color: NSColor) -> Image {
-        Image(nsImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
-            color.setFill()
-            rect.fill()
-            return true
-        }).renderingMode(.original).resizable()
-    }
+    private static let markDark = Image.swatch(NSColor(white: 0.62, alpha: 1)), markLight = Image.swatch(NSColor(white: 0.45, alpha: 1))
+    private static let markDarkOver = Image.swatch(.white), markLightOver = Image.swatch(NSColor(white: 0.1, alpha: 1))
 
     var body: some View {
         Slider(value: Binding(get: { Double(volume) }, set: { set(Float($0)) }),

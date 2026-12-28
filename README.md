@@ -48,8 +48,8 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/feature-eq.jpg" alt="Mono and EQ buttons at the bottom of the menu, with a list of saved EQ profiles">
-      <p><b>Correct your headphones, or listen in mono</b><br>Import a measured EQ profile for your headphones and switch it on and off from the menu. Optional: you add the buttons in Settings.</p>
+      <img src="docs/images/feature-eq.jpg" alt="Crossfeed and EQ under the output in use, with a list of saved EQ profiles">
+      <p><b>Correct your headphones, add crossfeed, or listen in mono</b><br>Import a measured EQ profile for your headphones, or make them sound more like speakers with crossfeed. Optional: you add them to the menu in Settings.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/feature-output.jpg" alt="An app's output menu: Set by the app, Follow main output, and every device">
@@ -92,10 +92,11 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - **Sync All**: one click sends every app back to your main output.
 - Your choices are remembered and come back when the app opens again.
 
-**Headphone EQ and mono** (optional; add the buttons in Settings › Advanced)
+**Headphone EQ, crossfeed and mono** (optional; add them in Settings › Advanced)
 - **EQ**: import measured headphone profiles (ParametricEQ.txt files) from any source. We recommend [autoeq.app](https://autoeq.app), a great free resource; if you like it too, give [the project](https://github.com/jaakkopasanen/AutoEq) a star. A short guide is in Settings › Advanced. Save several for each device and switch between them in the menu.
+- **Crossfeed**: puts some of each side into the other ear, as speakers do. Pick Light, Medium or Strong ([Bauer's method](https://bs2b.sourceforge.net/)), or set your own cutoff and level.
 - **Mono**: plays the same sound on both sides, for example to check a mix.
-- Each output remembers its own EQ and mono. They change only what you hear, not files you export from a DAW, and add about 0.02 seconds of delay while they're on.
+- Each output remembers its own EQ, crossfeed and mono. They change only what you hear, not files you export from a DAW, and add about 0.02 seconds of delay while they're on.
 
 **When sound gets stuck**
 - OpenAux notices when an app is playing but the output device has stalled, and reconnects it.
@@ -129,7 +130,7 @@ A DAW (music and recording app) can stop or crash when its audio device disconne
 
 ## Similar apps
 
-OpenAux is a free, open source alternative to paid Mac audio apps such as [SoundSource](https://rogueamoeba.com/soundsource/) and [Sound Control](https://staticz.com/soundcontrol/). It covers device switching, per-app volume and per-app output. It also has headphone EQ from imported profiles and a mono button, but no equalizer you adjust by hand and no effect plugins. If you need those, take a look at them. OpenAux isn't affiliated with either.
+OpenAux is a free, open source alternative to paid Mac audio apps such as [SoundSource](https://rogueamoeba.com/soundsource/) and [Sound Control](https://staticz.com/soundcontrol/). It covers device switching, per-app volume and per-app output. It also has headphone EQ from imported profiles, crossfeed and a mono button, but no equalizer you adjust by hand and no effect plugins. If you need those, take a look at them. OpenAux isn't affiliated with either.
 
 ## User manual
 

@@ -30,6 +30,8 @@ ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margi
 /* Cropped pictures, all at the same scale: the number is the width in the app, in points. */
 .pic { display: block; border-radius: 7pt; border: 0.5pt solid var(--line); break-inside: avoid; }
 .w300 { width: 195pt; } .w330 { width: 214pt; } .w366 { width: 238pt; } .w590 { width: 383pt; } .win { width: 235pt; }
+/* As wide as the picture itself, a little smaller than the others, whatever the language: captured at 2x, so 0.54 pt for every 2 px. */
+.keep > .scaled { zoom: 0.36; border-radius: 19pt; flex: none; }
 .pics { display: flex; gap: 18pt; margin: 8pt 0 10pt; break-inside: avoid; align-items: flex-start; }
 .keep { break-inside: avoid; margin-bottom: 8pt; }
 .keep > .pic { margin-top: 12pt; }

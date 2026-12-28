@@ -110,6 +110,10 @@ enum Demo {
     static let isSideMuted = CommandLine.arguments.contains("--side-muted")
     /// `--effects` adds the Mono and EQ buttons, with EQ on.
     static let effects = CommandLine.arguments.contains("--effects")
+    /// `--crossfeed` adds the Crossfeed button, turned on; `--own-crossfeed` opens the window to make one, in Settings.
+    /// `--effects-open` opens crossfeed and EQ under the output in use.
+    static let crossfeed = CommandLine.arguments.contains("--crossfeed")
+    static let ownCrossfeeds = crossfeed ? [CrossfeedPreset(id: "own", name: L("My crossfeed"), crossfeed: Crossfeed(cutoff: 800, level: 7))] : []
     /// `--blocked` shows what it looks like when macOS doesn't allow capturing.
     static let isBlocked = CommandLine.arguments.contains("--blocked")
     static let effectSettings: [String: DeviceEffects.Setting] = [
@@ -121,6 +125,7 @@ enum Demo {
         var setting = DeviceEffects.Setting(name: name)
         for name in names { _ = setting.add(EQProfile(name: name, preamp: -6, bands: [])) }
         setting.isEQOn = isOn
+        setting.isCrossfeedOn = crossfeed && isOn
         return setting
     }
 
@@ -152,7 +157,7 @@ enum Demo {
     }
 
     /// `-click x,y` clicks there (from the top left of the sample desktop), to show an open menu. The sample
-    /// desktop then fills the screen, so nothing real shows next to the menu or through its glass.
+    /// desktop then fills the screen, so nothing real shows next to the menu (see also `cover`).
     /// With `--settings`, from the top left of the Settings window.
     private static let clickPoint: NSPoint? = {
         let at = UserDefaults.standard.string(forKey: "click")?.split(separator: ",").compactMap { Double($0) } ?? []
@@ -172,12 +177,17 @@ enum Demo {
         let appsOnly = CommandLine.arguments.contains("--apps-only")
         let open = ["output": !collapsed && !appsOnly, "input": !collapsed && !appsOnly, "apps": !collapsed]
         for (key, value) in open { UserDefaults.standard.set(value, forKey: "section.\(key)") }
+        UserDefaults.standard.set(CommandLine.arguments.contains("--effects-open"), forKey: "section.effects")
         let settings = CommandLine.arguments.firstIndex(of: "--settings").map { CommandLine.arguments.dropFirst($0 + 1).first }
         if let settings {
             NSApp.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
             SettingsWindow.shared.show(["general": .general, "devices": .devices, "advanced": .advanced, "about": .about][settings ?? ""] ?? .general,
                                        whatsNew: CommandLine.arguments.contains("--notes"))
-            if let w = SettingsWindow.shared.nsWindow, let clickPoint { click(clickPoint, in: w) }
+            if CommandLine.arguments.contains("--own-crossfeed") { DeviceEffects.shared.editCrossfeed() }
+            if let w = SettingsWindow.shared.nsWindow {
+                cover(behind: w, light: light)
+                if let clickPoint { click(clickPoint, in: w) }
+            }
             return SettingsWindow.shared.nsWindow
         }
         // Screenshots need the sharpest screen: an external 1x monitor would give half the resolution.
@@ -201,12 +211,33 @@ enum Demo {
         }
         if inBackground {
             w.orderBack(nil)
+            cover(behind: w, light: light)
         } else {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
         }
         if let clickPoint { click(NSPoint(x: clickPoint.x + (w.frame.width - SampleDesktop.width) / 2, y: clickPoint.y), in: w) }
         return w
+    }
+
+    private static var backdrop: NSWindow?
+
+    /// Fills the screen behind a demo window, so that no real window or desktop shows through its glass. A menu opens
+    /// above everything, so for a shot of one, both also come in front of all real windows for those few seconds.
+    private static func cover(behind w: NSWindow, light: Bool) {
+        guard let screen = w.screen ?? NSScreen.main else { return }
+        let b = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        b.title = "Backdrop"
+        b.backgroundColor = NSColor(white: light ? 0.93 : 0.11, alpha: 1)
+        b.isReleasedWhenClosed = false
+        b.ignoresMouseEvents = true
+        if clickPoint != nil {
+            w.level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 1)
+            b.level = NSWindow.Level(rawValue: w.level.rawValue - 1)
+            w.orderFrontRegardless()
+        }
+        b.order(.below, relativeTo: w.windowNumber)
+        backdrop = b
     }
 
     /// Clicks a second from now, at a point from the window's top left.
@@ -305,7 +336,8 @@ enum Demo {
     static let outputs: [AudioDevice] = [], inputs: [AudioDevice] = [], apps: [AudioApp] = []
     static let defaultOutput: AudioObjectID = 0, defaultInput: AudioObjectID = 0
     static let sideVolume: Float = 0, isSideMuted = false
-    static let effects = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
+    static let effects = false, crossfeed = false, isBlocked = false, effectSettings: [String: DeviceEffects.Setting] = [:]
+    static let ownCrossfeeds: [CrossfeedPreset] = []
     static let boost = false, isMuted = false, volume: Float = 0
     static let targets: [String: RouteTarget] = [:], volumes: [String: Float] = [:], muted: Set<String> = []
     static func device(_ id: AudioObjectID) -> AudioDevice? { nil }

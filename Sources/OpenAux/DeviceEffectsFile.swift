@@ -9,12 +9,19 @@ enum DeviceEffectsFile {
 
     struct Setting: Codable, Equatable {
         var isMono = false
+        var isCrossfeedOn = false
+        /// A built-in or an own crossfeed; nil until one is picked.
+        var crossfeedID: String?
         var isEQOn = false
         var profiles: [SavedProfile] = []
         /// The one the EQ button uses. Only nil if there are none.
         var chosenID: UUID?
         /// The device's name, to list it while it isn't connected.
         var name = ""
+        fileprivate enum CodingKeys: String, CodingKey { case isMono, isCrossfeedOn, crossfeedID, isEQOn, profiles, chosenID, name }
+
+        /// Nothing worth keeping.
+        var isEmpty: Bool { !isMono && !isCrossfeedOn && crossfeedID == nil && profiles.isEmpty }
 
         var chosen: EQProfile? { profiles.first { $0.id == chosenID }?.profile }
 
@@ -89,5 +96,19 @@ enum DeviceEffectsFile {
             }
             return new
         }
+    }
+}
+
+extension DeviceEffectsFile.Setting {
+    /// Files saved by older versions lack what was added since, and must stay readable: they hold people's EQs.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(isMono: try c.decode(Bool.self, forKey: .isMono),
+                  isCrossfeedOn: try c.decodeIfPresent(Bool.self, forKey: .isCrossfeedOn) ?? false,
+                  crossfeedID: try c.decodeIfPresent(String.self, forKey: .crossfeedID),
+                  isEQOn: try c.decode(Bool.self, forKey: .isEQOn),
+                  profiles: try c.decode([DeviceEffectsFile.SavedProfile].self, forKey: .profiles),
+                  chosenID: try c.decodeIfPresent(UUID.self, forKey: .chosenID),
+                  name: try c.decode(String.self, forKey: .name))
     }
 }
