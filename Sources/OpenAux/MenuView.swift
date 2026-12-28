@@ -393,6 +393,11 @@ private extension Image {
     }
 }
 
+/// For buttons that open a menu. The plain style's pressed look could stay on after the menu closed.
+private struct MenuButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
+}
+
 /// Grey capsule or circle in the footer, a little darker under the pointer.
 private struct FooterButton<Label: View>: View {
     let help: String
@@ -602,7 +607,7 @@ private struct EffectRow<Items: View>: View {
                         .contentShape(Rectangle())
                 }
                 .menuStyle(.button)
-                .buttonStyle(.plain)
+                .buttonStyle(MenuButtonStyle())
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .onHover { overArrow = $0 }
@@ -767,7 +772,7 @@ private struct DeviceRow: View {
                     pill
                 }
                 .menuStyle(.button)
-                .buttonStyle(.plain)
+                .buttonStyle(MenuButtonStyle())
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .help(L("Sample rate. Click to change."))
@@ -997,7 +1002,7 @@ private struct AppsSection: View {
                 .background(Circle().fill(current == .none ? Color.primary.opacity(0.1) : Color.accentColor))
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(MenuButtonStyle())
         .menuIndicator(.hidden)
         .fixedSize()
         .help(destinationName(for: app))
