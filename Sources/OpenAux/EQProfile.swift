@@ -124,7 +124,11 @@ struct EQProfile: Codable, Equatable {
     /// The filters' effect at one frequency in dB, without the preamp.
     func response(at frequency: Double, rate: Double) -> Double {
         let w = 2 * Double.pi * frequency / rate
-        return bands.compactMap { Self.coefficients($0, rate: rate) }.reduce(0) { total, k in
+        return Self.response(bands.compactMap { Self.coefficients($0, rate: rate) }, w)
+    }
+
+    private static func response(_ filters: [[Double]], _ w: Double) -> Double {
+        filters.reduce(0) { total, k in
             func power(_ x: Double, _ y: Double, _ z: Double) -> Double {
                 let re = x + y * cos(w) + z * cos(2 * w), im = y * sin(w) + z * sin(2 * w)
                 return re * re + im * im
@@ -133,12 +137,14 @@ struct EQProfile: Codable, Equatable {
         }
     }
 
-    /// The file's preamp, lowered if the filters would still boost some frequency past full scale and distort.
+    /// The file's preamp, lowered if the filters would still boost some frequency past full scale. Looks at everything
+    /// the rate can hold, also what nobody hears, because that clips too.
     func safePreamp(rate: Double) -> Double {
-        var peak = 0.0
-        let top = min(20_000, rate * 0.49)
-        for i in 0...400 { peak = max(peak, response(at: 20 * pow(top / 20, Double(i) / 400), rate: rate)) }
-        for band in bands where band.frequency < top { peak = max(peak, response(at: band.frequency, rate: rate)) }
+        let filters = bands.compactMap { Self.coefficients($0, rate: rate) }
+        var peak = max(0, Self.response(filters, 0), Self.response(filters, .pi))
+        func look(_ frequency: Double) { peak = max(peak, Self.response(filters, 2 * .pi * frequency / rate)) }
+        for i in 0...700 { look(pow(rate / 2, Double(i) / 700)) } // from 1 Hz, about 50 steps for each octave
+        for band in bands where band.frequency < rate * 0.499 { look(band.frequency) }
         return min(preamp, -peak)
     }
 }

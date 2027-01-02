@@ -29,7 +29,16 @@ struct AudioApp: Identifiable, Hashable {
         "com.image-line.flstudio", "com.bitwig.BitwigStudio", "com.motu.DigitalPerformer",
     ]
 
-    var isDAW: Bool { Self.alwaysListed.contains { bundleID.hasPrefix($0) } }
+    var isDAW: Bool { Self.isDAW(bundleID) }
+    static func isDAW(_ bundleID: String) -> Bool { alwaysListed.contains { bundleID.hasPrefix($0) } }
+
+    /// Whether an app like this is open, with or without sound.
+    static func isOpen(_ isMatch: (String) -> Bool) -> Bool {
+        NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier.map(isMatch) ?? false }
+    }
+
+    /// Apps found even without an icon in the Dock, because the user excluded them.
+    static var alsoFound: Set<String> = []
 
     /// All apps with Core Audio process objects, excluding OpenAux itself.
     static func all() -> [AudioApp] {
@@ -87,7 +96,8 @@ struct AudioApp: Identifiable, Hashable {
             current = parent
         }
         for candidate in candidates {
-            if let app = NSRunningApplication(processIdentifier: candidate), app.activationPolicy == .regular {
+            if let app = NSRunningApplication(processIdentifier: candidate),
+               app.activationPolicy == .regular || alsoFound.contains(app.bundleIdentifier ?? "") {
                 return app
             }
         }

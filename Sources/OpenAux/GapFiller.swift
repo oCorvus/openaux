@@ -49,6 +49,8 @@ final class GapFiller {
                 if level > 0 {
                     (l, r) = repeated(filled - 1)
                     l = (l + stepL) * level; r = (r + stepR) * level
+                    // The first step can add up to more than the sound ever had.
+                    l = min(max(l, -1), 1); r = min(max(r, -1), 1)
                     stepL *= settle; stepR *= settle
                 }
                 filled += 1

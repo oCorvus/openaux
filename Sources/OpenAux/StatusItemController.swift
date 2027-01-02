@@ -40,7 +40,7 @@ final class StatusItemController: NSObject {
             let audio = AudioManager.shared
             guard audio.canSetVolume else { return nil }
             let delta = event.hasPreciseScrollingDeltas ? Float(event.scrollingDeltaY) * 0.002 : Float(event.scrollingDeltaY) * 0.02
-            audio.setVolume(min(max(audio.volume + (event.isDirectionInvertedFromDevice ? -delta : delta), 0), 1))
+            audio.setVolume(min(max(audio.shownVolume + (event.isDirectionInvertedFromDevice ? -delta : delta), 0), 1))
             return nil
         }
         let audio = AudioManager.shared
@@ -51,9 +51,17 @@ final class StatusItemController: NSObject {
                 self?.updateIcon(silent: muted || (canSet && volume == 0))
             }
             .store(in: &cancellables)
+        LevelWarnings.shared.$kind.receive(on: DispatchQueue.main).sink { [weak self] kind in
+            guard let self, kind != self.warning else { return }
+            self.warning = kind
+            if let faders = self.faders { self.showFaders(at: faders) }
+        }
+        .store(in: &cancellables)
     }
 
     // MARK: Icon
+
+    private var warning: LevelWarnings.Kind?
 
     private var faders: CGFloat? // where they are now: 0 up, 1 down; nil before the first update
     private var fadersGoal: CGFloat?
@@ -82,7 +90,7 @@ final class StatusItemController: NSObject {
 
     private func showFaders(at position: CGFloat) {
         faders = position
-        statusItem.button?.image = MenuBarIcon.image(down: position)
+        statusItem.button?.image = MenuBarIcon.image(down: position, warning: fadersGoal == 1 ? nil : warning) // muted, there's nothing to hear
     }
 
     /// Space between the menu bar icon and the menu, the same as for macOS's own menus (Wi-Fi, Battery).
@@ -112,6 +120,7 @@ final class StatusItemController: NSObject {
         guard let button = statusItem.button, let buttonWindow = button.window else { return }
         let buttonFrame = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
         let screen = buttonWindow.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+        AudioManager.shared.rereadVolume()
         // Never taller than this screen (above the Dock), with 6 pt left below.
         let height = buttonFrame.minY - screen.minY - Self.menuBarGap - 6
         if room.height != height { room.height = height }
@@ -124,6 +133,7 @@ final class StatusItemController: NSObject {
         let y = buttonFrame.minY - size.height + margins.top - Self.menuBarGap
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
+        LevelMeter.shared.setVisible(true, in: .menu)
         room.openings += 1
         BatteryMonitor.shared.refresh()
         LoginItem.shared.refresh()
@@ -161,6 +171,7 @@ final class StatusItemController: NSObject {
 
     private func hide() {
         panel.orderOut(nil)
+        LevelMeter.shared.setVisible(false, in: .menu)
         if !hasSessions { statusItem.button?.highlight(false) }
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = nil

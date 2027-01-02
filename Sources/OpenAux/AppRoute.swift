@@ -37,13 +37,15 @@ final class AppRoute: Route {
     }
 
     static let uidPrefix = AppInfo.bundleID + ".route."
-    /// The size of the pieces sound is captured and played in, in seconds. The device's own default adds up to 0.01 s
+    /// The size of the pieces sound is captured and played in, in seconds: 256 samples at 44.1 and 48 kHz. The device's own default adds up to 0.01 s
     /// on each side. This only concerns our own connections, not other apps on the device (checked).
     #if ROUTE_TEST
-    static var captureCycle = 0.0054, outputCycle = 0.0054
+    static var captureCycle = 0.006, outputCycle = 0.006
     #else
-    static let captureCycle = 0.0054, outputCycle = 0.0054
+    static let captureCycle = 0.006, outputCycle = 0.006
     #endif
+    /// Larger ones give a busy Mac more time for each piece. `rebuildIfNeeded` applies a change to a running route.
+    static var bufferSize = BufferSize.standard
     static let fadeTime = 0.03 // seconds: short enough to feel instant, long enough not to click
     /// With nothing captured for this long, the output device is let go, so the Mac can sleep.
     #if ROUTE_TEST
@@ -59,18 +61,19 @@ final class AppRoute: Route {
     /// Volume multiplier, owned by RoutingManager and read on the audio thread (0...2).
     private let gain: UnsafeMutablePointer<Float32>
     private let state = SharedState()
-    private var effect: SoundEffect?
+    private var effect: SoundEffect?, headroom: Bool
     private var except: [AudioObjectID] = []
     private var connection: Connection?
     private var isStopped = false
     private var listeners: [(AudioObjectID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     private var pendingRestart: DispatchWorkItem?
 
-    init(source: Source, outputUID: String, gain: UnsafeMutablePointer<Float32>, effect: SoundEffect? = nil) {
+    init(source: Source, outputUID: String, gain: UnsafeMutablePointer<Float32>, effect: SoundEffect?, headroom: Bool) {
         self.source = source
         self.outputUID = outputUID
         self.gain = gain
         self.effect = effect
+        self.headroom = headroom
         if case .device(let except) = source { self.except = except }
     }
 
@@ -90,11 +93,23 @@ final class AppRoute: Route {
     /// False while the output device is let go because nothing plays.
     var isActive: Bool { connection?.isActive ?? false }
 
-    /// Changes EQ and Mono while playing, without a click.
-    func setEffect(_ new: SoundEffect?) {
-        guard new != effect else { return }
-        effect = new
-        connection?.effects.set(new)
+    /// How far the limiter turns peaks down, and how far crossfeed or EQ push them past full scale. Factors, held for
+    /// 2 seconds; 1 is not at all.
+    var limited: Float { isActive ? max(state.limited.pointee, 1) : 1 }
+    var over: Float { isActive ? max(state.over.pointee, 1) : 1 }
+    /// Like `over`, but for any over at all.
+    var clip: Float { isActive && state.effectSeen.pointee == state.effectChanges.pointee ? max(state.clip.pointee, 1) : 1 }
+    /// Main thread. See `EffectProcessor`.
+    var hasPaused: Bool { connection?.effects.hasPaused ?? true }
+
+    /// Changes crossfeed, EQ, Mono and headroom while playing, without a click.
+    func setEffect(_ new: SoundEffect?, headroom newHeadroom: Bool) {
+        guard new != effect || newHeadroom != headroom else { return }
+        effect = new; headroom = newHeadroom
+        connection?.effects.set(new, headroom: newHeadroom)
+        state.canGoOver.pointee = !newHeadroom && new?.raisesPeaks == true ? 1 : 0
+        OSMemoryBarrier() // the audio thread mustn't see the count before the new effect
+        state.effectChanges.pointee += 1
     }
 
     /// For a device route: apps that got or lost a route of their own, which mustn't be heard twice.
@@ -117,13 +132,17 @@ final class AppRoute: Route {
         AudioObjectGetPropertyData(CA.system, &address, UInt32(MemoryLayout<CFString>.size), &uid, &size, &device)
         guard device != kAudioObjectUnknown else { throw RouteError.aggregate(kAudioHardwareBadDeviceError) }
         let new = Connection(source: source, except: except, device: device, outputUID: outputUID,
-                             gain: gain, state: state, effect: effect)
+                             gain: gain, state: state, effect: effect, headroom: headroom)
+        state.canGoOver.pointee = !headroom && effect?.raisesPeaks == true ? 1 : 0
         try new.start { [weak self] in self?.scheduleRestart() }
         let old = connection
         connection = new
         old?.stop()
         return device
     }
+
+    /// Call after `bufferSize` changed.
+    func rebuildIfNeeded() { if connection != nil { scheduleRestart(after: 0) } }
 
     private func listen(_ object: AudioObjectID, _ selector: AudioObjectPropertySelector) {
         var address = CA.address(selector)
@@ -165,10 +184,18 @@ final class AppRoute: Route {
         let wanted = SharedState.value(), hasPlayed = SharedState.value(), gapsExpected = SharedState.value()
         /// 1 once there was real sound, not just silence. Without permission to capture, macOS only gives silence.
         let hasSound = SharedState.value()
+        /// Crossfeed or EQ is on without headroom, so overs are looked for.
+        let canGoOver = SharedState.value()
+        /// Written on every cycle, for the menu: see `HeldPeak`.
+        let limited = SharedState.value(), over = SharedState.value(), clip = SharedState.value()
+        /// How often the effect has changed, and up to which change the audio thread has forgotten the overs of the old one.
+        let effectChanges = SharedState.value(), effectSeen = SharedState.value()
         private static func value() -> UnsafeMutablePointer<Float32> {
             let p = UnsafeMutablePointer<Float32>.allocate(capacity: 1); p.initialize(to: 0); return p
         }
-        deinit { wanted.deallocate(); hasPlayed.deallocate(); gapsExpected.deallocate(); hasSound.deallocate() }
+        deinit { wanted.deallocate(); hasPlayed.deallocate(); gapsExpected.deallocate(); hasSound.deallocate()
+                 canGoOver.deallocate(); limited.deallocate(); over.deallocate()
+                 clip.deallocate(); effectChanges.deallocate(); effectSeen.deallocate() }
     }
 
     // MARK: -
@@ -180,6 +207,7 @@ final class AppRoute: Route {
         private let state: SharedState, gain: UnsafeMutablePointer<Float32>
         private let description: CATapDescription
         private let isDevice: Bool
+        private let bufferSize = AppRoute.bufferSize
         private var tapID = AudioObjectID(kAudioObjectUnknown)
         private var aggregateID = AudioObjectID(kAudioObjectUnknown)
         private var captureProc: AudioDeviceIOProcID?
@@ -200,7 +228,7 @@ final class AppRoute: Route {
         private var hasTakenOver = false // `queue` only
 
         init(source: Source, except: [AudioObjectID], device: AudioObjectID, outputUID: String,
-             gain: UnsafeMutablePointer<Float32>, state: SharedState, effect: SoundEffect?) {
+             gain: UnsafeMutablePointer<Float32>, state: SharedState, effect: SoundEffect?, headroom: Bool) {
             self.device = device; self.outputUID = outputUID; self.gain = gain; self.state = state; self.except = except
             switch source {
             case .processes(let ids):
@@ -217,7 +245,7 @@ final class AppRoute: Route {
             description.isPrivate = true
             description.name = "\(AppInfo.name) tap"
             deviceRate = CA.get(device, CA.address(kAudioDevicePropertyNominalSampleRate), default: Float64(0)) ?? 0
-            effects = EffectProcessor(effect, rate: deviceRate > 0 ? deviceRate : 48_000)
+            effects = EffectProcessor(effect, headroom: headroom, rate: deviceRate > 0 ? deviceRate : 48_000)
             captured.initialize(repeating: 0, count: 2)
             captured[1] = 1
         }
@@ -228,7 +256,8 @@ final class AppRoute: Route {
 
         /// The output or the tap has another sample rate than the converters were made for.
         var isOutdated: Bool {
-            (CA.get(device, CA.address(kAudioDevicePropertyNominalSampleRate), default: Float64(0)) ?? 0) != deviceRate
+            bufferSize != AppRoute.bufferSize
+                || (CA.get(device, CA.address(kAudioDevicePropertyNominalSampleRate), default: Float64(0)) ?? 0) != deviceRate
                 || (CA.get(tapID, CA.address(kAudioTapPropertyFormat), default: AudioStreamBasicDescription())?.mSampleRate ?? 0) != tapRate
         }
 
@@ -258,11 +287,12 @@ final class AppRoute: Route {
             ] as [String: Any] as CFDictionary, &aggregateID)
             guard status == noErr else { stop(); throw RouteError.aggregate(status) }
 
-            CA.setCycle(AppRoute.captureCycle, of: aggregateID, rate: tapRate)
+            CA.setCycle(AppRoute.captureCycle * bufferSize.scale, of: aggregateID, rate: tapRate, canGrow: bufferSize != .standard)
 
             // 3. Copy the tap into the buffer on every cycle.
             let tapChannels = Int(format.mChannelsPerFrame)
-            let buffer = DriftBuffer(channels: tapChannels, sourceRate: tapRate, outputRate: deviceRate)
+            let buffer = DriftBuffer(channels: tapChannels, sourceRate: tapRate, outputRate: deviceRate,
+                                     reserve: DriftBuffer.standardReserve * bufferSize.scale)
             let captured = self.captured
             let wake = DispatchSource.makeUserDataAddSource(queue: queue)
             wake.setEventHandler { [weak self] in self?.startOutput() }
@@ -309,7 +339,7 @@ final class AppRoute: Route {
             }
             guard status == noErr, let outputProc else { stop(); throw RouteError.ioProc(status) }
             CA.disableInputs(of: device, for: outputProc)
-            if AppRoute.outputCycle > 0 { CA.setCycle(AppRoute.outputCycle, of: device, rate: deviceRate) }
+            if AppRoute.outputCycle > 0 { CA.setCycle(AppRoute.outputCycle * bufferSize.scale, of: device, rate: deviceRate, canGrow: bufferSize != .standard) }
         }
 
         private func startOutput() {
@@ -452,17 +482,27 @@ final class AppRoute: Route {
         private let sound, left, right: UnsafeMutablePointer<Float32>
         private var level: Float32 = 0
         private var fillTime: Float32 = 0
+        private var limited, over, clip: HeldPeak
+        private var wasOver = false // the sound itself, in the last cycle
 
         init(buffer: DriftBuffer, tapChannels: Int, rate: Double, effects: EffectProcessor, state: SharedState,
              gain: UnsafeMutablePointer<Float32>) {
             self.buffer = buffer; self.effects = effects; self.state = state; self.gain = gain
             channels = tapChannels
             filler = GapFiller(sampleRate: rate); limiter = BoostLimiter(sampleRate: rate)
+            limited = HeldPeak(sampleRate: rate); over = HeldPeak(sampleRate: rate, from: HeldPeak.smallestOver)
+            clip = HeldPeak(sampleRate: rate, from: HeldPeak.rounding)
             fadeStep = Float32(1 / (AppRoute.fadeTime * rate))
             sound = .allocate(capacity: Self.maxFrames * tapChannels)
             left = .allocate(capacity: Self.maxFrames); right = .allocate(capacity: Self.maxFrames)
         }
         deinit { sound.deallocate(); left.deallocate(); right.deallocate() }
+
+        private func peak(_ frames: Int) -> Float32 {
+            var peak: Float32 = 0
+            for f in 0..<frames { peak = max(peak, abs(left[f]), abs(right[f])) }
+            return peak
+        }
 
         func render(_ output: UnsafeMutablePointer<AudioBufferList>, at time: UnsafePointer<AudioTimeStamp>) {
             let list = UnsafeMutableAudioBufferListPointer(output)
@@ -480,10 +520,21 @@ final class AppRoute: Route {
             filler.process(left: left, right: right, frames: frames, fill: fillTime > 0)
             if fillTime > 0 { fillTime -= Float32(frames) * fadeStep * Float32(AppRoute.fadeTime) }
 
+            // Read before the effects run: a change that comes any later is dealt with in the next cycle.
+            let changes = state.effectChanges.pointee, hasChanged = changes != state.effectSeen.pointee
+            OSMemoryBarrier()
+            // Only overs that crossfeed and EQ cause count, not sound that was over already.
+            let looksForOvers = state.canGoOver.pointee != 0
+            let before = looksForOvers ? peak(frames) : 0
             effects.process(left: left, right: right, frames: frames)
+            // Crossfeed and EQ answer a little late, so sound that was over in the last cycle can still show up in this one.
+            // In the cycle where the effect changes, the old one still plays.
+            let isRaised = looksForOvers && !hasChanged && !wasOver && before <= 1 && peak(frames) > 1
+            wasOver = before > 1
             // Volume, with the safety limiter when boosted above 100%.
             let volume = gain.pointee
             limiter.process(left: left, right: right, frames: frames, gain: volume)
+            limited.update(limiter.reduction, frames: frames); state.limited.pointee = limited.value
 
             // Fade in or out when outputs are switched. Channels beyond the first two pass through unchanged.
             let wanted = state.wanted.pointee
@@ -492,6 +543,11 @@ final class AppRoute: Route {
                 left[f] *= level; right[f] *= level
                 if channels > 2 { for c in 2..<channels { sound[f * channels + c] *= level * min(volume, 1) } }
             }
+            if hasChanged { over.reset(); clip.reset() }
+            let raised = isRaised ? peak(frames) : 1
+            over.update(raised, frames: frames); state.over.pointee = over.value
+            clip.update(raised, frames: frames); state.clip.pointee = clip.value
+            if hasChanged { OSMemoryBarrier(); state.effectSeen.pointee = changes }
             if isSound { state.hasPlayed.pointee = 1 }
             if state.hasSound.pointee == 0, isSound {
                 for i in 0..<frames * channels where sound[i] != 0 { state.hasSound.pointee = 1; break }

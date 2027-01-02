@@ -56,6 +56,16 @@
       <p><b>See where each app plays</b><br>Leave it to the app, follow your main output, or always send it to one device. The menu names the device.</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-levels.jpg" alt="The level meter under the volume slider, and an orange line that says how far crossfeed went over">
+      <p><b>See your levels, and know when sound clips</b><br>An optional level meter shows how loud your sound is. If crossfeed or EQ pushes it too high, the menu says by how much, and one click makes room for it.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/feature-bypass.jpg" alt="Bypass DAW turned on at the bottom of the menu, and the DAW's row marked Bypassed">
+      <p><b>Record without added delay</b><br>With the optional <b>Bypass DAW</b> button, your DAW skips OpenAux while you record. Your other apps stay as they are.</p>
+    </td>
+  </tr>
 </table>
 
 ## Install
@@ -79,6 +89,7 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 - **Connect AirPods with one click**: keep the Bluetooth headphones and speakers you choose in the list while they're disconnected, and click **Connect** to bring them over from your phone ([how it works](#bring-your-airpods-over-from-your-phone)).
 - Each output remembers its own volume.
 - Scroll over the menu bar icon to change the volume.
+- **Level meter** (optional; turn it on in Settings › General): the level of your sound before the volume, with the left side on top and the right side below. It reads sample peaks, only while the menu is open.
 - **Battery level**: see the battery percentage of AirPods and other Bluetooth headphones that report it.
 - See and change each device's sample rate.
 - Hide devices you never use (hover and click the eye), or hide all virtual devices at once.
@@ -86,16 +97,18 @@ OpenAux uses only Apple's built-in audio APIs. It installs **no audio driver**, 
 
 **Apps**
 - **Per-app output**: send one app to any device without touching its own settings. Great for DAWs (see below).
-- **Per-app volume**: a slider for every app that's playing, including browsers and chat apps such as Chrome, Safari and Discord. Quiet apps can go up to 200% if you turn on **Allow volume boost** in Settings: the slider turns orange past its 100% mark.
+- **Per-app volume**: a slider for every app that's playing, including browsers and chat apps such as Chrome, Safari and Discord. Quiet apps can go up to 200% if you turn on **Allow volume boost** in Settings: the slider turns orange past its 100% mark, and the menu shows when the limiter is turning peaks down.
 - **Per-app mute**: click an app's icon.
 - **Volume for a second device**: when an app plays on a device that isn't your main output, that device's own volume slider appears below the apps, and tells you if it's at zero or muted.
 - **Sync All**: one click sends every app back to your main output.
+- **Excluded apps**: apps you add in Settings › Advanced always skip OpenAux, for example games or software instruments.
 - Your choices are remembered and come back when the app opens again.
 
-**Headphone EQ, crossfeed and mono** (optional; add them in Settings › Advanced)
-- **EQ**: import measured headphone profiles (ParametricEQ.txt files) from any source. We recommend [autoeq.app](https://autoeq.app), a great free resource; if you like it too, give [the project](https://github.com/jaakkopasanen/AutoEq) a star. A short guide is in Settings › Advanced. Save several for each device and switch between them in the menu.
+**Headphone EQ, crossfeed and mono** (optional; add them in Settings › Effects)
+- **EQ**: import measured headphone profiles (ParametricEQ.txt files) from any source. We recommend [autoeq.app](https://autoeq.app), a great free resource; if you like it too, give [the project](https://github.com/jaakkopasanen/AutoEq) a star. A short guide is in Settings › Effects. Save several for each device and switch between them in the menu.
 - **Crossfeed**: puts some of each side into the other ear, as speakers do. Pick Light, Medium or Strong ([Bauer's method](https://bs2b.sourceforge.net/)), or set your own cutoff and level.
 - **Mono**: plays the same sound on both sides, for example to check a mix.
+- **Headroom**: crossfeed and EQ can push peaks past full scale. The menu tells you whenever that happens, and headroom prevents it by playing at least 3 dB quieter while either is on. It's off until you turn it on.
 - Each output remembers its own EQ, crossfeed and mono. They change only what you hear, not files you export from a DAW, and add about 0.02 seconds of delay while they're on.
 
 **When sound gets stuck**
@@ -127,6 +140,8 @@ You can also turn it on for other Bluetooth headphones and speakers paired with 
 
 ### Working with a DAW
 A DAW (music and recording app) can stop or crash when its audio device disconnects, which makes wireless headphones risky. Leave your DAW's own output on a device that never disconnects, such as your Mac's speakers. Then pick your listening device (AirPods, headphones, an interface) next to the DAW in OpenAux's Apps section. You can switch outputs mid-session without the DAW stopping.
+
+Sound that passes through OpenAux arrives about 0.02 seconds later. To record while you hear yourself through the DAW, turn on **Bypass DAW** in Settings › Advanced, then click it in the menu between takes. Your DAW then plays straight to the device in its own settings, and OpenAux adds no delay. If you hear clicks on a very busy Mac, try a larger **Buffer size** in the same place.
 
 ## Similar apps
 

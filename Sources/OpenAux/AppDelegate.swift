@@ -43,6 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.isReleasedWhenClosed = false
             w.center()
             window = w
+            // The level meter only runs while someone can see it.
+            NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: w, queue: .main) { [weak w] _ in
+                LevelMeter.shared.setVisible(w?.isVisible == true && w?.occlusionState.contains(.visible) == true, in: .window)
+            }
         }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)

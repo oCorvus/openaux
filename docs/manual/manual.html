@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: volume, mute and output</a></li>
     <li><span>7</span><a href="#s7">Working with DAWs</a></li>
     <li><span>8</span><a href="#s8">Settings and device priority</a></li>
-    <li><span>9</span><a href="#s9">Advanced: Mono, crossfeed and headphone EQ</a></li>
+    <li><span>9</span><a href="#s9">Effects: Mono, crossfeed and headphone EQ</a></li>
     <li><span>10</span><a href="#s10">Tools and updates</a></li>
     <li><span>11</span><a href="#s11">Troubleshooting</a></li>
     <li><span>12</span><a href="#s12">Privacy, uninstalling and license</a></li>
@@ -42,6 +42,7 @@
     <li>Set each app's volume (up to 200%), mute it, or send it to a different device.</li>
     <li>Listen to your DAW (music and recording app) on any device, even AirPods, and switch while you work.</li>
     <li>Play any device in mono, make headphones sound more like speakers with crossfeed, or correct them with a saved EQ.</li>
+    <li>See how loud your sound is, and find out when crossfeed or EQ pushes it too high.</li>
     <li>Fix most "no sound" problems without restarting your Mac.</li>
   </ul>
 </section>
@@ -53,7 +54,7 @@
     <li>Download <b>OpenAux.zip</b> from the project's Releases page on GitHub, then double-click it to unzip it.</li>
     <li>Drag <b>OpenAux</b> into your <b>Applications</b> folder, then open it.</li>
     <li>macOS blocks it the first time, because OpenAux isn't registered with Apple's paid developer program. Click <b>Done</b>. Then open <b>System Settings › Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> and enter your password. You only do this once.</li>
-    <li>The first time you change an app's volume or output, or turn on Mono, crossfeed or EQ, macOS asks if OpenAux may record your system audio. Click <b>Allow</b>. OpenAux needs this to adjust or move an app's sound. It never saves your audio or sends it anywhere.</li>
+    <li>The first time you change an app's volume or output, or turn on Mono, crossfeed, EQ or the level meter, macOS asks if OpenAux may record your system audio. Click <b>Allow</b>. OpenAux needs this to adjust or move an app's sound. It never saves your audio or sends it anywhere.</li>
   </ol>
   <div class="tip"><b>Tip.</b> Turn on <b>Open at login</b> in OpenAux's Settings so it's always ready.</div>
   <div class="tip"><b>Can't see the icon?</b> When the menu bar is full, macOS hides some icons. Open OpenAux again from your Applications folder, and the same controls appear in a window.</div>
@@ -69,7 +70,7 @@
     <div class="text">
       <p>Click the <b>faders icon</b> in the menu bar to open OpenAux. From top to bottom:</p>
       <ul>
-        <li><b>Volume</b> of the current output. Click the speaker to mute.</li>
+        <li><b>Volume</b> of the current output. Click the speaker to mute. While it's muted, the slider shows 0 and <b>Muted</b> appears next to it, as in Control Center. Click the speaker again to go back to the same level.</li>
         <li><b>Output</b>: where your Mac's sound plays.</li>
         <li><b>Input</b>: which microphone your Mac uses.</li>
         <li><b>Apps</b>: the apps that are playing sound.</li>
@@ -78,7 +79,7 @@
       </ul>
       <p>On a small screen, the lists scroll. The volume, the gear and Quit always stay in view.</p>
       <h3>Opening and closing sections</h3>
-      <p>Click a section's title to open or close it. OpenAux remembers how you left each one. When Output or Input is closed, you still see the device in use next to the title. When Apps is closed, you see the icons of the apps in the list.</p>
+      <p>Click a section's title to open or close it. OpenAux remembers how you left each one. When Output or Input is closed, you still see the device in use next to the title, and a warning if its sound goes over (section 9). When Apps is closed, you see the icons of the apps in the list.</p>
       <img class="shot small" src="img/en/menu-collapsed.jpg" alt="">
       <div class="caption">All sections closed</div>
       <h3>Shortcuts</h3>
@@ -165,9 +166,21 @@
   <h3>Sync All</h3>
   <p>When apps play to different devices, a <span class="pill">Sync All</span> button appears next to the Apps title. Click it to send every app to the main output. This also clears the device choices you made for apps that aren't open.</p>
   <div class="pics"><img class="pic w300" src="img/en/sync.jpg" alt=""></div>
+  <h3>What this does to the sound</h3>
+  <p>OpenAux leaves an app's sound alone while the app is on <b>Set by the app</b>, at 100% and not muted, and Mono, crossfeed and EQ are off for its device. Otherwise, its sound passes through OpenAux:</p>
+  <ul>
+    <li><b>Delay (latency)</b>: it arrives about 22 ms later with the Standard buffer size, on top of the device's own latency.</li>
+    <li><b>Channels</b>: it plays in stereo, on the device's outputs 1 and 2.</li>
+    <li><b>Level</b>: the slider only turns the sound up or down. 50% is −6 dB, 25% is −12 dB and 200% is +6 dB.</li>
+    <li><b>Resampling</b>: if the app's own device and the one you hear run on different clocks or sample rates, the sound is resampled to keep them together. By our calculation, its level is flat up to 18 kHz.</li>
+    <li><b>Back at 100%</b>: the sound keeps passing through until the app stops playing, to avoid a gap. To end it at once, click the output button and choose <b>Set by the app</b>.</li>
+  </ul>
+  <h3>Excluded apps</h3>
+  <p>In Settings › Advanced, <b>Excluded apps</b> lists apps that always skip OpenAux. The list starts empty. Add an app when delay matters, as in a game, a video call, a software instrument or a video editor, or when you never want your EQ on it. OpenAux then can't change its volume, mute it, choose its output, or apply Mono, crossfeed or EQ. An app you haven't changed usually doesn't need this, because it already skips OpenAux unless Mono, crossfeed or EQ is on for its device.</p>
+  <p>In the menu, an excluded app is faded and says <b>Excluded</b>. Click it to change that in Settings. If you also mix in a DAW, don't exclude it: use <b>Bypass DAW</b> instead (section 7). If your recording app isn't recognized as a DAW, add it to the list and choose <b>With Bypass DAW</b>, and the button works for it too.</p>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s7"><span class="num">7</span>Working with DAWs</h2>
   <p class="lede">A DAW (music and recording app) can stop or crash when its audio device disconnects, which makes wireless headphones risky. OpenAux gets around this.</p>
   <ol>
@@ -178,17 +191,30 @@
   <div class="pics"><div><img class="pic w300" src="img/en/daw.jpg" alt=""><div class="caption">A DAW sent to headphones</div></div></div>
   <p>If your DAW is set to a device that can disconnect, OpenAux shows a reminder below it.</p>
   <div class="tip"><b>Tip.</b> Choose <b>Follow main output</b> for your DAW, and it follows whatever you pick under Output.</div>
+  <h3>Recording without added delay: Bypass DAW</h3>
+  <p>Sound that passes through OpenAux arrives a little later, on top of the delay of your DAW and interface. When you only listen, that doesn't matter. But if you hear yourself through the DAW while you play or sing, it's enough to throw off your timing, and the DAW can't correct for it. <b>Bypass DAW</b> takes the DAW's sound out of OpenAux completely, so OpenAux adds no delay. Your other apps keep their volume, EQ and output.</p>
+  <ul>
+    <li><b>Turn it on when</b> you record while listening through the DAW, play a software instrument, or edit sound to a video.</li>
+    <li><b>Leave it off when</b> you mix or listen back, and want the output, EQ, crossfeed or Mono you chose in OpenAux.</li>
+    <li><b>You don't need it when</b> you hear yourself directly from your interface, or when the DAW is on <b>Set by the app</b> at 100%, with Mono, crossfeed and EQ off. It already skips OpenAux then.</li>
+  </ul>
+  <ol>
+    <li>In Settings › Advanced, turn on <b>Bypass DAW</b>. This only adds the button to the menu.</li>
+    <li>In your DAW's own audio settings, choose the device you'll listen on while you record.</li>
+    <li>Between takes, click <b>Bypass DAW</b> at the bottom of the menu. It turns blue, and <b>Bypassed</b> appears next to your DAW, with the device it now plays to.</li>
+    <li>Click it again to mix. Your DAW's output, volume and effects in OpenAux come back. It also turns off when you quit the DAW.</li>
+  </ol>
+  <div class="pics"><div><img class="pic w300" src="img/en/bypass.jpg" alt=""><div class="caption">The DAW skips OpenAux</div></div><div><img class="pic w300" src="img/en/bypass-asks.jpg" alt=""><div class="caption">OpenAux asks before it moves to the speakers</div></div></div>
+  <div class="tip warn"><b>Check your volume first.</b> The DAW plays to the device in its own settings, and its volume and mute in OpenAux don't apply, so it can get louder. With a mic on, speakers can cause feedback. If the DAW would move from your headphones to the speakers, OpenAux asks first. Switching can cause a click or a gap of up to about 0.1 seconds, so don't do it during a take.</div>
 </section>
 
 <section>
   <h2 id="s8"><span class="num">8</span>Settings and device priority</h2>
-  <p class="lede">Click the gear at the bottom of the menu to open Settings. This section covers <b>General</b> and <b>Devices</b>.</p>
+  <p class="lede">Click the gear at the bottom of the menu to open Settings. This section covers <b>General</b>, <b>Devices</b> and <b>Advanced</b>. <b>Effects</b> is in section 9.</p>
   <div class="row keep">
     <div class="text">
       <h3>Open at login</h3>
       <p>Opens OpenAux when you log in to your Mac. Keep OpenAux in your Applications folder for this.</p>
-      <h3>Hide virtual devices</h3>
-      <p>Hides software devices, such as BlackHole and Teams Audio.</p>
       <h3>Reset Audio and Mac sound settings</h3>
       <p>See section 10.</p>
     </div>
@@ -198,10 +224,27 @@
     <div class="text">
       <h3>Allow volume boost</h3>
       <p>Lets the sliders under Apps go up to 200%, with 100% in the middle. They turn orange above 100%. A small mark shows 100%, and the slider clicks into place there. Click the mark or double-click the slider to go back to 100%.</p>
-      <p>If boosted sound gets too loud, OpenAux turns down the loudest moments to avoid distortion. Boost is off to begin with, so you can't boost an app by accident. Turning it off brings boosted apps back to 100%.</p>
+      <p>200% is +6 dB, so peaks could go past full scale and clip. A limiter is there only to prevent that. It turns the app down at moments when a peak would pass −0.3 dBFS. Look-ahead is 1.5 ms, release is about 0.1 seconds, and left and right turn down together. At 100% or below, it never limits.</p>
+      <p>You can see it happen: the menu bar icon turns orange, <b>Limiting</b> appears next to Apps, and the app's icon gets an orange dot. Hold the pointer over that icon to see by how many dB. To avoid limiting, turn the app down a little.</p>
+      <p>Boost is off to begin with, so you can't boost an app by accident. Turning it off brings boosted apps back to 100%.</p>
     </div>
     <img class="pic w300" src="img/en/boost.jpg" alt="">
   </div>
+  <div class="row keep">
+    <div class="text">
+      <h3>Level meter</h3>
+      <p>Shows how loud the sound is, under the volume slider.</p>
+    </div>
+    <img class="pic w300" src="img/en/meter.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Level.</b> How loud your Mac's sound is before the volume, so it doesn't move with the volume slider. App volumes, Mono, crossfeed, EQ and headroom are included. 0 dB is digital full scale.</li>
+    <li><b>Bars and marks.</b> Left is on top, right below. Both turn yellow above −2 dB and red above 0 dB. The thin marks hold the highest peak for 2 seconds, and the number is the higher of the two. The faint line is 0 dB.</li>
+    <li><b>Red means an over.</b> Above 0 dB, the sound can distort, and turning the volume down may not undo that. Several loud apps at once, EQ or crossfeed can cause it.</li>
+    <li><b>The menu bar icon is less strict.</b> It turns red only when crossfeed or EQ pushes sound 0.5 dB or more over. Smaller overs are common in loud music and very short, so the icon would nearly always be red. Those only show in the menu, under the output in use. That's why the meter can be red while the icon isn't.</li>
+    <li><b>What it measures.</b> Everything playing on the Mac's output, as sample peaks, not true peaks. Between samples, the real signal can be slightly higher.</li>
+    <li><b>It doesn't change the sound.</b> It listens to a copy, only while the menu is open, and adds no delay. Nothing is recorded.</li>
+  </ul>
   <div class="row keep">
     <div class="text">
       <h3>Keep my chosen devices</h3>
@@ -210,7 +253,7 @@
         <li>Choosing a device moves it to the top of the list. Your Mac's built-in speakers stay below your other devices, so headphones can take over.</li>
         <li>When a device higher in the list connects, OpenAux switches to it.</li>
         <li>When the device in use disconnects, OpenAux switches to the next one that's connected.</li>
-        <li>If macOS changes your output or microphone by itself, OpenAux changes it back.</li>
+        <li>If macOS changes your output or microphone by itself, OpenAux changes it back. After two tries within a minute, it accepts what macOS chose.</li>
       </ul>
     </div>
     <img class="pic win" src="img/en/settings-devices.jpg" alt="">
@@ -219,6 +262,15 @@
   <h3>Keep in list when disconnected</h3>
   <p>Shows a switch for each Bluetooth headphone or speaker paired with your Mac. The ones you turn on stay in the list while they're disconnected, ready to connect with one click (see section 4). You can also right-click a connected device to turn this on or off.</p>
   <p>No longer have a device? Remove it in <b>System Settings › Bluetooth</b>, and it leaves OpenAux too. If you pair it again, your choice comes back.</p>
+  <h3>Hide virtual devices</h3>
+  <p>Hides software devices, such as BlackHole and Teams Audio.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Advanced</h3>
+      <p>For recording, and for a busy Mac: <b>Bypass DAW</b> (section 7), <b>Excluded apps</b> (section 6) and <b>Buffer size</b> (section 11). The <b>?</b> buttons in Settings explain exactly what each setting does to the sound.</p>
+    </div>
+    <img class="pic win" src="img/en/settings-advanced.jpg" alt="">
+  </div>
   <h3>Good to know</h3>
   <ul>
     <li><b>Volume</b>: each output goes back to the volume you last used with it.</li>
@@ -227,27 +279,27 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Advanced: Mono, crossfeed and headphone EQ</h2>
+  <h2 id="s9"><span class="num">9</span>Effects: Mono, crossfeed and headphone EQ</h2>
   <p class="lede">Three extras for checking a mix and for working on headphones. They're off until you add them, so most people never see them.</p>
   <div class="row keep">
     <div class="text">
       <h3>Adding them to the menu</h3>
-      <p>Click the gear, choose <b>Advanced</b>, and turn on <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> or all of them. This only adds them to the menu. The sound changes when you turn them on there.</p>
-      <p>Mono is at the bottom of the menu. Crossfeed and EQ are under the output you're using: click the small arrow to the left of its icon to open them. Words under the device's name say what's on, and so do two small marks when Output is closed.</p>
+      <p>Click the gear, choose <b>Effects</b>, and turn on <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> or all of them. This only adds them to the menu. The sound changes when you turn them on there.</p>
+      <p>Mono is at the bottom of the menu. Crossfeed and EQ are under the output you're using: click the small arrow to the left of its icon to open them. Words under the device's name say what's on, and so do two small marks when Output is closed. When you turn on crossfeed or EQ in Settings, this arrow is already open the next time you open the menu.</p>
       <p>EQ appears once the device you're using has at least one saved EQ. Crossfeed is hidden for the Mac's own speakers, screens and AirPlay.</p>
       <img class="pic w300" src="img/en/buttons.jpg" alt="">
       <div class="caption">Crossfeed and EQ are on</div>
       <h3>What they do</h3>
       <ul>
-        <li><b>Mono</b> plays the left and right channels together, the same on both sides. Use it to hear how a mix sounds on a single speaker.</li>
+        <li><b>Mono</b> adds left and right together and plays the sum on both sides, turned down 6 dB so that centered sound keeps its level. Sound on one side or spread wide gets quieter. Use it to hear how a mix sounds on a single speaker, and to find sound that cancels out.</li>
         <li><b>Crossfeed</b> puts some of each side into the other ear, as speakers do.</li>
         <li><b>EQ</b> applies a saved correction, for example one that makes your headphones sound more neutral.</li>
       </ul>
     </div>
-    <img class="pic win" src="img/en/settings-advanced.jpg" alt="">
+    <img class="pic win" src="img/en/settings-effects.jpg" alt="">
   </div>
   <h3>Each device has its own</h3>
-  <p>They change the sound of the device you're using, and OpenAux remembers each device's setting. An EQ for your headphones is never used on your speakers. Everything that plays on the device goes through it, including your DAW.</p>
+  <p>They change the sound of the device you're using, and OpenAux remembers each device's setting. An EQ for your headphones is never used on your speakers. Everything that plays on the device goes through it, including your DAW. They work on the device's outputs 1 and 2.</p>
   <div class="row keep">
     <div class="text">
       <h3>Crossfeed</h3>
@@ -255,22 +307,22 @@
     </div>
     <img class="pic scaled" src="img/en/crossfeed.jpg" alt="">
   </div>
-  <p>Click the arrow next to the output you're using. Next to <b>Crossfeed</b>, click the strength to turn it on or off, and the arrow beside it to pick another.</p>
+  <p>If Crossfeed isn't showing under the output you're using, click the arrow there. Next to <b>Crossfeed</b>, click the strength to turn it on or off, and the arrow beside it to pick another.</p>
   <ul>
     <li><b>Light</b> (650 Hz, 9.5 dB) is close to Jan Meier's crossfeed.</li>
     <li><b>Medium</b> (700 Hz, 6 dB) is close to Chu Moy's.</li>
     <li><b>Strong</b> (700 Hz, 4.5 dB) is close to speakers 30° to each side, 3 meters away.</li>
   </ul>
-  <p>All three use Bauer's method, known as bs2b. The first number is the cutoff: above it, less and less crosses over. The second is how much quieter the crossed sound is than the direct sound, in the bass, so a lower number is stronger. Sound in the center loses 1 to 2 dB of treble.</p>
-  <p>To make your own, choose <b>Add Your Own…</b> in the same list or in Settings › Advanced. Set the cutoff and the level, and you hear the change as you drag. Your own crossfeeds are there for every device.</p>
+  <p>All three use Bauer's method, known as bs2b. The first number is the cutoff: above it, less and less crosses over. The second is how much quieter the crossed sound is than the direct sound, in the bass, so a lower number is stronger. Sound in the center loses 1 to 2 dB of treble. Steady sound never gets louder, but peaks can: by up to 2.7 dB with Strong, in the worst case.</p>
+  <p>To make your own, choose <b>Add Your Own…</b> in the same list or in Settings › Effects. Set the cutoff and the level, and you hear the change as you drag. Your own crossfeeds are there for every device.</p>
   <p>While Mono is on, crossfeed pauses, because both sides are the same. If your DAC or headphone amp has its own crossfeed, use only one of them, and turn off Spatial Audio in Control Center.</p>
   <h3>Adding an EQ</h3>
   <p>OpenAux can use <b>ParametricEQ.txt</b> files from any source. We recommend <a href="https://autoeq.app">autoeq.app</a>, a great free resource. To get an EQ from autoeq.app:</p>
   <ol>
     <li>On <a href="https://autoeq.app">autoeq.app</a>, pick your headphones at the top of the page.</li>
     <li>Under <b>Select equalizer app</b>, choose <b>EqualizerAPO ParametricEq</b>. For <b>Sample rate</b>, we recommend starting with 48000. If you work at a higher rate, such as 96 kHz, enter that instead (96000). Press Return. Then click the download arrow below the table.</li>
-    <li>In Settings › Advanced, click <b>Import…</b> next to your headphones and choose the file. You can choose several at once.</li>
-    <li>In the menu, click the arrow next to those headphones and pick the EQ next to <b>EQ</b>.</li>
+    <li>In Settings › Effects, click <b>Import…</b> next to your headphones and choose the file. You can choose several at once.</li>
+    <li>In the menu, under those headphones, pick the EQ next to <b>EQ</b>.</li>
   </ol>
   <p>OpenAux keeps its own copy, so you can delete the file afterward. If you like autoeq.app, support it with a star on <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. It's a separate project, not part of OpenAux.</p>
   <div class="row keep">
@@ -289,17 +341,38 @@ Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
 Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   </div>
   <ul>
-    <li><b>Preamp</b> turns everything down to make room for boosts. Use minus your largest boost. If that isn't enough, OpenAux lowers it further so nothing distorts.</li>
+    <li><b>Preamp</b> turns everything down to make room for boosts. Use minus your largest boost. If that isn't enough, OpenAux lowers it further, so no frequency ends up louder than it was.</li>
     <li><b>LSC</b> changes the bass below a frequency, <b>HSC</b> the treble above it, and <b>PK</b> the area around it.</li>
     <li><b>Fc</b> is the frequency, <b>Gain</b> how much louder or quieter, and <b>Q</b> how narrow the change is. A higher Q is narrower.</li>
   </ul>
   <p>Add up to 64 filters, one per line. If OpenAux can't read a line, it tells you which one.</p>
   <h3>Renaming and removing</h3>
-  <p>In Settings › Advanced, click the round button with three dots next to an EQ, then <b>Rename…</b> or <b>Remove</b>. If you remove the one in use, EQ turns off for that device.</p>
+  <p>In Settings › Effects, click the round button with three dots next to an EQ, then <b>Rename…</b> or <b>Remove</b>. If you remove the one in use, EQ turns off for that device.</p>
+  <h3>Headroom for crossfeed and EQ</h3>
+  <p>Crossfeed and EQ can push peaks past full scale, where they can clip. Even an EQ that only cuts can do it, because filters also shift phase. <b>Headroom for crossfeed and EQ</b>, in Settings › Effects, prevents this. It's off to begin with, so your sound stays at full level unless you choose otherwise. When you turn it on, the sound plays 3 dB quieter while crossfeed or EQ is on. If your EQ could need more, OpenAux works out how much and uses that instead. It only changes the level: there's no limiter and no extra delay.</p>
+  <p><b>It also helps with</b> peaks between samples, which the level meter doesn't show. The lower level leaves some room for those too.</p>
+  <p>When you turn crossfeed and EQ off, the full level comes back right away. So off sounds louder, which can make it seem better. Match the volume before you compare.</p>
+  <p>While headroom is off, nothing catches these overs, but the menu tells you about every one, however small. An orange line under the output you're using says how far over it went, with a <b>Turn On Headroom</b> button. When Output is closed, an orange sign appears next to its title. <b>Dismiss</b> hides the line for that output until OpenAux restarts. From 0.5 dB, the menu bar icon also turns red and <b>Over</b> appears next to Output. Overs that were already in the music don't count.</p>
+  <div class="pics"><div><img class="pic w300" src="img/en/suggest.jpg" alt=""><div class="caption">Crossfeed went over while headroom was off</div></div></div>
   <h3>Turning it off</h3>
-  <p>Click <b>Mono</b> again, or the name next to <b>Crossfeed</b> or <b>EQ</b>. To remove them from the menu, turn them off in Settings › Advanced. That also stops their effect, and your saved EQs and crossfeeds stay.</p>
+  <p>Click <b>Mono</b> again, or the name next to <b>Crossfeed</b> or <b>EQ</b>. To remove them from the menu, turn them off in Settings › Effects. That also stops their effect, and your saved EQs and crossfeeds stay.</p>
   <div class="tip"><b>Your recordings aren't changed.</b> Mono, crossfeed and EQ only change what you hear. Files you export from your DAW stay the same.</div>
-  <div class="tip warn"><b>Good to know.</b> While Mono, crossfeed or EQ is on, sound arrives slightly later, by about two hundredths of a second. You won't notice it when listening or mixing. Turn them off when you play or sing along to your DAW while recording.</div>
+  <div class="tip warn"><b>Good to know.</b> While Mono, crossfeed or EQ is on, sound arrives a little later (section 6). You won't notice it when listening or mixing. After you turn them off, the delay ends once the sound pauses for a few seconds. Before you play or sing along to your DAW, follow the steps in section 7.</div>
+  <h3>The order things happen in</h3>
+  <ol>
+    <li>macOS hands OpenAux the sound and silences the original, so you don't hear it twice.</li>
+    <li>OpenAux resamples the sound, if the devices need it.</li>
+    <li>Mono or crossfeed, then EQ, then headroom if it's on.</li>
+    <li>The app's volume, then its limiter if you've boosted it.</li>
+    <li>macOS adds all the apps together and plays them at the device's own volume.</li>
+  </ol>
+  <h3>Overs that OpenAux doesn't prevent</h3>
+  <ul>
+    <li><b>Several loud apps at once.</b> macOS adds them together, with or without OpenAux.</li>
+    <li><b>Resampling.</b> It can raise peaks by 1 to 2 dB on a loud mix.</li>
+    <li><b>Peaks between samples.</b> The limiter and the level meter measure samples, not true peaks.</li>
+  </ul>
+  <p>To make room yourself, turn down the app's slider. 80% is about −2 dB.</p>
 </section>
 
 <section>
@@ -307,7 +380,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <div class="row">
     <div class="text">
       <ul>
-        <li><b>Reset Audio</b>, under General, restarts the audio system in macOS when sound is stuck. macOS asks for your password.</li>
+        <li><b>Reset Audio</b>, under General, restarts the audio system in macOS when sound is stuck. macOS asks for your password. Sound stops in every app for a few seconds, so stop recording and save your work first.</li>
         <li><b>Mac sound settings</b>, under General, opens Sound in System Settings.</li>
         <li><b>Updates</b>, under About, looks for a newer version when you click <b>Check Now</b>. OpenAux also checks once a day. When there is one, a blue dot appears on the gear. Click <b>Install Update</b> here, and OpenAux updates itself and reopens. It never installs anything without that click. <b>What's New</b> shows what changed, here and, after an update, from a line in the menu.</li>
         <li><b>User Manual</b>, under About, opens this guide.</li>
@@ -329,8 +402,13 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Some devices, including many monitors, don't let your Mac change their volume. Use the device's own controls or the sliders under Apps.</p>
   <h3>An app's volume or output doesn't change, or Mono, crossfeed and EQ don't turn on</h3>
   <p>Open <b>System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording</b> and make sure OpenAux is allowed.</p>
+  <h3>The menu bar icon is orange or red</h3>
+  <p><b>Orange</b>: an app is boosted so far that its peaks have to be limited. Turn it down a little under Apps. <b>Red</b>: crossfeed or EQ pushes peaks 0.5 dB or more past full scale. Turn on <b>Headroom for crossfeed and EQ</b> in Settings › Effects. Both go out 2 seconds after the last peak. While your Mac is muted, the icon keeps its normal color. Smaller overs only show in the menu (section 9).</p>
+  <h3>You hear clicks or short gaps</h3>
+  <p>If this happens in sound that passes through OpenAux, and stops when you set the app to <b>Set by the app</b>, your Mac may be too busy to fill OpenAux's buffers in time. In Settings › Advanced, set <b>Buffer size</b> to <b>Large</b>, or to <b>Maximum</b> if that isn't enough. Larger buffers add more delay on top of the device's own: about 22 ms on Standard (256 samples), 42 ms on Large (512) and 82 ms on Maximum (1024), measured at 48 kHz. The level and tone don't change. This can't fix clicks that start in the DAW itself. If your DAW shows a CPU or buffer warning, raise the buffer in the DAW instead.</p>
+  <p>The sizes are for 44.1 and 48 kHz. Higher rates use more samples, such as twice as many at 96 kHz, so the time stays about the same. Some devices don't allow every size. OpenAux also keeps 192, 384 or 768 samples in reserve. After a dropout, it adds 2 ms, up to 20 ms in all.</p>
   <h3>EQ is missing from the menu</h3>
-  <p>In Settings › Advanced, make sure <b>EQ</b> is on and the device you're using has at least one saved EQ.</p>
+  <p>In Settings › Effects, make sure <b>EQ</b> is on and the device you're using has at least one saved EQ.</p>
   <h3>Headphones sound like a phone call</h3>
   <p>Turn off <b>Keep … mic on</b>, or choose a microphone that isn't in your headphones.</p>
   <h3>A Bluetooth device doesn't connect</h3>
@@ -341,7 +419,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Open the Terminal app, type <code>sudo killall coreaudiod</code>, press Return and enter your password. This does the same as Reset Audio.</p>
 </section>
 
-<section>
+<section class="cont">
   <h2 id="s12"><span class="num">12</span>Privacy, uninstalling and license</h2>
   <h3>Privacy</h3>
   <p>OpenAux has no accounts, ads or tracking. It goes online by itself only to check GitHub for updates. Your audio stays on your Mac and is never saved. It uses Bluetooth only to connect the devices you choose to keep in its list.</p>

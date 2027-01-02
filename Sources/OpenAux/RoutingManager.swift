@@ -53,6 +53,26 @@ final class RoutingManager: ObservableObject {
             UserDefaults.standard.set(volumes.mapValues { Double($0) }, forKey: "appVolumes")
         }
     }
+    /// Larger audio buffers are for a Mac that's too busy for the small ones. They add delay.
+    @Published var bufferSize = BufferSize(rawValue: UserDefaults.standard.integer(forKey: "bufferSize")) ?? .standard {
+        didSet {
+            guard bufferSize != oldValue, !Demo.isOn else { return }
+            UserDefaults.standard.set(bufferSize.rawValue, forKey: "bufferSize")
+            AppRoute.bufferSize = bufferSize
+            for route in Array(routes.values) + retiring.values.flatMap({ $0 }) { (route as? AppRoute)?.rebuildIfNeeded() }
+            deviceRoutes.values.forEach { $0.route.rebuildIfNeeded() }
+        }
+    }
+    /// Apps that skip OpenAux, always or while Bypass DAW is on. Their other settings are kept for later.
+    @Published private(set) var skipping = SkipRules()
+    /// The Bypass DAW button in the menu, added in Settings › Advanced.
+    @Published var showsBypass = UserDefaults.standard.bool(forKey: "bypassButton") {
+        didSet {
+            guard !Demo.isOn else { return }
+            UserDefaults.standard.set(showsBypass, forKey: "bypassButton")
+            if !showsBypass { setBypass(false) }
+        }
+    }
     /// Gain values read by running routes on the audio thread; one stable pointer per app.
     private var gains: [String: UnsafeMutablePointer<Float32>] = [:]
     private var routes: [String: Route] = [:]
@@ -92,8 +112,10 @@ final class RoutingManager: ObservableObject {
         if Demo.isOn {
             apps = Demo.apps; targets = Demo.targets; volumes = Demo.volumes; muted = Demo.muted
             allowBoost = Demo.boost
+            skipping = Demo.skipping; showsBypass = Demo.showsBypass
             return
         }
+        AppRoute.bufferSize = bufferSize
         let stored = UserDefaults.standard.dictionary(forKey: "appRoutes") as? [String: String] ?? [:]
         targets = stored.mapValues { RouteTarget(storageValue: $0) }
         UserDefaults.standard.removeObject(forKey: "appSpatialModes") // spatial experiment removed
@@ -103,6 +125,9 @@ final class RoutingManager: ObservableObject {
             UserDefaults.standard.set(volumes.mapValues { Double($0) }, forKey: "appVolumes")
         }
         muted = Set(UserDefaults.standard.stringArray(forKey: "appMuted") ?? [])
+        skipping.apps = SkipRules.apps(from: UserDefaults.standard.dictionary(forKey: "excludedApps") as? [String: String] ?? [:])
+        skipping.isBypassing = showsBypass && UserDefaults.standard.bool(forKey: "bypassDAW")
+        AudioApp.alsoFound = Set(skipping.apps.keys)
         DeviceEffects.shared.changed = { [weak self] in self?.effectsChanged() }
         refreshAppList()
         // Start saved routes after launch finishes: the first tap can wait on macOS's
@@ -116,6 +141,8 @@ final class RoutingManager: ObservableObject {
             if self.hasMovedApp { self.refresh(listsApps: false) }
             self.releaseIdleRoutes()
             self.releaseIdleDevices()
+            // Nobody should find their next session bypassed because they forgot.
+            if self.skipping.isBypassing, !self.isBypassableAppOpen { self.setBypass(false) }
         }
     }
 
@@ -144,6 +171,8 @@ final class RoutingManager: ObservableObject {
             let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
                 // The output changed: follow at once, before macOS moves the apps themselves.
                 if selector == kAudioHardwarePropertyDefaultOutputDevice { self?.macOutputChanged() }
+                // An app that skips OpenAux started another process: leave it out at once.
+                if selector == kAudioHardwarePropertyProcessObjectList { self?.leaveOutNewProcesses() }
                 self?.scheduleRefresh()
             }
             if AudioObjectAddPropertyListenerBlock(CA.system, &addr, .main, block) == noErr {
@@ -154,15 +183,14 @@ final class RoutingManager: ObservableObject {
 
     /// Apps shown in the menu: anything playing, anything routed, and DAWs.
     var listedApps: [AudioApp] {
-        apps.filter { $0.isPlaying || needsRoute($0.bundleID)
-            || $0.isDAW }
+        apps.filter { $0.isPlaying || needsRoute($0.bundleID) || $0.isDAW || skipState(of: $0) != .none }
     }
 
     /// Real outputs that listed apps play to, or are set to, besides the Mac's own.
     func sideDevices(besides main: AudioObjectID?, of devices: [AudioDevice]) -> [AudioDevice] {
         var used: Set<AudioObjectID> = []
         for app in listedApps {
-            switch target(for: app) {
+            switch skipState(of: app) == .none ? target(for: app) : .none {
             case .systemOutput: break
             case .device(let uid): if let device = devices.first(where: { $0.uid == uid }) { used.insert(device.id) }
             case .none:
@@ -187,11 +215,11 @@ final class RoutingManager: ObservableObject {
     /// output through OpenAux. Routes already going to the right device aren't rebuilt, so nothing that
     /// is playing gets interrupted.
     func syncAllToMacOutput() {
-        for app in listedApps { targets[app.bundleID] = syncTarget(for: app) }
+        for app in listedApps where skipState(of: app) == .none { targets[app.bundleID] = syncTarget(for: app) }
         // Saved routes of apps that aren't open right now are cleared too, so they don't come back later.
         let listed = Set(listedApps.map(\.bundleID))
-        for id in targets.keys where !listed.contains(id) {
-            targets[id] = AudioApp.alwaysListed.contains { id.hasPrefix($0) } ? .systemOutput : RouteTarget.none
+        for id in targets.keys where !listed.contains(id) && skipping.apps[id] == nil {
+            targets[id] = AudioApp.isDAW(id) ? .systemOutput : RouteTarget.none
         }
         UserDefaults.standard.set(targets.compactMapValues { $0.storageValue }, forKey: "appRoutes")
         refresh()
@@ -199,14 +227,123 @@ final class RoutingManager: ObservableObject {
 
     /// True when every listed app already plays to the Mac output.
     var isSyncedToMacOutput: Bool {
-        listedApps.allSatisfy { targets[$0.bundleID, default: .none] == syncTarget(for: $0) }
+        listedApps.allSatisfy { skipState(of: $0) != .none || targets[$0.bundleID, default: .none] == syncTarget(for: $0) }
     }
 
     private func syncTarget(for app: AudioApp) -> RouteTarget {
         let macOutput = AudioDevice.defaultOutputID()
         let playsToMacOutput = app.outputDeviceIDs.allSatisfy { $0 == macOutput }
-        let ownDevice = AudioApp.alwaysListed.contains { app.bundleID.hasPrefix($0) }
+        let ownDevice = app.isDAW
         return playsToMacOutput && !ownDevice ? .none : .systemOutput
+    }
+
+    // MARK: Apps that skip OpenAux
+
+    func skipState(of app: AudioApp) -> SkipRules.State { skipping.state(of: app.bundleID, isDAW: app.isDAW) }
+
+    private func skips(_ bundleID: String) -> Bool {
+        skipping.state(of: bundleID, isDAW: AudioApp.isDAW(bundleID)) != .none
+    }
+
+    private var isBypassableAppOpen: Bool { AudioApp.isOpen { skipping.canBypass($0, isDAW: AudioApp.isDAW($0)) } }
+
+    /// Whether the Bypass DAW button has anything to bypass.
+    var canBypass: Bool { apps.contains { skipping.canBypass($0.bundleID, isDAW: $0.isDAW) } }
+
+    func setBypass(_ isOn: Bool) {
+        guard skipping.isBypassing != isOn else { return }
+        var new = skipping
+        new.isBypassing = isOn
+        setSkipping(new)
+    }
+
+    /// Adds an app to Excluded apps, changes when it's skipped, or takes it off the list (nil).
+    func setExcluded(_ bundleID: String, _ when: SkipRules.When?) {
+        var new = skipping
+        new.apps[bundleID] = when
+        setSkipping(new)
+    }
+
+    private func setSkipping(_ new: SkipRules) {
+        skipping = new
+        guard !Demo.isOn else { return }
+        AudioApp.alsoFound = Set(new.apps.keys)
+        UserDefaults.standard.set(new.saved, forKey: "excludedApps")
+        UserDefaults.standard.set(new.isBypassing, forKey: "bypassDAW")
+        refresh()
+        SideOutputs.shared.update()
+    }
+
+    private func leaveOutNewProcesses() {
+        guard !isPaused, !deviceRoutes.isEmpty, skipping.isBypassing || !skipping.apps.isEmpty else { return }
+        refreshAppList()
+        leaveOutRoutedApps()
+    }
+
+    /// An app whose sound would move from headphones (or an interface) to speakers if it skipped OpenAux.
+    /// With a microphone on, that can cause feedback.
+    struct SpeakerMove: Equatable { let speakers, now: String }
+
+    /// `new`: what `skipping` is about to become.
+    func speakerMove(with new: SkipRules) -> SpeakerMove? {
+        for app in apps where skipState(of: app) == .none && new.state(of: app.bundleID, isDAW: app.isDAW) != .none {
+            guard let now = destinationDevice(of: app), now.canCrossfeed else { continue }
+            var own = app.outputDeviceIDs.compactMap { AudioDevice(id: $0) }
+            // Not playing yet, so its own device isn't known: most likely the Mac's output.
+            if own.isEmpty, let main = AudioDevice.defaultOutputID().flatMap({ AudioDevice(id: $0) }) { own = [main] }
+            if let speakers = own.first(where: { !$0.canCrossfeed && $0.id != now.id }) {
+                return SpeakerMove(speakers: speakers.name, now: now.name)
+            }
+        }
+        return nil
+    }
+
+    func speakerMove(excluding bundleID: String, _ when: SkipRules.When) -> SpeakerMove? {
+        var new = skipping
+        new.apps[bundleID] = when
+        return speakerMove(with: new)
+    }
+
+    var speakerMoveOnBypass: SpeakerMove? {
+        var new = skipping
+        new.isBypassing = true
+        return speakerMove(with: new)
+    }
+
+    /// Where OpenAux plays an app now; nil when it plays by itself.
+    private func destinationDevice(of app: AudioApp) -> AudioDevice? {
+        if Demo.isOn {
+            guard case .device(let uid) = target(for: app) else { return nil }
+            return Demo.outputs.first { $0.uid == uid }
+        }
+        return routeDevices[app.bundleID].flatMap { AudioDevice(id: $0) }
+    }
+
+    // MARK: Warnings
+
+    /// Whether anything could be limited or go over: an app is boosted, or crossfeed or EQ is on without headroom.
+    var canWarn: Bool {
+        guard !isPaused else { return false }
+        if routes.keys.contains(where: { volumes[$0, default: 1] > 1 }) { return true }
+        guard !DeviceEffects.shared.hasHeadroom else { return false }
+        return Set(deviceRoutes.keys).union(routes.values.map(\.outputUID))
+            .contains { DeviceEffects.shared.effect(for: $0)?.raisesPeaks == true }
+    }
+
+    /// The apps being limited and the outputs with overs right now, as factors. See `LevelWarnings`.
+    var warnings: (limited: [String: Float], overs: [String: Float], clips: [String: Float]) {
+        var limited: [String: Float] = [:], overs: [String: Float] = [:], clips: [String: Float] = [:]
+        func note(_ route: AppRoute) {
+            if route.over > 1 { overs[route.outputUID] = max(overs[route.outputUID] ?? 1, route.over) }
+            if route.clip > 1 { clips[route.outputUID] = max(clips[route.outputUID] ?? 1, route.clip) }
+        }
+        for (id, route) in routes {
+            guard let route = route as? AppRoute else { continue }
+            if route.limited > 1, !muted.contains(id) { limited[id] = route.limited }
+            note(route)
+        }
+        deviceRoutes.values.forEach { note($0.route) }
+        return (limited, overs, clips)
     }
 
     static let maxBoost: Float = 2 // +6 dB
@@ -225,6 +362,7 @@ final class RoutingManager: ObservableObject {
         gainPointer(app.bundleID).pointee = effectiveGain(app.bundleID)
         UserDefaults.standard.set(volumes.mapValues { Double($0) }, forKey: "appVolumes")
         gainChanged(app.bundleID, wasNeeded: wasNeeded)
+        LevelWarnings.shared.watch()
     }
 
     func isMuted(_ app: AudioApp) -> Bool { muted.contains(app.bundleID) }
@@ -276,7 +414,8 @@ final class RoutingManager: ObservableObject {
     }
 
     private func needsRoute(_ bundleID: String) -> Bool {
-        targets[bundleID, default: .none] != .none || abs(volumes[bundleID, default: 1] - 1) > 0.001 || muted.contains(bundleID)
+        guard !skips(bundleID) else { return false }
+        return targets[bundleID, default: .none] != .none || abs(volumes[bundleID, default: 1] - 1) > 0.001 || muted.contains(bundleID)
     }
 
     private func gainPointer(_ bundleID: String) -> UnsafeMutablePointer<Float32> {
@@ -326,6 +465,7 @@ final class RoutingManager: ObservableObject {
 
     /// Where an app's sound should go through OpenAux; nil: leave the app alone.
     private func destination(of bundleID: String, main: String?, isConnected: (String) -> Bool) -> String? {
+        guard !skips(bundleID) else { return nil }
         switch targets[bundleID, default: .none] {
         case .none:
             guard needsRoute(bundleID) || idle[bundleID] != nil else { return nil }
@@ -428,7 +568,8 @@ final class RoutingManager: ObservableObject {
         for app in apps {
             let wantedUID = destination(of: app.bundleID, main: systemUID) { uid in devices.contains { $0.uid == uid } }
             guard let wantedUID, let device = devices.first(where: { $0.uid == wantedUID }) else {
-                stopRoute(app.bundleID, fading: true)
+                // For recording, a fade would only make the gap longer.
+                stopRoute(app.bundleID, fading: !skips(app.bundleID))
                 if errors[app.bundleID] != nil { errors[app.bundleID] = nil }
                 continue
             }
@@ -440,7 +581,8 @@ final class RoutingManager: ObservableObject {
             // The old route plays on until the new one is ready. Stopping it first would cut the sound off,
             // and let the app play from its own device (e.g. the speakers) in between.
             let route: Route = AppRoute(source: .processes(app.processObjectIDs), outputUID: wantedUID,
-                                        gain: gainPointer(app.bundleID), effect: DeviceEffects.shared.effect(for: wantedUID))
+                                        gain: gainPointer(app.bundleID), effect: DeviceEffects.shared.effect(for: wantedUID),
+                                        headroom: DeviceEffects.shared.hasHeadroom)
             do {
                 try route.start()
                 if let old = routes[app.bundleID] { retiring[app.bundleID, default: []].append(old) }
@@ -476,13 +618,13 @@ final class RoutingManager: ObservableObject {
     private func effectsChanged() {
         guard !Demo.isOn, !isPaused else { return }
         for route in Array(routes.values) + retiring.values.flatMap({ $0 }) {
-            (route as? AppRoute)?.setEffect(DeviceEffects.shared.effect(for: route.outputUID))
+            (route as? AppRoute)?.setEffect(DeviceEffects.shared.effect(for: route.outputUID), headroom: DeviceEffects.shared.hasHeadroom)
         }
         refreshDeviceRoutes(AudioDevice.allOutputDevices(), isEarly: false)
     }
 
     /// Every connected device with EQ or Mono on gets a route for what plays on it. Apps with their own route are left
-    /// out, or they would play twice. With nothing on, there are no such routes at all.
+    /// out, or they would play twice, and so are apps that skip OpenAux. With nothing on, there are no such routes at all.
     private func refreshDeviceRoutes(_ devices: [AudioDevice], isEarly: Bool) {
         for (uid, entry) in deviceRoutes where !devices.contains(where: { $0.uid == uid && $0.id == entry.device }) { stopDeviceRoute(uid) }
         if let check = captureCheck, !devices.contains(where: { $0.id == check.device }) { check.stop(); captureCheck = nil } // unplugged meanwhile
@@ -491,14 +633,14 @@ final class RoutingManager: ObservableObject {
         for device in devices {
             let effect = DeviceEffects.shared.effect(for: device.uid)
             if let entry = deviceRoutes[device.uid] {
-                entry.route.setEffect(effect)
+                entry.route.setEffect(effect, headroom: effects.hasHeadroom)
                 if effect != nil { idleDevices[device.uid] = nil } else if idleDevices[device.uid] == nil { idleDevices[device.uid] = Date() }
                 continue
             }
             // Without our own process in the list, the route would capture itself.
             guard effect != nil, let except = routedProcesses() else { continue }
             guard canCapture == true else { checkCapture(on: device, own: except[0]); continue }
-            let route = AppRoute(source: .device(except: except), outputUID: device.uid, gain: fullVolume, effect: effect)
+            let route = AppRoute(source: .device(except: except), outputUID: device.uid, gain: fullVolume, effect: effect, headroom: effects.hasHeadroom)
             route.failed = { [weak self, weak route] error in
                 guard let self, self.deviceRoutes[device.uid]?.route === route else { return }
                 self.stopDeviceRoute(device.uid)
@@ -513,6 +655,7 @@ final class RoutingManager: ObservableObject {
             }
         }
         leaveOutRoutedApps()
+        LevelWarnings.shared.watch()
     }
 
     /// EQ and Mono wait until this is known, so their buttons are never on without doing anything.
@@ -540,15 +683,37 @@ final class RoutingManager: ObservableObject {
         }
     }
 
-    /// Our own process and every app with a route of its own; nil while macOS doesn't know our process yet.
+    /// Our own process, every app with a route of its own, and apps that skip OpenAux; nil while macOS doesn't know our process yet.
     private func routedProcesses() -> [AudioObjectID]? {
+        guard let own = Self.ownProcess else { return nil }
+        return [own] + Set(capturedProcesses + skippedProcesses).sorted()
+    }
+
+    /// Our own process, as Core Audio knows it.
+    static var ownProcess: AudioObjectID? {
         var pid = ProcessInfo.processInfo.processIdentifier, own = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
         var address = CA.address(kAudioHardwarePropertyTranslatePIDToProcessObject)
         guard AudioObjectGetPropertyData(CA.system, &address, UInt32(MemoryLayout<pid_t>.size), &pid, &size, &own) == noErr,
               own != kAudioObjectUnknown else { return nil }
-        let all = Array(routes.values) + retiring.values.flatMap { $0 } + fading
-        return [own] + Set(all.compactMap { $0 as? AppRoute }.flatMap(\.processes)).sorted()
+        return own
+    }
+
+    private var capturedProcesses: [AudioObjectID] {
+        (Array(routes.values) + retiring.values.flatMap { $0 } + fading).compactMap { $0 as? AppRoute }.flatMap(\.processes)
+    }
+    private var skippedProcesses: [AudioObjectID] { apps.filter { skipState(of: $0) != .none }.flatMap(\.processObjectIDs) }
+
+    /// Whose sound reaches an output. A tap also hears apps that another tap silenced, so those must be left out.
+    enum Audible: Equatable { case only([AudioObjectID]), except([AudioObjectID]) }
+
+    /// For the level meter. With Mono, crossfeed or EQ on, OpenAux plays everything there except apps that skip it.
+    func audible(on uid: String) -> Audible? {
+        if deviceRoutes[uid] != nil {
+            guard let own = Self.ownProcess else { return nil }
+            return .only([own] + Set(skippedProcesses).sorted())
+        }
+        return .except(Set(capturedProcesses).sorted())
     }
 
     private func leaveOutRoutedApps() {
@@ -556,13 +721,13 @@ final class RoutingManager: ObservableObject {
         deviceRoutes.values.forEach { $0.route.setExcept(except) }
     }
 
-    /// Ends device routes that no longer change anything: when nothing plays there, or after half a minute.
-    /// Until then EQ can be switched on and off to compare, without a pause each time.
+    /// Ends device routes that no longer change anything: when nothing plays there, once the sound has paused, or after
+    /// half a minute. Until then EQ can be switched on and off to compare, without a pause each time.
     private func releaseIdleDevices() {
         for (uid, since) in idleDevices {
             guard let entry = deviceRoutes[uid] else { idleDevices[uid] = nil; continue }
             let age = Date().timeIntervalSince(since)
-            if age > 30 || (age > 2 && !entry.route.isActive) { stopDeviceRoute(uid) }
+            if age > 2, !entry.route.isActive || entry.route.hasPaused || age > 30 { stopDeviceRoute(uid) }
         }
     }
 

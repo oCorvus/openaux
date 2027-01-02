@@ -325,10 +325,22 @@ final class AudioManager: ObservableObject {
         switchTo(device)
     }
 
+    /// What the slider shows: 0 while muted, like Control Center. `volume` stays the level it goes back to.
+    var shownVolume: Float { isMuted ? 0 : volume }
+
+    /// Reads the real volume and mute again, in case a change was missed.
+    func rereadVolume() {
+        if !Demo.isOn { refreshVolume() }
+    }
+
     func setVolume(_ value: Float) {
-        guard let device = defaultDevice else { return }
+        // Moving a muted slider that is already at 0 to 0 keeps the mute, and the level to go back to.
+        guard let device = defaultDevice, value > 0 || !isMuted else { return }
         device.setVolume(value)
-        if value > 0, isMuted { device.setMuted(false) }
+        if value > 0, isMuted {
+            device.setMuted(false)
+            isMuted = false // at once, so the knob doesn't jump back to 0 until macOS reports it
+        }
         volume = value
         rememberVolume()
     }

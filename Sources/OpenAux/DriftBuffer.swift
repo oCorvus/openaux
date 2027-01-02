@@ -35,7 +35,7 @@ final class DriftBuffer {
     private var position = 0.0 // next source frame to play
     private var isPrimed = false
     private var lastRead = 0.0
-    private var lead: Double?, margin = 0.004 // seconds
+    private var lead: Double?, margin: Double // seconds
     private var skipsWhenShort: Int? // set while waiting for sound after running out
     private var isSteering = false
     private var average = 0.0, integral = 0.0, speed = 0.0
@@ -47,7 +47,11 @@ final class DriftBuffer {
     /// How far playing is behind the source, in seconds.
     var delay: Double { average / sourceRate }
 
-    init(channels: Int, sourceRate: Double, outputRate: Double) {
+    /// How much sound is kept in reserve, in seconds. After a dropout it grows by 2 ms, up to 20 ms.
+    static let standardReserve = 0.004
+
+    init(channels: Int, sourceRate: Double, outputRate: Double, reserve: Double = DriftBuffer.standardReserve) {
+        margin = reserve
         self.channels = channels; self.sourceRate = sourceRate; self.outputRate = outputRate
         // A windowed sinc. When the output rate is lower, it also removes what that rate can't hold.
         let ratio = sourceRate / outputRate

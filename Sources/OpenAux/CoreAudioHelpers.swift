@@ -82,12 +82,15 @@ extension CA {
     }
 
     /// Asks for shorter pieces of sound, if the device allows them. Never makes them longer.
-    static func setCycle(_ seconds: Double, of device: AudioObjectID, rate: Double) {
+    static func setCycle(_ seconds: Double, of device: AudioObjectID, rate: Double, canGrow: Bool = false) {
         let range = get(device, address(kAudioDevicePropertyBufferFrameSizeRange), default: AudioValueRange())
         var frames: UInt32 = 32
         while Double(frames * 2) <= seconds * rate { frames *= 2 }
         frames = max(frames, UInt32(range?.mMinimum ?? 0))
-        guard frames < get(device, address(kAudioDevicePropertyBufferFrameSize), default: UInt32(0)) ?? 0 else { return }
+        frames = min(frames, 8192) // the most a route handles at once
+        if let most = range?.mMaximum, most > 0 { frames = min(frames, UInt32(most)) }
+        let current = get(device, address(kAudioDevicePropertyBufferFrameSize), default: UInt32(0)) ?? 0
+        guard frames < current || (canGrow && frames > current) else { return }
         var a = address(kAudioDevicePropertyBufferFrameSize)
         AudioObjectSetPropertyData(device, &a, 0, nil, UInt32(MemoryLayout<UInt32>.size), &frames)
     }

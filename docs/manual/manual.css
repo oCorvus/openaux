@@ -33,6 +33,7 @@ ul { margin: 0 0 8pt; padding-left: 16pt; } ol { margin: 4pt 0 8pt; } li { margi
 /* As wide as the picture itself, a little smaller than the others, whatever the language: captured at 2x, so 0.54 pt for every 2 px. */
 .keep > .scaled { zoom: 0.36; border-radius: 19pt; flex: none; }
 .pics { display: flex; gap: 18pt; margin: 8pt 0 10pt; break-inside: avoid; align-items: flex-start; }
+.pics:has(+ .tip) { break-after: avoid; }  /* no page with only the note */
 .keep { break-inside: avoid; margin-bottom: 8pt; }
 .keep > .pic { margin-top: 12pt; }
 .caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: 4pt; }

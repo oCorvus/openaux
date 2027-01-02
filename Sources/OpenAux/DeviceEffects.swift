@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 /// Mono, crossfeed and headphone EQ, remembered for each output device (by UID). Off until someone adds the buttons in
-/// Settings › Advanced. `RoutingManager` applies them.
+/// Settings › Effects. `RoutingManager` applies them.
 final class DeviceEffects: ObservableObject {
     static let shared = DeviceEffects()
 
@@ -13,6 +13,9 @@ final class DeviceEffects: ObservableObject {
     @Published var showsMono: Bool { didSet { UserDefaults.standard.set(showsMono, forKey: "monoButton"); retry() } }
     @Published var showsCrossfeed: Bool { didSet { UserDefaults.standard.set(showsCrossfeed, forKey: "crossfeedButton"); retry() } }
     @Published var showsEQ: Bool { didSet { UserDefaults.standard.set(showsEQ, forKey: "eqButton"); retry() } }
+    /// Turns the sound down while crossfeed or EQ is on, so they can't push peaks past full scale. Off to begin with,
+    /// as it's noticeably quieter and overs are mostly tiny; the menu tells about them and suggests it.
+    @Published var hasHeadroom: Bool { didSet { UserDefaults.standard.set(hasHeadroom, forKey: "usesHeadroom"); changed?() } }
     @Published private(set) var settings: [String: Setting] = [:]
     /// The user's own crossfeeds, for every device.
     @Published private(set) var ownCrossfeeds: [CrossfeedPreset] = []
@@ -25,7 +28,7 @@ final class DeviceEffects: ObservableObject {
 
     private init() {
         if Demo.isOn {
-            showsMono = Demo.effects; showsCrossfeed = Demo.crossfeed; showsEQ = Demo.effects
+            showsMono = Demo.effects; showsCrossfeed = Demo.crossfeed; showsEQ = Demo.effects; hasHeadroom = Demo.suggestions.isEmpty
             settings = Demo.effectSettings; ownCrossfeeds = Demo.ownCrossfeeds
             if Demo.isBlocked { setProblemEverywhere(RouteError.blocked.localizedDescription) }
             return
@@ -33,6 +36,7 @@ final class DeviceEffects: ObservableObject {
         showsMono = UserDefaults.standard.bool(forKey: "monoButton")
         showsCrossfeed = UserDefaults.standard.bool(forKey: "crossfeedButton")
         showsEQ = UserDefaults.standard.bool(forKey: "eqButton")
+        hasHeadroom = UserDefaults.standard.bool(forKey: "usesHeadroom")
         ownCrossfeeds = UserDefaults.standard.data(forKey: "ownCrossfeeds")
             .flatMap { try? JSONDecoder().decode([CrossfeedPreset].self, from: $0) } ?? []
         settings = DeviceEffectsFile.load()

@@ -1,17 +1,19 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The Settings window: a normal macOS one with General, Devices, Advanced and About in its toolbar. It opens from the gear
-/// in the menu and holds everything that isn't needed day to day, so the menu stays short.
+/// The Settings window: a normal macOS one with General, Devices, Effects, Advanced and About in its toolbar. It opens
+/// from the gear in the menu and holds everything that isn't needed day to day, so the menu stays short.
 final class SettingsWindow: NSObject {
     static let shared = SettingsWindow()
 
     enum Tab: Int, CaseIterable {
-        case general, devices, advanced, about
+        case general, devices, effects, advanced, about
         var title: String {
             switch self {
             case .general: return L("General")
             case .devices: return L("Devices")
+            case .effects: return L("Effects")
             case .advanced: return L("Advanced")
             case .about: return L("About")
             }
@@ -20,6 +22,7 @@ final class SettingsWindow: NSObject {
             switch self {
             case .general: return "gearshape"
             case .devices: return "headphones"
+            case .effects: return "waveform"
             case .advanced: return "slider.horizontal.3"
             case .about: return "info.circle"
             }
@@ -49,7 +52,11 @@ final class SettingsWindow: NSObject {
             w.center()
         }
         if let tab { tabs.selectedTabViewItemIndex = tab.rawValue }
-        if Demo.inBackground { window?.orderBack(nil); return }
+        if Demo.isShot {
+            window?.level = Demo.level
+            window?.orderFrontRegardless()
+            return
+        }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
@@ -125,7 +132,8 @@ private struct SettingsPage: View {
                 switch tab {
                 case .general: GeneralSettings()
                 case .devices: DeviceSettings(audio: .shared)
-                case .advanced: AdvancedSettings(audio: .shared)
+                case .effects: EffectSettings(audio: .shared)
+                case .advanced: AdvancedSettings()
                 case .about: AboutSettings()
                 }
             }
@@ -145,16 +153,18 @@ private struct SettingsPage: View {
 private struct GeneralSettings: View {
     @ObservedObject private var audio = AudioManager.shared
     @ObservedObject private var routing = RoutingManager.shared
+    @ObservedObject private var meter = LevelMeter.shared
     @ObservedObject private var login = LoginItem.shared
 
     var body: some View {
         Section {
             SettingSwitch(L("Open at login"), isOn: Binding(get: { login.isOn }, set: { login.set($0) }))
                 .help(L("Start %1$@ automatically when you log in. Works best with %1$@ in your Applications folder.", AppInfo.name))
-            SettingSwitch(L("Allow volume boost"), note: L("App sliders can go up to 200%."), isOn: $routing.allowBoost)
+        }
+        Section(L("Volume")) {
+            SettingSwitch(L("Allow volume boost"), note: L("App sliders can go up to 200%."), guide: .boost, isOn: $routing.allowBoost)
                 .help(L("Let app sliders go up to 200%. Off keeps them at 100% or below, so nothing gets boosted by accident."))
-            SettingSwitch(L("Hide virtual devices"), note: L("Software outputs like BlackHole and Teams Audio."),
-                          isOn: $audio.hideVirtualDevices)
+            SettingSwitch(L("Level meter"), note: L("Shows how loud the sound is, under the volume slider."), guide: .levelMeter, isOn: $meter.isShown)
         }
         Section(L("Troubleshooting")) {
             SettingRow(L("Reset Audio"), note: L("Use this when nothing plays on the right device.")) {
@@ -198,11 +208,16 @@ private struct DeviceSettings: View {
                     .help(L("Click a disconnected device in the list to bring it over to this Mac, for example from your phone."))
             }
         }
+        Section(L("Device list")) {
+            SettingSwitch(L("Hide virtual devices"), note: L("Software outputs like BlackHole and Teams Audio."),
+                          isOn: $audio.hideVirtualDevices)
+        }
     }
 }
 
-/// Extras most people don't need. The switches only add buttons to the menu; those change the sound.
-private struct AdvancedSettings: View {
+/// What can change the sound itself. The switches only add controls to the menu; those change the sound.
+/// What belongs to crossfeed and EQ is hidden while its switch is off, and kept.
+private struct EffectSettings: View {
     @ObservedObject var audio: AudioManager
     @ObservedObject private var effects = DeviceEffects.shared
     /// What went wrong with the last import, and for which device.
@@ -222,47 +237,53 @@ private struct AdvancedSettings: View {
     }
 
     var body: some View {
-        Section(L("Show in menu")) {
-            SettingSwitch(L("Mono"), note: L("Lets you turn mono on or off for each device."), isOn: $effects.showsMono)
-            LabeledContent {
-                Toggle(L("Crossfeed"), isOn: $effects.showsCrossfeed).labelsHidden().toggleStyle(.switch).controlSize(.mini)
-            } label: {
-                HStack(spacing: 6) { Text(L("Crossfeed")); CrossfeedIcon().accessibilityHidden(true) } // so its icon in the menu is known
-                Text(L("Lets you turn crossfeed on or off for each pair of headphones."))
-            }
-            SettingSwitch(L("EQ"), note: L("Lets you turn headphone EQ on or off for each device."), isOn: $effects.showsEQ)
+        Section {
+            SettingSwitch(L("Mono"), note: L("Adds a Mono button to the menu."), guide: .mono, isOn: $effects.showsMono)
         }
         CrossfeedSettings(effects: effects)
-        Section(L("EQ profiles")) {
-            LabeledContent {
-                HelpLink { showsGuide = true }
-                    .accessibilityLabel(L("How to get an EQ"))
-                    .popover(isPresented: $showsGuide, arrowEdge: .trailing) { EQGuide() }
-            } label: {
-                Text(L("Need an EQ for your headphones?"))
-                Text(LocalizedStringKey(L("We like %@. Files from other places work too.", EQGuide.link)))
-            }
-        }
-        ForEach(outputs) { output in
-            Section {
+            // So the new controls already show when the menu is opened next.
+            .onChange(of: effects.showsCrossfeed) { if effects.showsCrossfeed { UserDefaults.standard.set(true, forKey: "section.effects") } }
+            .onChange(of: effects.showsEQ) { if effects.showsEQ { UserDefaults.standard.set(true, forKey: "section.effects") } }
+        Section(L("EQ")) {
+            SettingSwitch(L("EQ"), note: L("Adds an arrow beside the output in use, once you've imported an EQ for it. Click it to show or hide EQ."), guide: .eq, isOn: $effects.showsEQ)
+            if effects.showsEQ {
                 LabeledContent {
-                    Button(L("Import…")) { importFiles(for: output) }
-                        .help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
+                    HelpLink { showsGuide = true }
+                        .controlSize(.small)
+                        .accessibilityLabel(L("How to get an EQ"))
+                        .popover(isPresented: $showsGuide, arrowEdge: .trailing) { EQGuide() }
                 } label: {
-                    Text(output.name).lineLimit(1).truncationMode(.middle)
-                    if let problem, problem.uid == output.id {
-                        Text(problem.text).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    } else if effects.profiles(for: output.id).isEmpty {
-                        Text(L("No profile"))
-                    }
+                    Text(L("Need an EQ for your headphones?"))
+                    Text(LocalizedStringKey(L("We like %@. Files from other places work too.", EQGuide.link)))
                 }
-                ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
+                ForEach(outputs) { output in
+                    importRow(output)
+                    ForEach(effects.profiles(for: output.id)) { row($0, uid: output.id) }
+                }
             }
         }
         .alert(L("Rename profile"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(L("Name"), text: $newName)
             Button(L("Rename")) { if let renaming { effects.rename(renaming.id, uid: renaming.uid, to: newName) } }
             Button(L("Cancel"), role: .cancel) {}
+        }
+        Section(L("Level")) {
+            SettingSwitch(L("Headroom for crossfeed and EQ"), note: L("Plays at least 3 dB quieter while either is on, so they can't cause overs."),
+                          guide: .headroom, isOn: $effects.hasHeadroom)
+        }
+    }
+
+    private func importRow(_ output: Output) -> some View {
+        LabeledContent {
+            Button(L("Import…")) { importFiles(for: output) }
+                .help(L("Import a ParametricEQ.txt file, the format of Equalizer APO."))
+        } label: {
+            Text(output.name).lineLimit(1).truncationMode(.middle)
+            if let problem, problem.uid == output.id {
+                Text(problem.text).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            } else if effects.profiles(for: output.id).isEmpty {
+                Text(L("No profile"))
+            }
         }
     }
 
@@ -302,38 +323,175 @@ private struct AdvancedSettings: View {
     }
 }
 
-/// The built-in crossfeeds and the user's own. Which one a device uses is picked in the menu.
+/// Extras most people don't need, mainly for recording.
+private struct AdvancedSettings: View {
+    @ObservedObject private var routing = RoutingManager.shared
+
+    var body: some View {
+        Section(L("Recording")) {
+            SettingSwitch(L("Bypass DAW"), note: L("Adds a button that lets your DAW skip %@ while you record, for low latency.", AppInfo.name), guide: .bypass, isOn: $routing.showsBypass)
+        }
+        ExcludedApps(routing: routing) // its guide says Bypass DAW is above
+        Section(L("Delay")) {
+            SettingRow(L("Buffer size"), note: L("Larger buffers prevent clicks on a busy Mac, but add delay.")) {
+                HStack(spacing: 8) {
+                    GuideButton(guide: .bufferSize)
+                    Picker(L("Buffer size"), selection: $routing.bufferSize) {
+                        ForEach(BufferSize.allCases) { Text($0.name).tag($0) }
+                    }
+                    .labelsHidden().fixedSize()
+                }
+            }
+            SettingRow(L("Sound passing through %@", AppInfo.name), note: L("When it happens, and what it changes.")) { GuideButton(guide: .passingThrough) }
+        }
+    }
+}
+
+/// Apps that skip OpenAux, always or together with the DAW.
+private struct ExcludedApps: View {
+    @ObservedObject var routing: RoutingManager
+    /// Asked first, because the app would move to the speakers.
+    @State private var question: Question?
+
+    private struct Question { let id: String, when: SkipRules.When, move: RoutingManager.SpeakerMove }
+    private struct Entry: Identifiable { let id, name: String, when: SkipRules.When }
+
+    private var entries: [Entry] {
+        routing.skipping.apps.map { Entry(id: $0.key, name: Self.name(of: $0.key), when: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        Section(L("Excluded apps")) {
+            SettingRow(L("Apps that skip %@", AppInfo.name), note: L("Their volume, output, EQ, crossfeed and Mono are left alone.")) { GuideButton(guide: .excluded) }
+            ForEach(entries) { row($0) }
+            HStack {
+                Spacer()
+                addMenu
+            }
+        }
+        .alert(question.map { L("%@ will play from the speakers", Self.name(of: $0.id)) } ?? "",
+               isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }), presenting: question) { asked in
+            Button(L("Exclude Anyway")) { routing.setExcluded(asked.id, asked.when) }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: { Text($0.move.text) }
+    }
+
+    private func row(_ entry: Entry) -> some View {
+        HStack(spacing: 8) {
+            Image(nsImage: Self.icon(of: entry.id, size: 20))
+            Text(entry.name).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 0)
+            Menu(Self.title(entry.when)) {
+                choice(.always, entry)
+                // The button bypasses a DAW anyway, and does nothing while it isn't in the menu.
+                if entry.when == .withBypass || (routing.showsBypass && !AudioApp.isDAW(entry.id)) { choice(.withBypass, entry) }
+                Divider()
+                Button(L("Remove from List")) { routing.setExcluded(entry.id, nil) }
+            }
+            .fixedSize()
+            .accessibilityLabel(L("Options for %@", entry.name))
+        }
+    }
+
+    private func choice(_ when: SkipRules.When, _ entry: Entry) -> some View {
+        // A toggle, because macOS can leave a label's checkmark out of a menu.
+        Toggle(Self.title(when), isOn: Binding(get: { entry.when == when }, set: { _ in if entry.when != when { exclude(entry.id, when) } }))
+    }
+
+    private var addMenu: some View {
+        Menu(L("Add App…")) {
+            let open = routing.apps.filter { routing.skipping.apps[$0.bundleID] == nil }
+            if !open.isEmpty {
+                Section(L("Open now")) {
+                    ForEach(open) { app in
+                        Button { exclude(app.bundleID, .always) } label: {
+                            Label { Text(app.name) } icon: { Image(nsImage: Self.icon(of: app.bundleID, size: 16)) }
+                                .labelStyle(.titleAndIcon)
+                        }
+                    }
+                }
+            }
+            Button(L("Choose from Applications…")) { chooseFile() }
+        }
+        .fixedSize()
+    }
+
+    private func exclude(_ id: String, _ when: SkipRules.When) {
+        if let move = routing.speakerMove(excluding: id, when) { question = Question(id: id, when: when, move: move) } else {
+            routing.setExcluded(id, when)
+        }
+    }
+
+    private func chooseFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        let done: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url, let id = Bundle(url: url)?.bundleIdentifier, id != AppInfo.bundleID,
+                  routing.skipping.apps[id] == nil else { return }
+            exclude(id, .always)
+        }
+        if let window = SettingsWindow.shared.nsWindow { panel.beginSheetModal(for: window, completionHandler: done) } else {
+            panel.begin(completionHandler: done)
+        }
+    }
+
+    private static func title(_ when: SkipRules.When) -> String {
+        when == .always ? L("Always") : L("With Bypass DAW")
+    }
+
+    /// Also for apps that aren't open. One that was deleted shows its ID.
+    private static func name(of id: String) -> String {
+        if let app = RoutingManager.shared.apps.first(where: { $0.bundleID == id }) { return app.name }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return id }
+        let name = FileManager.default.displayName(atPath: url.path)
+        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
+    }
+
+    /// Menus draw an icon at its own size.
+    private static func icon(of id: String, size: CGFloat) -> NSImage {
+        let path = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)?.path
+        let icon = (path.map { NSWorkspace.shared.icon(forFile: $0) } ?? NSWorkspace.shared.icon(for: .application)).copy() as! NSImage
+        icon.size = NSSize(width: size, height: size)
+        return icon
+    }
+}
+
+/// Crossfeed's switch, and while it's on, the built-in strengths and the user's own. Which one a device uses is picked in the menu.
 private struct CrossfeedSettings: View {
     @ObservedObject var effects: DeviceEffects
-    @State private var showsGuide = false
 
     var body: some View {
         Section(L("Crossfeed")) {
             LabeledContent {
-                HelpLink { showsGuide = true }
-                    .accessibilityLabel(L("What crossfeed does"))
-                    .popover(isPresented: $showsGuide, arrowEdge: .trailing) { CrossfeedGuide() }
-            } label: {
-                Text(L("What does crossfeed do?"))
-                Text(L("Sends some of each side to the other ear, as speakers do."))
-            }
-            ForEach(CrossfeedPreset.builtIn) { row($0) }
-            ForEach(effects.ownCrossfeeds) { preset in
                 HStack(spacing: 8) {
-                    row(preset)
-                    Menu {
-                        Button(L("Edit…")) { effects.editCrossfeed(preset) }
-                        Button(L("Remove"), role: .destructive) { effects.removeCrossfeed(preset.id) }
-                    } label: {
-                        Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
-                    }
-                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                    .accessibilityLabel(L("Options for %@", preset.name))
+                    GuideButton(guide: .crossfeed)
+                    Toggle(L("Crossfeed"), isOn: $effects.showsCrossfeed).labelsHidden().toggleStyle(.switch).controlSize(.mini)
                 }
+            } label: {
+                HStack(spacing: 6) { Text(L("Crossfeed")); CrossfeedIcon().accessibilityHidden(true) } // so its icon in the menu is known
+                Text(L("Adds an arrow beside your headphones in the menu, while they're in use. Click it to show or hide crossfeed."))
             }
-            HStack {
-                Spacer()
-                Button(L("Add Your Own…")) { effects.editCrossfeed() }
+            if effects.showsCrossfeed {
+                ForEach(CrossfeedPreset.builtIn) { row($0) }
+                ForEach(effects.ownCrossfeeds) { preset in
+                    HStack(spacing: 8) {
+                        row(preset)
+                        Menu {
+                            Button(L("Edit…")) { effects.editCrossfeed(preset) }
+                            Button(L("Remove"), role: .destructive) { effects.removeCrossfeed(preset.id) }
+                        } label: {
+                            Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+                        }
+                        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                        .accessibilityLabel(L("Options for %@", preset.name))
+                    }
+                }
+                HStack {
+                    Spacer()
+                    Button(L("Add Your Own…")) { effects.editCrossfeed() }
+                }
             }
         }
         // Closing it in any way ends the preview.
@@ -474,30 +632,155 @@ private struct CrossfeedGraph: View {
     }
 }
 
-/// Exactly what crossfeed does to the sound, for people who won't use a setting they can't explain.
-private struct CrossfeedGuide: View {
-    private var points: [String] {
-        [L("**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear."),
-         L("**What crosses over.** Mostly sound below the cutoff. Above it, sound fades by 6 dB per octave. With the three built-in strengths, bass arrives about a quarter of a millisecond late, similar to a speaker. The delay is shorter for higher sounds, and with a higher cutoff."),
-         L("**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger."),
-         L("**What else changes.** With the three built-in strengths, sound in the center loses 1 to 2 dB of treble. Sound on one side loses 2.5 to 4 dB of bass in that ear, and the other ear gains some. No reverb or room sound is added."),
-         L("**Your files.** Only what you hear changes, not what your DAW exports. Like Mono and EQ, crossfeed delays the sound by about 0.02 seconds."),
-         L("**Use only one.** Turn off crossfeed on your DAC or headphone amp, and Spatialize Stereo in Control Center.")]
-    }
+/// What a ? button opens: a title and a few short paragraphs, each starting with a few words in bold.
+private struct Guide: View {
+    let title: String
+    let points: [String]
+    let footer: String?
+    init(_ title: String, _ points: [String], footer: String? = nil) { self.title = title; self.points = points; self.footer = footer }
+
+    /// A long guide scrolls on a small screen.
+    private static var maxHeight: CGFloat { ((SettingsWindow.shared.nsWindow?.screen ?? NSScreen.main)?.visibleFrame.height ?? 800) - 40 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text(L("What crossfeed does")).font(.headline)
-            ForEach(points, id: \.self) { Text(LocalizedStringKey($0)) }
-            Text(L("This is Bauer's method (bs2b). Light is close to Jan Meier's crossfeed, Medium to Chu Moy's, and Strong to speakers 30° to each side, 3 meters away."))
-                .font(.callout).foregroundStyle(.secondary)
+        HeightLimit(max: Self.maxHeight) {
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(title).font(.headline)
+                    ForEach(points, id: \.self) { Text(LocalizedStringKey($0)) }
+                    if let footer { Text(footer).font(.callout).foregroundStyle(.secondary) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 320, alignment: .leading)
+                .padding(16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(width: 320, alignment: .leading)
-        .padding(16)
+        .frame(width: 352)
         // The row's button side would otherwise make this grey and align it right.
         .multilineTextAlignment(.leading)
         .foregroundStyle(Color.primary)
+    }
+}
+
+/// A ? button that opens a guide. Exactly what a setting does to the sound, for people who won't use one they can't explain.
+private struct GuideButton: View {
+    let guide: Guide
+    @State private var isShown = false
+
+    var body: some View {
+        HelpLink { isShown = true }
+            .controlSize(.small)
+            .accessibilityLabel(guide.title)
+            .popover(isPresented: $isShown, arrowEdge: .trailing) { guide }
+    }
+}
+
+private extension BufferSize {
+    /// The guide below gives each size's samples and its delay, measured at 48 kHz.
+    var name: String {
+        switch self {
+        case .standard: return L("Standard")
+        case .large: return L("Large")
+        case .largest: return L("Maximum")
+        }
+    }
+}
+
+private extension Guide {
+    static var passingThrough: Guide {
+        Guide(L("How sound passes through %@", AppInfo.name), [
+            L("**When.** %@ leaves an app's sound alone until you choose an output for it, change its volume, mute it, or turn on Mono, crossfeed or EQ for its device.", AppInfo.name),
+            L("**Delay (latency).** It arrives a little later: see **Buffer size** for the numbers. Using several of these at once doesn't add to it."),
+            L("**Channels.** An app you send or adjust plays in stereo, on outputs 1 and 2."),
+            L("**Level.** At 100%%, with Mono, crossfeed and EQ off, %@ doesn't change the level. If two devices run on different clocks or sample rates, it resamples the sound to keep them together.", AppInfo.name),
+            L("**Recordings and exports.** They stay the same. Only what you hear changes."),
+            L("**Afterward.** When you undo a change, sound can keep passing through for a while, to avoid a gap. The user manual explains when it stops."),
+        ])
+    }
+    static var boost: Guide {
+        Guide(L("What volume boost does"), [
+            L("**The boost.** App sliders can go up to 200%, which is +6 dB. This switch changes nothing by itself. It only unlocks the upper half of the sliders."),
+            L("**The limiter is there only to prevent overs.** Above 100%, it turns the app down at moments when a peak would pass -0.3 dBFS. If no peak would, you get the boost and nothing else."),
+            L("**How it works.** Look-ahead is 1.5 ms and release is about 0.1 seconds. Left and right are linked, so both turn down together and the stereo image stays put. It measures sample peaks, not true peaks."),
+            L("**You can see it.** While an app is being limited, the menu bar icon turns orange, **Limiting** appears next to Apps, and the app's icon gets an orange dot. Hold the pointer over that icon to see by how many dB. The warning stays for 2 seconds after the last peak."),
+            L("**At 100%% or below, it never limits.** An app you've never boosted skips it completely. After a boost, its 1.5 ms delay stays until the app's sound stops passing through %@.", AppInfo.name),
+            L("**Each app has its own limiter.** Several loud apps together can still add up to an over. macOS adds them together, with or without %@.", AppInfo.name),
+        ])
+    }
+    static var levelMeter: Guide {
+        Guide(L("What the level meter shows"), [
+            L("**Level.** How loud your Mac's sound is before the volume, so it doesn't move with the volume slider. App volumes, Mono, crossfeed, EQ and headroom are included. 0 dB is digital full scale."),
+            L("**Bars and marks.** Left is on top, right below. Both turn yellow above -2 dB and red above 0 dB. The thin marks hold the highest peak for 2 seconds, and the number is the higher of the two. The faint line is 0 dB."),
+            L("**Red means an over.** Above 0 dB, the sound can distort, and turning the volume down may not undo that. Several loud apps at once, EQ or crossfeed can cause it."),
+            L("**The menu bar icon is less strict.** It turns red only when crossfeed or EQ pushes sound 0.5 dB or more over. Smaller overs are common in loud music and very short, so the icon would nearly always be red. Those only show in the menu, under the output in use. That's why the meter can be red while the icon isn't."),
+            L("**What it measures.** Everything playing on the Mac's output, as sample peaks, not true peaks. Between samples, the real signal can be slightly higher."),
+            L("**It doesn't change the sound.** It listens to a copy, only while the menu is open, and adds no delay. Nothing is recorded."),
+        ])
+    }
+    static var mono: Guide {
+        Guide(L("What Mono does"), [
+            L("**What it does.** Adds left and right together, turns the sum down 6 dB and plays it on both sides: (L + R) ÷ 2. Centered sound, such as a lead vocal, keeps its level."),
+            L("**Why the sum is turned down.** Centered sound is the same on both sides, so adding them makes it 6 dB louder. Turning the sum down 6 dB puts it back. It also means Mono can't cause overs."),
+            L("**What gets quieter.** Sound on only one side plays on both, 6 dB lower on each. Wide sound, such as stereo reverb, drops by about 3 dB. Sound with opposite polarity on the two sides cancels out, which is what a mono check helps you find."),
+            L("**Meanwhile.** Crossfeed pauses while Mono is on."),
+        ])
+    }
+    /// Exactly what crossfeed does to the sound, for people who won't use a setting they can't explain.
+    static var crossfeed: Guide {
+        Guide(L("What crossfeed does"), [
+            L("**Why.** With speakers, each ear hears both sides. With headphones, each ear hears only its own. Crossfeed puts some of each side back into the other ear."),
+            L("**What crosses over.** Mostly sound below the cutoff. Above it, sound fades by 6 dB per octave. With the three built-in strengths, bass arrives about a quarter of a millisecond late, similar to a speaker. The delay is shorter for higher sounds, and with a higher cutoff."),
+            L("**The numbers.** 700 Hz, 4.5 dB means: the cutoff is 700 Hz, and in the bass the crossed sound is 4.5 dB quieter than the direct sound. A lower dB number is stronger."),
+            L("**What else changes.** With the three built-in strengths, sound in the center loses 1 to 2 dB of treble. Sound on one side loses 2.5 to 4 dB of bass in that ear, and the other ear gains some. No reverb or room sound is added."),
+            L("**Peaks.** Steady sound never gets louder, but peaks can: by up to 2.7 dB with Strong, in the worst case. Headroom makes room for that."),
+            L("**Use only one.** Turn off crossfeed on your DAC or headphone amp, and Spatialize Stereo in Control Center."),
+        ], footer: L("This is Bauer's method (bs2b). Light is close to Jan Meier's crossfeed, Medium to Chu Moy's, and Strong to speakers 30° to each side, 3 meters away."))
+    }
+    static var eq: Guide {
+        Guide(L("What EQ does"), [
+            L("**What it does.** Applies the filters in your file to left and right equally: peaks, low shelves and high shelves. Nothing else is added."),
+            L("**Level.** %@ uses the file's preamp, or a lower one if the boosts need it. Headroom can turn it down further. So match the volume before you compare EQ on and off.", AppInfo.name),
+            L("**Phase.** The filters shift phase where they change the level, as most EQs do. They aren't linear phase."),
+            L("**Sample rate.** The filters are worked out for the device's current rate. Any filter at half that rate or above is skipped."),
+        ])
+    }
+    static var bufferSize: Guide {
+        Guide(L("What buffer size does"), [
+            L("**What it does.** Sets how much sound %@ captures and plays at a time, like the buffer size in a DAW. If your Mac is too busy to fill a buffer in time, you hear a click or a short gap. Larger buffers give it more time.", AppInfo.name),
+            L("**Delay.** Standard (256 samples) adds about 22 ms, Large (512) 42 ms and Maximum (1024) 82 ms, measured at 48 kHz on a Mac's built-in speakers. For comparison, sound takes roughly 27 ms to reach those speakers without %@.", AppInfo.name),
+            L("**When to change it.** Only if you hear clicks that stop when you set the app to **Set by the app**. Try Large first, then Maximum."),
+            L("**What it can't fix.** Clicks that start in the DAW itself. If your DAW shows a CPU or buffer warning, raise the buffer there instead."),
+        ])
+    }
+    static var bypass: Guide {
+        Guide(L("What Bypass DAW does"), [
+            L("**What it does.** Adds a button to the menu. While it's on, your DAW's sound skips %@ completely, so %@ adds no delay. The DAW's own buffer and your interface still add theirs.", AppInfo.name, AppInfo.name),
+            L("**Turn it on when** you hear yourself through the DAW while you record or play a software instrument, or when you edit sound to a video. Even a short delay throws off your timing there, and the DAW can't correct for this one."),
+            L("**Leave it off when** you mix or listen back, and want the output, EQ, crossfeed or Mono you chose in %@.", AppInfo.name),
+            L("**You don't need it if** the DAW is set to **Set by the app** at 100%%, with Mono, crossfeed and EQ off. It already skips %@ then.", AppInfo.name),
+            L("**What changes.** Your DAW plays to the output chosen in its own settings. Its volume and mute in %@ don't apply, so it can get louder. If it would move to your speakers, %@ asks first.", AppInfo.name, AppInfo.name),
+            L("**Switching.** Do it between takes, because you can hear a click or a short gap. It also turns off when you quit the DAW. Then your settings come back."),
+        ])
+    }
+    static var excluded: Guide {
+        Guide(L("What excluding an app does"), [
+            L("**What it does.** The app skips %@, so it gets no added delay and none of your settings here. It plays on its own output and can sound louder.", AppInfo.name),
+            L("**Add an app when** delay matters, as in a game, a video call, a software instrument or a video editor, or when you never want your EQ on it."),
+            L("**You may not need it.** An app you haven't changed already skips %@, unless Mono, crossfeed or EQ is on for its device.", AppInfo.name),
+            L("**For a DAW,** use Bypass DAW instead if you also mix. It's one click in the menu: on to record, off to mix."),
+            L("**If your recording app isn't recognized,** turn on **Bypass DAW** above, add the app here and choose **With Bypass DAW**. The button then works for it too."),
+        ])
+    }
+    static var headroom: Guide {
+        Guide(L("What headroom does"), [
+            L("**Why.** Crossfeed and EQ can push peaks past full scale, where they can clip. Even an EQ that only cuts can do it, because filters also shift phase."),
+            L("**What it does.** While crossfeed or EQ is on, it turns the sound down by 3 dB. If your EQ could need more, %@ works out how much and uses that instead. It only changes the level: there's no limiter and no extra delay.", AppInfo.name),
+            L("**Comparing.** When you turn crossfeed and EQ off, the full level comes back right away. So off sounds louder, which can make it seem better. Match the volume before you compare."),
+            L("**With this switch off.** Crossfeed and EQ play at full level, and nothing catches the overs they cause. The menu tells you about every one, however small, and suggests turning headroom on. From 0.5 dB, the menu bar icon also turns red and **Over** appears next to Output."),
+            L("**It also helps with** peaks between samples, which the level meter doesn't show. The lower level leaves some room for those too."),
+            L("**What it can't prevent.** Overs from somewhere else, such as several loud apps at once, or resampling."),
+        ])
     }
 }
 
@@ -695,11 +978,18 @@ private struct SettingRow<Control: View>: View {
 private struct SettingSwitch: View {
     let title: String
     let note: String?
+    /// Behind a ? next to the switch.
+    let guide: Guide?
     @Binding var isOn: Bool
-    init(_ title: String, note: String? = nil, isOn: Binding<Bool>) { self.title = title; self.note = note; _isOn = isOn }
+    init(_ title: String, note: String? = nil, guide: Guide? = nil, isOn: Binding<Bool>) {
+        self.title = title; self.note = note; self.guide = guide; _isOn = isOn
+    }
     var body: some View {
         SettingRow(title, note: note) {
-            Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+            HStack(spacing: 8) {
+                if let guide { GuideButton(guide: guide) }
+                Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+            }
         }
     }
 }

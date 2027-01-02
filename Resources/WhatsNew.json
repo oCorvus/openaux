@@ -1,13 +1,141 @@
 {
+  "0.7.0": {
+    "en": [
+      {
+        "title": "A level meter",
+        "text": "See how loud your sound is, before the volume. Turn it on in Settings, under General."
+      },
+      {
+        "title": "No clipping without knowing",
+        "text": "If crossfeed or EQ pushes your sound too high, the menu says so and offers headroom, which prevents it."
+      },
+      {
+        "title": "Record without added delay",
+        "text": "Turn on Bypass DAW in Settings, under Advanced, and your recording app can skip OpenAux while you record."
+      },
+      {
+        "title": "Effects have their own tab",
+        "text": "Mono, crossfeed, EQ and headroom are now together in Settings. New ? buttons explain what each one does to the sound."
+      }
+    ],
+    "de": [
+      {
+        "title": "Eine Pegelanzeige",
+        "text": "Sieh, wie laut dein Ton ist, vor der Lautstärkeregelung. Aktiviere sie in den Einstellungen unter „Allgemein“."
+      },
+      {
+        "title": "Keine unbemerkte Übersteuerung",
+        "text": "Wenn Crossfeed oder EQ deinen Ton übersteuert, sagt es dir das Menü und bietet Headroom an, der das verhindert."
+      },
+      {
+        "title": "Aufnehmen ohne zusätzliche Verzögerung",
+        "text": "Aktiviere DAW-Bypass in den Einstellungen unter „Erweitert“, dann kann deine Aufnahme-App OpenAux beim Aufnehmen umgehen."
+      },
+      {
+        "title": "Effekte haben einen eigenen Tab",
+        "text": "Mono, Crossfeed, EQ und Headroom sind jetzt zusammen in den Einstellungen. Neue ?-Tasten erklären, was sie mit dem Ton machen."
+      }
+    ],
+    "es": [
+      {
+        "title": "Un medidor de nivel",
+        "text": "Mira la intensidad del sonido antes del volumen. Actívalo en Ajustes, en General."
+      },
+      {
+        "title": "Sin saturación inadvertida",
+        "text": "Si el crossfeed o el ecualizador satura el sonido, el menú te avisa y te ofrece Headroom, que lo evita."
+      },
+      {
+        "title": "Graba sin retardo añadido",
+        "text": "Activa Bypass DAW en Ajustes, en Avanzado, y tu app de grabación podrá evitar OpenAux mientras grabas."
+      },
+      {
+        "title": "Los efectos tienen su propia pestaña",
+        "text": "Mono, crossfeed, EQ y Headroom están ahora juntos en Ajustes. Los nuevos botones ? explican qué hace cada uno con el sonido."
+      }
+    ],
+    "fr": [
+      {
+        "title": "Un indicateur de niveau",
+        "text": "Voyez le niveau de votre son, avant le volume. Activez-le dans Réglages, sous Général."
+      },
+      {
+        "title": "Plus de saturation à votre insu",
+        "text": "Si le crossfeed ou l’EQ fait saturer le son, le menu vous le signale et propose Headroom, qui l’évite."
+      },
+      {
+        "title": "Enregistrez sans retard ajouté",
+        "text": "Activez Bypass STAN dans Réglages, sous Avancé, et votre app d’enregistrement pourra éviter OpenAux pendant que vous enregistrez."
+      },
+      {
+        "title": "Les effets ont leur propre onglet",
+        "text": "Mono, le crossfeed, l’EQ et Headroom sont maintenant réunis dans Réglages. De nouveaux boutons ? expliquent ce que chacun fait au son."
+      }
+    ],
+    "ja": [
+      {
+        "title": "レベルメーター",
+        "text": "音量で調整する前の、音の大きさを確認できます。設定の「一般」でオンにしてください。"
+      },
+      {
+        "title": "気付かないうちのオーバーを防止",
+        "text": "クロスフィードやEQで音がオーバーすると、メニューでお知らせし、防ぐためのヘッドルームを提案します。"
+      },
+      {
+        "title": "遅延を増やさずに録音",
+        "text": "設定の「詳細」で「DAWをバイパス」をオンにすると、録音中にDAWの音をOpenAuxに通さないようにできます。"
+      },
+      {
+        "title": "エフェクトが専用のタブに",
+        "text": "モノラル、クロスフィード、EQ、ヘッドルームを設定の1か所にまとめました。新しい「?」ボタンで、音への影響を確認できます。"
+      }
+    ],
+    "pt-BR": [
+      {
+        "title": "Um medidor de nível",
+        "text": "Veja a intensidade do som antes do volume. Ative-o em Ajustes, em Geral."
+      },
+      {
+        "title": "Nada de saturação sem você saber",
+        "text": "Se o crossfeed ou o equalizador saturar o som, o menu avisa e oferece o Headroom, que evita isso."
+      },
+      {
+        "title": "Grave sem atraso extra",
+        "text": "Ative Bypass DAW em Ajustes, em Avançado, e seu app de gravação poderá pular o OpenAux enquanto você grava."
+      },
+      {
+        "title": "Os efeitos têm sua própria aba",
+        "text": "Mono, crossfeed, EQ e Headroom agora ficam juntos nos Ajustes. Novos botões ? explicam o que cada um faz com o som."
+      }
+    ],
+    "zh-Hans": [
+      {
+        "title": "电平表",
+        "text": "查看音量调节前的声音电平。在设置的“通用”中打开。"
+      },
+      {
+        "title": "过载时会提醒你",
+        "text": "如果交叉馈送或均衡器使声音过载，菜单会告诉你，并建议打开可防止过载的余量。"
+      },
+      {
+        "title": "录音时不增加延迟",
+        "text": "在设置的“高级”中开启“旁通 DAW”，录音时即可让 DAW 不经过 OpenAux。"
+      },
+      {
+        "title": "效果有了自己的标签页",
+        "text": "单声道、交叉馈送、均衡器和余量现在集中在设置中。新的“?”按钮会说明每一项对声音的影响。"
+      }
+    ]
+  },
   "0.6.0": {
     "en": [
       {
         "title": "Crossfeed for headphones",
-        "text": "Puts some of each side into the other ear, as speakers do. Turn it on in Settings, under Advanced, then pick a strength or make your own."
+        "text": "Puts some of each side into the other ear, as speakers do. Turn it on in Settings, under Effects, then pick a strength or make your own."
       },
       {
         "title": "Find an EQ for your headphones",
-        "text": "A short guide in Settings, under Advanced, shows how to get one. We recommend autoeq.app, a great free website, and files from other places work too."
+        "text": "A short guide in Settings, under Effects, shows how to get one. We recommend autoeq.app, a great free website, and files from other places work too."
       },
       {
         "title": "Make your own EQ",
@@ -21,11 +149,11 @@
     "de": [
       {
         "title": "Crossfeed für Kopfhörer",
-        "text": "Gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun. Aktiviere es in den Einstellungen unter „Erweitert“ und wähle dann eine Stärke oder erstelle deine eigene."
+        "text": "Gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun. Aktiviere es in den Einstellungen unter „Effekte“ und wähle dann eine Stärke oder erstelle deine eigene."
       },
       {
         "title": "Finde einen EQ für deine Kopfhörer",
-        "text": "Eine kurze Anleitung in den Einstellungen unter „Erweitert“ zeigt, wie du einen bekommst. Wir empfehlen autoeq.app, eine tolle kostenlose Website. Dateien aus anderen Quellen gehen auch."
+        "text": "Eine kurze Anleitung in den Einstellungen unter „Effekte“ zeigt, wie du einen bekommst. Wir empfehlen autoeq.app, eine tolle kostenlose Website. Dateien aus anderen Quellen gehen auch."
       },
       {
         "title": "Schreibe deinen eigenen EQ",
@@ -39,11 +167,11 @@
     "es": [
       {
         "title": "Crossfeed para auriculares",
-        "text": "Lleva parte de cada lado al otro oído, como hacen los altavoces. Actívalo en Ajustes, en Avanzado, y elige una intensidad o crea la tuya."
+        "text": "Lleva parte de cada lado al otro oído, como hacen los altavoces. Actívalo en Ajustes, en Efectos, y elige una intensidad o crea la tuya."
       },
       {
         "title": "Encuentra un ecualizador para tus auriculares",
-        "text": "Una breve guía en Ajustes, en Avanzado, explica cómo conseguirlo. Recomendamos autoeq.app, un sitio web gratuito estupendo, y también sirven archivos de otros sitios."
+        "text": "Una breve guía en Ajustes, en Efectos, explica cómo conseguirlo. Recomendamos autoeq.app, un sitio web gratuito estupendo, y también sirven archivos de otros sitios."
       },
       {
         "title": "Crea tu propio ecualizador",
@@ -57,11 +185,11 @@
     "fr": [
       {
         "title": "Crossfeed pour casque",
-        "text": "Envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes. Activez-le dans Réglages, sous Avancé, puis choisissez une intensité ou créez la vôtre."
+        "text": "Envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes. Activez-le dans Réglages, sous Effets, puis choisissez une intensité ou créez la vôtre."
       },
       {
         "title": "Trouvez un égaliseur pour votre casque",
-        "text": "Un petit guide dans Réglages, sous Avancé, explique comment en obtenir un. Nous recommandons autoeq.app, un excellent site gratuit ; les fichiers d’autres sources conviennent aussi."
+        "text": "Un petit guide dans Réglages, sous Effets, explique comment en obtenir un. Nous recommandons autoeq.app, un excellent site gratuit ; les fichiers d’autres sources conviennent aussi."
       },
       {
         "title": "Créez votre propre égaliseur",
@@ -75,11 +203,11 @@
     "ja": [
       {
         "title": "ヘッドフォン用クロスフィード",
-        "text": "スピーカーのように、左右の音の一部を反対側の耳にも送ります。「設定」の「詳細」でオンにし、強さを選ぶか自分で作成できます。"
+        "text": "スピーカーのように、左右の音の一部を反対側の耳にも送ります。「設定」の「エフェクト」でオンにし、強さを選ぶか自分で作成できます。"
       },
       {
         "title": "ヘッドフォン用のEQを探す",
-        "text": "「設定」の「詳細」にある短いガイドで、入手方法を確認できます。おすすめは無料のすばらしいサイトautoeq.appですが、ほかで入手したファイルも使えます。"
+        "text": "「設定」の「エフェクト」にある短いガイドで、入手方法を確認できます。おすすめは無料のすばらしいサイトautoeq.appですが、ほかで入手したファイルも使えます。"
       },
       {
         "title": "自分でEQを作る",
@@ -93,11 +221,11 @@
     "pt-BR": [
       {
         "title": "Crossfeed para fones",
-        "text": "Leva parte de cada lado para o outro ouvido, como fazem as caixas de som. Ative-o em Ajustes, em Avançado, e escolha uma intensidade ou crie a sua."
+        "text": "Leva parte de cada lado para o outro ouvido, como fazem as caixas de som. Ative-o em Ajustes, em Efeitos, e escolha uma intensidade ou crie a sua."
       },
       {
         "title": "Encontre um equalizador para seus fones",
-        "text": "Um guia curto em Ajustes, em Avançado, mostra como obter um. Recomendamos o autoeq.app, um ótimo site gratuito, e arquivos de outros lugares também funcionam."
+        "text": "Um guia curto em Ajustes, em Efeitos, mostra como obter um. Recomendamos o autoeq.app, um ótimo site gratuito, e arquivos de outros lugares também funcionam."
       },
       {
         "title": "Crie seu próprio equalizador",
@@ -111,11 +239,11 @@
     "zh-Hans": [
       {
         "title": "耳机交叉馈送",
-        "text": "像扬声器那样，将每一侧的部分声音送到另一只耳朵。在“设置”的“高级”中打开，然后选择强度或自行创建。"
+        "text": "像扬声器那样，将每一侧的部分声音送到另一只耳朵。在“设置”的“效果”中打开，然后选择强度或自行创建。"
       },
       {
         "title": "为你的耳机找到均衡器",
-        "text": "“设置”的“高级”中有一份简短指南，介绍如何获取。我们推荐很棒的免费网站 autoeq.app，其他来源的文件也可以使用。"
+        "text": "“设置”的“效果”中有一份简短指南，介绍如何获取。我们推荐很棒的免费网站 autoeq.app，其他来源的文件也可以使用。"
       },
       {
         "title": "编写自己的均衡器",
@@ -131,7 +259,7 @@
     "en": [
       {
         "title": "Headphone EQ and mono",
-        "text": "Add the buttons in Settings, under Advanced. Import an EQ profile for your headphones, or play the same sound on both sides."
+        "text": "Add the buttons in Settings, under Effects. Import an EQ profile for your headphones, or play the same sound on both sides."
       },
       {
         "title": "Volume for a second device",
@@ -153,7 +281,7 @@
     "de": [
       {
         "title": "Kopfhörer-EQ und Mono",
-        "text": "Füge die Tasten in den Einstellungen unter „Erweitert“ hinzu. Importiere ein EQ-Profil für deine Kopfhörer oder höre auf beiden Seiten denselben Ton."
+        "text": "Füge die Tasten in den Einstellungen unter „Effekte“ hinzu. Importiere ein EQ-Profil für deine Kopfhörer oder höre auf beiden Seiten denselben Ton."
       },
       {
         "title": "Lautstärke für ein zweites Gerät",
@@ -175,7 +303,7 @@
     "es": [
       {
         "title": "Ecualizador para auriculares y mono",
-        "text": "Añade los botones en Ajustes, en Avanzado. Importa un perfil de ecualización para tus auriculares o escucha el mismo sonido en ambos lados."
+        "text": "Añade los botones en Ajustes, en Efectos. Importa un perfil de ecualización para tus auriculares o escucha el mismo sonido en ambos lados."
       },
       {
         "title": "Volumen de un segundo dispositivo",
@@ -197,7 +325,7 @@
     "fr": [
       {
         "title": "Égaliseur pour casque et mono",
-        "text": "Ajoutez les boutons dans Réglages, sous Avancé. Importez un profil d’égalisation pour votre casque, ou écoutez le même son des deux côtés."
+        "text": "Ajoutez les boutons dans Réglages, sous Effets. Importez un profil d’égalisation pour votre casque, ou écoutez le même son des deux côtés."
       },
       {
         "title": "Le volume d’un deuxième appareil",
@@ -219,7 +347,7 @@
     "ja": [
       {
         "title": "ヘッドフォン用EQとモノラル",
-        "text": "「設定」の「詳細」でボタンを追加できます。ヘッドフォン用のEQプロファイルを読み込んだり、左右で同じ音を再生したりできます。"
+        "text": "「設定」の「エフェクト」でボタンを追加できます。ヘッドフォン用のEQプロファイルを読み込んだり、左右で同じ音を再生したりできます。"
       },
       {
         "title": "2台目のデバイスの音量",
@@ -241,7 +369,7 @@
     "pt-BR": [
       {
         "title": "Equalizador para fones e mono",
-        "text": "Adicione os botões em Ajustes, em Avançado. Importe um perfil de equalização para seus fones ou ouça o mesmo som dos dois lados."
+        "text": "Adicione os botões em Ajustes, em Efeitos. Importe um perfil de equalização para seus fones ou ouça o mesmo som dos dois lados."
       },
       {
         "title": "Volume de um segundo dispositivo",
@@ -263,7 +391,7 @@
     "zh-Hans": [
       {
         "title": "耳机均衡器和单声道",
-        "text": "在“设置”的“高级”中添加按钮。你可以为耳机导入均衡器描述文件，也可以让左右两侧播放相同的声音。"
+        "text": "在“设置”的“效果”中添加按钮。你可以为耳机导入均衡器描述文件，也可以让左右两侧播放相同的声音。"
       },
       {
         "title": "第二台设备的音量",

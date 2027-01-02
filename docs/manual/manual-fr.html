@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps : volume, silence et sortie</a></li>
     <li><span>7</span><a href="#s7">Travailler avec une STAN (DAW)</a></li>
     <li><span>8</span><a href="#s8">Réglages et priorité des appareils</a></li>
-    <li><span>9</span><a href="#s9">Avancé : mono, crossfeed et égaliseur pour casque</a></li>
+    <li><span>9</span><a href="#s9">Effets : mono, crossfeed et égaliseur pour casque</a></li>
     <li><span>10</span><a href="#s10">Outils et mises à jour</a></li>
     <li><span>11</span><a href="#s11">Dépannage</a></li>
     <li><span>12</span><a href="#s12">Confidentialité, désinstallation et licence</a></li>
@@ -42,6 +42,7 @@
     <li>Régler le volume de chaque app (jusqu’à 200 %), couper son audio ou l’envoyer vers un autre appareil.</li>
     <li>Écouter votre STAN (app de musique et d’enregistrement) sur n’importe quel appareil, même des AirPods, et en changer pendant que vous travaillez.</li>
     <li>Écouter n’importe quel appareil en mono, rapprocher le son d’un casque de celui d’enceintes avec le crossfeed, ou le corriger avec un égaliseur enregistré.</li>
+    <li>Voir le niveau de votre son et savoir quand le crossfeed ou l’EQ le fait saturer.</li>
     <li>Résoudre la plupart des problèmes d’absence de son sans redémarrer votre Mac.</li>
   </ul>
   <p class="ai-note">Ce guide et les textes de l’app ont été traduits par IA et peuvent contenir des erreurs. En cas de doute, consultez la version anglaise.</p>
@@ -54,7 +55,7 @@
     <li>Téléchargez <b>OpenAux.zip</b> depuis la page Releases du projet sur GitHub, puis double-cliquez dessus pour le décompresser.</li>
     <li>Faites glisser <b>OpenAux</b> dans le dossier <b>Applications</b>, puis ouvrez-la.</li>
     <li>macOS la bloque la première fois, car OpenAux n’est pas inscrite au programme payant pour développeurs d’Apple. Cliquez sur <b>Terminé</b>. Ouvrez ensuite <b>Réglages Système › Confidentialité et sécurité</b>, faites défiler vers le bas, cliquez sur <b>Ouvrir quand même</b> et saisissez votre mot de passe. Vous n’aurez à le faire qu’une fois.</li>
-    <li>La première fois que vous modifiez le volume ou la sortie d’une app, ou que vous activez Mono, le crossfeed ou EQ, macOS demande si OpenAux peut enregistrer l’audio de votre système. Cliquez sur <b>Autoriser</b>. OpenAux en a besoin pour régler ou rediriger le son des apps. Votre audio n’est jamais conservé ni envoyé où que ce soit.</li>
+    <li>La première fois que vous modifiez le volume ou la sortie d’une app, ou que vous activez Mono, le crossfeed, EQ ou l’indicateur de niveau, macOS demande si OpenAux peut enregistrer l’audio de votre système. Cliquez sur <b>Autoriser</b>. OpenAux en a besoin pour régler ou rediriger le son des apps. Votre audio n’est jamais conservé ni envoyé où que ce soit.</li>
   </ol>
   <div class="tip"><b>Astuce.</b> Activez <b>Ouvrir avec la session</b> dans les Réglages d’OpenAux pour l’avoir toujours sous la main.</div>
   <div class="tip"><b>L’icône n’apparaît pas ?</b> Quand la barre des menus est pleine, macOS masque certaines icônes. Ouvrez de nouveau OpenAux depuis le dossier Applications : les mêmes commandes s’affichent dans une fenêtre.</div>
@@ -70,7 +71,7 @@
     <div class="text">
       <p>Cliquez sur l’<b>icône des faders</b> dans la barre des menus pour ouvrir OpenAux. De haut en bas :</p>
       <ul>
-        <li><b>Volume</b> de la sortie en cours. Cliquez sur le haut-parleur pour couper le son.</li>
+        <li><b>Volume</b> de la sortie en cours. Cliquez sur le haut-parleur pour couper le son. Quand le son est coupé, le curseur est à 0 et <b>Son coupé</b> s’affiche à côté, comme dans le centre de contrôle. Cliquez à nouveau sur le haut-parleur pour revenir au même niveau.</li>
         <li><b>Sortie</b> : l’appareil qui diffuse le son du Mac.</li>
         <li><b>Entrée</b> : le micro utilisé par le Mac.</li>
         <li><b>Apps</b> : les apps qui émettent du son.</li>
@@ -79,7 +80,7 @@
       </ul>
       <p>Sur un petit écran, les listes défilent. Le volume, la roue dentée et Quitter restent toujours visibles.</p>
       <h3>Ouvrir et fermer les sections</h3>
-      <p>Cliquez sur le titre d’une section pour l’ouvrir ou la fermer. OpenAux retient l’état de chacune. Quand Sortie ou Entrée est fermée, l’appareil utilisé reste affiché à côté du titre. Quand Apps est fermée, vous y voyez les icônes des apps de la liste.</p>
+      <p>Cliquez sur le titre d’une section pour l’ouvrir ou la fermer. OpenAux retient l’état de chacune. Quand Sortie ou Entrée est fermée, l’appareil utilisé reste affiché à côté du titre, avec un avertissement si le son sature (section 9). Quand Apps est fermée, vous y voyez les icônes des apps de la liste.</p>
       <img class="shot small" src="img/fr/menu-collapsed.jpg" alt="">
       <div class="caption">Toutes les sections fermées</div>
       <h3>Gestes rapides</h3>
@@ -166,9 +167,21 @@
   <h3>Tout regrouper</h3>
   <p>Quand des apps utilisent des appareils différents, le bouton <span class="pill">Tout regrouper</span> apparaît à côté du titre Apps. Cliquez dessus pour envoyer toutes les apps vers la sortie principale. Les appareils choisis pour des apps qui ne sont pas ouvertes sont aussi effacés.</p>
   <div class="pics"><img class="pic w300" src="img/fr/sync.jpg" alt=""></div>
+  <h3>Ce que cela fait au son</h3>
+  <p>OpenAux ne touche pas au son d’une app tant qu’elle est sur <b>Définie par l’app</b>, à 100 % et non coupée, et que Mono, le crossfeed et EQ sont désactivés pour son appareil. Sinon, son audio passe par OpenAux :</p>
+  <ul>
+    <li><b>Retard (latence)</b> : il arrive environ 22 ms plus tard avec la taille de tampon Standard, en plus de la latence de l’appareil.</li>
+    <li><b>Canaux</b> : il joue en stéréo, sur les sorties 1 et 2 de l’appareil.</li>
+    <li><b>Niveau</b> : le curseur ne fait que monter ou baisser le son. 50 % correspond à −6 dB, 25 % à −12 dB et 200 % à +6 dB.</li>
+    <li><b>Rééchantillonnage</b> : si l’appareil de l’app et celui que vous écoutez ont des horloges ou des fréquences d’échantillonnage différentes, le son est rééchantillonné pour les garder synchronisés. D’après nos calculs, le niveau est constant jusqu’à 18 kHz.</li>
+    <li><b>De retour à 100 %</b> : le son continue de passer jusqu’à ce que l’app s’arrête, pour éviter une coupure. Pour y mettre fin tout de suite, cliquez sur le bouton de sortie et choisissez <b>Définie par l’app</b>.</li>
+  </ul>
+  <h3>Apps exclues</h3>
+  <p>Dans Réglages › Avancé, <b>Apps exclues</b> liste les apps qui évitent toujours OpenAux. La liste est vide au départ. Ajoutez une app quand le retard compte, comme pour un jeu, un appel vidéo, un instrument logiciel ou un montage vidéo, ou quand vous ne voulez jamais votre EQ sur elle. OpenAux ne peut alors plus changer son volume, couper son son, choisir sa sortie, ni appliquer Mono, le crossfeed ou EQ. Une app dont vous n’avez rien changé n’en a en général pas besoin : elle évite déjà OpenAux, sauf si Mono, le crossfeed ou EQ est activé pour son appareil.</p>
+  <p>Dans le menu, une app exclue est estompée et indique <b>Exclue</b>. Cliquez dessus pour changer cela dans Réglages. Si vous mixez aussi dans une STAN, ne l’excluez pas : utilisez plutôt <b>Bypass STAN</b> (section 7). Si votre app d’enregistrement n’est pas reconnue comme STAN, ajoutez-la à la liste et choisissez <b>Avec Bypass STAN</b> : le bouton agit alors aussi sur elle.</p>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s7"><span class="num">7</span>Travailler avec une STAN (DAW)</h2>
   <p class="lede">Une STAN (app de musique et d’enregistrement, ou DAW) peut s’arrêter ou planter quand son appareil audio se déconnecte, ce qui rend les casques sans fil risqués. OpenAux contourne ce problème.</p>
   <ol>
@@ -179,17 +192,30 @@
   <div class="pics"><div><img class="pic w300" src="img/fr/daw.jpg" alt=""><div class="caption">Une STAN envoyée vers un casque</div></div></div>
   <p>Si votre STAN est réglée sur un appareil qui peut se déconnecter, OpenAux affiche un rappel en dessous.</p>
   <div class="tip"><b>Astuce.</b> Choisissez <b>Suivre la sortie principale</b> pour votre STAN : elle suivra l’appareil choisi sous Sortie.</div>
+  <h3>Enregistrer sans retard ajouté : Bypass STAN</h3>
+  <p>Le son qui passe par OpenAux arrive un peu plus tard, en plus du retard de votre STAN et de votre interface. Pour une simple écoute, cela n’a pas d’importance. Mais si vous vous entendez à travers la STAN en jouant ou en chantant, c’est assez pour perturber votre jeu, et la STAN ne peut pas le corriger. <b>Bypass STAN</b> sort complètement le son de la STAN d’OpenAux, qui n’ajoute alors aucun retard. Vos autres apps gardent leur volume, leur EQ et leur sortie.</p>
+  <ul>
+    <li><b>Activez-le quand</b> vous enregistrez en vous écoutant à travers la STAN, jouez d’un instrument logiciel ou montez du son sur une vidéo.</li>
+    <li><b>Laissez-le désactivé quand</b> vous mixez ou réécoutez avec la sortie, l’EQ, le crossfeed ou Mono choisis dans OpenAux.</li>
+    <li><b>Vous n’en avez pas besoin quand</b> vous vous entendez directement depuis votre interface, ou quand la STAN est sur <b>Définie par l’app</b> à 100 %, avec Mono, le crossfeed et EQ désactivés. Elle évite déjà OpenAux.</li>
+  </ul>
+  <ol>
+    <li>Dans Réglages › Avancé, activez <b>Bypass STAN</b>. Cela ajoute seulement le bouton au menu.</li>
+    <li>Dans les réglages audio de votre STAN, choisissez l’appareil sur lequel vous écouterez en enregistrant.</li>
+    <li>Entre deux prises, cliquez sur <b>Bypass STAN</b> en bas du menu. Le bouton devient bleu, et <b>En bypass</b> apparaît à côté de votre STAN, avec l’appareil sur lequel elle joue maintenant.</li>
+    <li>Cliquez de nouveau pour mixer. La sortie, le volume et les effets de votre STAN dans OpenAux reviennent. Il se désactive aussi quand vous quittez la STAN.</li>
+  </ol>
+  <div class="pics"><div><img class="pic w300" src="img/fr/bypass.jpg" alt=""><div class="caption">La STAN évite OpenAux</div></div><div><img class="pic w300" src="img/fr/bypass-asks.jpg" alt=""><div class="caption">OpenAux demande avant le passage aux haut-parleurs</div></div></div>
+  <div class="tip warn"><b>Vérifiez d’abord le volume.</b> La STAN joue sur l’appareil choisi dans ses propres réglages. Son volume et sa mise en sourdine dans OpenAux ne s’appliquent pas : elle peut donc jouer plus fort. Avec un micro actif, des haut-parleurs peuvent provoquer un larsen. Si la STAN devait passer du casque aux haut-parleurs, OpenAux demande d’abord. Le changement peut causer un clic ou une coupure d’environ 0,1 seconde au plus : ne le faites pas pendant une prise.</div>
 </section>
 
 <section>
   <h2 id="s8"><span class="num">8</span>Réglages et priorité des appareils</h2>
-  <p class="lede">Cliquez sur la roue dentée en bas du menu pour ouvrir les Réglages. Cette section présente <b>Général</b> et <b>Appareils</b>.</p>
+  <p class="lede">Cliquez sur la roue dentée en bas du menu pour ouvrir les Réglages. Cette section présente <b>Général</b>, <b>Appareils</b> et <b>Avancé</b>. <b>Effets</b> se trouve dans la section 9.</p>
   <div class="row keep">
     <div class="text">
       <h3>Ouvrir avec la session</h3>
       <p>Ouvre OpenAux quand vous ouvrez votre session sur le Mac. Pour cela, laissez OpenAux dans le dossier Applications.</p>
-      <h3>Masquer les appareils virtuels</h3>
-      <p>Masque les appareils logiciels, comme BlackHole et Teams Audio.</p>
       <h3>Réinitialiser l’audio et Réglages Son du Mac</h3>
       <p>Voir la section 10.</p>
     </div>
@@ -199,10 +225,27 @@
     <div class="text">
       <h3>Autoriser l’amplification du volume</h3>
       <p>Permet aux curseurs de la section Apps d’aller jusqu’à 200 %, avec 100 % au milieu. Ils deviennent orange au-delà de 100 %. Un petit repère indique 100 %, et le curseur s’y enclenche. Cliquez sur le repère ou double-cliquez sur le curseur pour revenir à 100 %.</p>
-      <p>Si le son amplifié devient trop fort, OpenAux baisse les passages les plus forts pour éviter la distorsion. Cette option est désactivée au départ pour éviter d’amplifier une app par accident. Si vous la désactivez, les apps amplifiées reviennent à 100 %.</p>
+      <p>200 % correspond à +6 dB : les crêtes pourraient donc dépasser le niveau maximal et être écrêtées. Un limiteur sert uniquement à l’éviter. Il baisse l’app aux moments où une crête dépasserait −0,3 dBFS. Le look-ahead est de 1,5 ms, le release d’environ 0,1 seconde, et la gauche et la droite baissent ensemble. À 100 % ou moins, il ne limite jamais.</p>
+      <p>Vous voyez quand cela arrive : l’icône de la barre des menus devient orange, <b>Limitation</b> apparaît à côté d’Apps et un point orange s’affiche sur l’icône de l’app. Placez le pointeur dessus pour voir de combien de dB. Pour l’éviter, baissez un peu l’app.</p>
+      <p>Cette option est désactivée au départ pour éviter d’amplifier une app par accident. Si vous la désactivez, les apps amplifiées reviennent à 100 %.</p>
     </div>
     <img class="pic w300" src="img/fr/boost.jpg" alt="">
   </div>
+  <div class="row keep">
+    <div class="text">
+      <h3>Indicateur de niveau</h3>
+      <p>Affiche le niveau du son sous le curseur de volume.</p>
+    </div>
+    <img class="pic w300" src="img/fr/meter.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Niveau.</b> Le niveau du son de votre Mac avant le volume : il ne bouge donc pas avec le curseur de volume. Le volume des apps, Mono, le crossfeed, l’EQ et Headroom sont pris en compte. 0 dB est le maximum numérique.</li>
+    <li><b>Barres et repères.</b> La gauche est en haut, la droite en dessous. Les deux passent au jaune au-dessus de −2 dB et au rouge au-dessus de 0 dB. Les fins repères gardent la crête la plus haute pendant 2 secondes, et le nombre est la plus haute des deux. La ligne discrète correspond à 0 dB.</li>
+    <li><b>Le rouge indique une saturation.</b> Au-dessus de 0 dB, le son peut être déformé, et baisser le volume ne corrige pas forcément cela. Plusieurs apps fortes à la fois, l’EQ ou le crossfeed peuvent en être la cause.</li>
+    <li><b>L’icône de la barre des menus est moins stricte.</b> Elle ne devient rouge que si le crossfeed ou l’EQ dépasse le niveau maximal de 0,5 dB ou plus. Les dépassements plus faibles sont fréquents dans la musique forte et très brefs : l’icône serait presque toujours rouge. Ils n’apparaissent que dans le menu, sous la sortie utilisée. L’indicateur peut donc être rouge alors que l’icône ne l’est pas.</li>
+    <li><b>Ce qu’il mesure.</b> Tout ce qui est lu sur la sortie du Mac, en crêtes d’échantillon, pas en crêtes vraies. Entre les échantillons, le signal réel peut être légèrement plus haut.</li>
+    <li><b>Il ne modifie pas le son.</b> Il écoute une copie, uniquement quand le menu est ouvert, et n’ajoute aucun délai. Rien n’est enregistré.</li>
+  </ul>
   <div class="row keep">
     <div class="text">
       <h3>Garder mes appareils</h3>
@@ -211,7 +254,7 @@
         <li>Un appareil que vous choisissez passe en haut de la liste. Les haut-parleurs intégrés du Mac restent sous vos autres appareils, pour qu’un casque puisse prendre le relais.</li>
         <li>Quand un appareil mieux classé se connecte, OpenAux l’utilise.</li>
         <li>Quand l’appareil utilisé se déconnecte, OpenAux passe au suivant qui est connecté.</li>
-        <li>Si macOS change de lui-même la sortie ou le micro, OpenAux rétablit votre choix.</li>
+        <li>Si macOS change de lui-même la sortie ou le micro, OpenAux rétablit votre choix. Après deux tentatives en une minute, il accepte le choix de macOS.</li>
       </ul>
     </div>
     <img class="pic win" src="img/fr/settings-devices.jpg" alt="">
@@ -220,6 +263,15 @@
   <h3>Garder dans la liste une fois déconnecté</h3>
   <p>Affiche un interrupteur pour chaque casque, paire d’écouteurs ou enceinte Bluetooth jumelé avec votre Mac. Ceux que vous activez restent dans la liste même déconnectés, prêts à être connectés en un clic (voir la section 4). Vous pouvez aussi activer ou désactiver cette option par un clic droit sur un appareil connecté.</p>
   <p>Vous n’avez plus un appareil ? Supprimez-le dans <b>Réglages Système › Bluetooth</b> et il disparaît aussi d’OpenAux. Si vous le jumelez à nouveau, votre choix est rétabli.</p>
+  <h3>Masquer les appareils virtuels</h3>
+  <p>Masque les appareils logiciels, comme BlackHole et Teams Audio.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Avancé</h3>
+      <p>Pour l’enregistrement et pour un Mac très sollicité : <b>Bypass STAN</b> (section 7), <b>Apps exclues</b> (section 6) et <b>Taille du tampon</b> (section 11). Les boutons <b>?</b> des Réglages expliquent exactement ce que chaque réglage fait au son.</p>
+    </div>
+    <img class="pic win" src="img/fr/settings-advanced.jpg" alt="">
+  </div>
   <h3>Bon à savoir</h3>
   <ul>
     <li><b>Volume</b> : chaque sortie retrouve le dernier volume que vous avez utilisé avec elle.</li>
@@ -228,27 +280,27 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Avancé : mono, crossfeed et égaliseur pour casque</h2>
+  <h2 id="s9"><span class="num">9</span>Effets : mono, crossfeed et égaliseur pour casque</h2>
   <p class="lede">Trois fonctions en plus pour vérifier un mixage et travailler au casque. Elles sont désactivées tant que vous ne les ajoutez pas : la plupart des gens ne les voient jamais.</p>
   <div class="row keep">
     <div class="text">
       <h3>Les ajouter au menu</h3>
-      <p>Cliquez sur la roue dentée, choisissez <b>Avancé</b> et activez <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> ou tous. Cela les ajoute seulement au menu. Le son change quand vous les activez à cet endroit.</p>
-      <p>Mono se trouve en bas du menu. Crossfeed et EQ se trouvent sous la sortie utilisée : cliquez sur la petite flèche à gauche de son icône pour les ouvrir. Sous le nom de l’appareil, des mots indiquent ce qui est activé, et deux petits repères le montrent quand Sortie est fermée.</p>
+      <p>Cliquez sur la roue dentée, choisissez <b>Effets</b> et activez <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> ou tous. Cela les ajoute seulement au menu. Le son change quand vous les activez à cet endroit.</p>
+      <p>Mono se trouve en bas du menu. Crossfeed et EQ se trouvent sous la sortie utilisée : cliquez sur la petite flèche à gauche de son icône pour les ouvrir. Sous le nom de l’appareil, des mots indiquent ce qui est activé, et deux petits repères le montrent quand Sortie est fermée. Quand vous activez le crossfeed ou EQ dans les Réglages, cette flèche est déjà ouverte la prochaine fois que vous ouvrez le menu.</p>
       <p>EQ apparaît dès que l’appareil utilisé a au moins un égaliseur enregistré. Crossfeed est masqué pour les haut-parleurs du Mac, les écrans et AirPlay.</p>
       <img class="pic w300" src="img/fr/buttons.jpg" alt="">
       <div class="caption">Crossfeed et EQ sont activés</div>
       <h3>Ce qu’ils font</h3>
       <ul>
-        <li><b>Mono</b> lit ensemble les canaux gauche et droit, à l’identique des deux côtés. Utilisez-le pour entendre un mixage comme sur un seul haut-parleur.</li>
+        <li><b>Mono</b> additionne la gauche et la droite et joue la somme des deux côtés, baissée de 6 dB pour qu’un son au centre garde son niveau. Un son d’un seul côté ou très large baisse. Utilisez-le pour entendre un mixage comme sur un seul haut-parleur et repérer les sons qui s’annulent.</li>
         <li><b>Crossfeed</b> envoie une partie de chaque côté vers l’autre oreille, comme le font des enceintes.</li>
         <li><b>EQ</b> applique une correction enregistrée, par exemple pour que votre casque ait un son plus neutre.</li>
       </ul>
     </div>
-    <img class="pic win" src="img/fr/settings-advanced.jpg" alt="">
+    <img class="pic win" src="img/fr/settings-effects.jpg" alt="">
   </div>
   <h3>Chaque appareil a les siens</h3>
-  <p>Ils agissent sur l’appareil utilisé, et OpenAux retient le réglage de chacun. Un égaliseur pour votre casque n’est jamais appliqué à vos haut-parleurs. Tout ce qui est lu sur l’appareil y passe, y compris votre STAN.</p>
+  <p>Ils agissent sur l’appareil utilisé, et OpenAux retient le réglage de chacun. Un égaliseur pour votre casque n’est jamais appliqué à vos haut-parleurs. Tout ce qui est lu sur l’appareil y passe, y compris votre STAN. Ils agissent sur les sorties 1 et 2 de l’appareil.</p>
   <div class="row keep">
     <div class="text">
       <h3>Crossfeed</h3>
@@ -256,22 +308,22 @@
     </div>
     <img class="pic scaled" src="img/fr/crossfeed.jpg" alt="">
   </div>
-  <p>Cliquez sur la flèche à côté de la sortie utilisée. À côté de <b>Crossfeed</b>, cliquez sur l’intensité pour l’activer ou le désactiver, et sur la flèche voisine pour en choisir une autre.</p>
+  <p>Si Crossfeed n’apparaît pas sous la sortie utilisée, cliquez sur la flèche qui s’y trouve. À côté de <b>Crossfeed</b>, cliquez sur l’intensité pour l’activer ou le désactiver, et sur la flèche voisine pour en choisir une autre.</p>
   <ul>
     <li><b>Léger</b> (650 Hz, 9,5 dB) est proche du crossfeed de Jan Meier.</li>
     <li><b>Moyen</b> (700 Hz, 6 dB) est proche de celui de Chu Moy.</li>
     <li><b>Fort</b> (700 Hz, 4,5 dB) est proche d’enceintes placées à 30° de chaque côté, à 3 mètres.</li>
   </ul>
-  <p>Tous trois utilisent la méthode de Bauer, appelée bs2b. Le premier nombre est la fréquence de coupure : au-dessus, le son passe de moins en moins. Le second indique de combien le son croisé est plus faible que le son direct dans les graves ; un nombre plus petit est donc plus fort. Le son au centre perd 1 à 2 dB d’aigus.</p>
-  <p>Pour créer le vôtre, choisissez <b>Ajouter le vôtre…</b> dans la même liste ou dans Réglages › Avancé. Réglez la fréquence de coupure et le niveau : vous entendez le changement en faisant glisser. Vos propres crossfeeds sont disponibles pour tous les appareils.</p>
+  <p>Tous trois utilisent la méthode de Bauer, appelée bs2b. Le premier nombre est la fréquence de coupure : au-dessus, le son passe de moins en moins. Le second indique de combien le son croisé est plus faible que le son direct dans les graves ; un nombre plus petit est donc plus fort. Le son au centre perd 1 à 2 dB d’aigus. Un son continu n’est jamais plus fort, mais les crêtes peuvent l’être : jusqu’à 2,7 dB avec Fort, dans le pire des cas.</p>
+  <p>Pour créer le vôtre, choisissez <b>Ajouter le vôtre…</b> dans la même liste ou dans Réglages › Effets. Réglez la fréquence de coupure et le niveau : vous entendez le changement en faisant glisser. Vos propres crossfeeds sont disponibles pour tous les appareils.</p>
   <p>Tant que Mono est activé, le crossfeed est en pause, car les deux côtés sont identiques. Si votre DAC ou ampli casque a son propre crossfeed, n’en utilisez qu’un, et désactivez l’audio spatial dans le centre de contrôle.</p>
   <h3>Ajouter un égaliseur</h3>
   <p>OpenAux peut utiliser des fichiers <b>ParametricEQ.txt</b> de toute provenance. Nous recommandons <a href="https://autoeq.app">autoeq.app</a>, une excellente ressource gratuite. Pour en obtenir un sur autoeq.app :</p>
   <ol>
     <li>Sur <a href="https://autoeq.app">autoeq.app</a>, choisissez votre casque en haut de la page.</li>
     <li>Sous <b>Select equalizer app</b>, choisissez <b>EqualizerAPO ParametricEq</b>. Pour <b>Sample rate</b>, nous recommandons de commencer par 48000. Si vous travaillez à une fréquence plus élevée, comme 96 kHz, saisissez-la à la place (96000). Appuyez sur Retour. Cliquez ensuite sur la flèche de téléchargement sous le tableau.</li>
-    <li>Dans Réglages › Avancé, cliquez sur <b>Importer…</b> à côté de votre casque et choisissez le fichier. Vous pouvez en choisir plusieurs à la fois.</li>
-    <li>Dans le menu, cliquez sur la flèche à côté de ce casque et choisissez-le à côté de <b>EQ</b>.</li>
+    <li>Dans Réglages › Effets, cliquez sur <b>Importer…</b> à côté de votre casque et choisissez le fichier. Vous pouvez en choisir plusieurs à la fois.</li>
+    <li>Dans le menu, sous ce casque, choisissez-le à côté de <b>EQ</b>.</li>
   </ol>
   <p>OpenAux garde sa propre copie : vous pouvez ensuite supprimer le fichier. Si vous aimez autoeq.app, soutenez-le avec une étoile sur <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. C’est un projet distinct, qui ne fait pas partie d’OpenAux.</p>
   <div class="row keep">
@@ -290,17 +342,38 @@ Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
 Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   </div>
   <ul>
-    <li><b>Preamp</b> baisse l’ensemble pour laisser de la place aux augmentations. Indiquez votre plus forte augmentation précédée d’un signe moins. Si cela ne suffit pas, OpenAux baisse davantage pour éviter toute distorsion.</li>
+    <li><b>Preamp</b> baisse l’ensemble pour laisser de la place aux augmentations. Indiquez votre plus forte augmentation précédée d’un signe moins. Si cela ne suffit pas, OpenAux baisse davantage pour qu’aucune fréquence ne soit plus forte qu’avant.</li>
     <li><b>LSC</b> modifie les graves sous une fréquence, <b>HSC</b> les aigus au-dessus et <b>PK</b> la zone autour.</li>
     <li><b>Fc</b> est la fréquence, <b>Gain</b> l’augmentation ou la baisse du volume, et <b>Q</b> l’étroitesse du changement. Plus Q est élevé, plus la zone est étroite.</li>
   </ul>
   <p>Ajoutez jusqu’à 64 filtres, un par ligne. Si OpenAux ne peut pas lire une ligne, il vous indique laquelle.</p>
   <h3>Renommer et supprimer</h3>
-  <p>Dans Réglages › Avancé, cliquez sur le bouton rond à trois points à côté d’un égaliseur, puis sur <b>Renommer…</b> ou <b>Supprimer</b>. Si vous supprimez celui qui est utilisé, EQ se désactive pour cet appareil.</p>
+  <p>Dans Réglages › Effets, cliquez sur le bouton rond à trois points à côté d’un égaliseur, puis sur <b>Renommer…</b> ou <b>Supprimer</b>. Si vous supprimez celui qui est utilisé, EQ se désactive pour cet appareil.</p>
+  <h3>Headroom pour crossfeed et EQ</h3>
+  <p>Le crossfeed et l’EQ peuvent pousser les crêtes au-delà du niveau maximal, où elles peuvent être écrêtées. Même un EQ qui ne fait qu’atténuer peut le faire, car les filtres décalent aussi la phase. <b>Headroom pour crossfeed et EQ</b>, dans Réglages › Effets, l’évite. Il est désactivé au départ, pour que votre son garde son niveau normal tant que vous n’en décidez pas autrement. Si vous l’activez, le son est 3 dB plus bas tant que le crossfeed ou l’EQ est activé. Si votre EQ peut en demander plus, OpenAux calcule combien et utilise cette valeur. Seul le niveau change : pas de limiteur ni de retard supplémentaire.</p>
+  <p><b>Il aide aussi avec</b> les crêtes entre les échantillons, que l’indicateur de niveau ne montre pas. Le niveau plus bas leur laisse aussi un peu de marge.</p>
+  <p>Quand vous désactivez le crossfeed et l’EQ, le niveau normal revient aussitôt. Sans eux, le son est donc plus fort, ce qui peut le faire paraître meilleur. Égalisez le volume avant de comparer.</p>
+  <p>Tant que Headroom est désactivé, rien n’empêche cette saturation, mais le menu vous signale chaque dépassement, même infime. Une ligne orange sous la sortie utilisée indique de combien le niveau maximal a été dépassé, avec un bouton <b>Activer Headroom</b>. Quand Sortie est fermée, un signe orange apparaît à côté de son titre. <b>Fermer</b> masque la ligne pour cette sortie jusqu’au redémarrage d’OpenAux. À partir de 0,5 dB, l’icône de la barre des menus devient aussi rouge et <b>Saturation</b> apparaît à côté de Sortie. Les dépassements déjà présents dans la musique ne comptent pas.</p>
+  <div class="pics"><div><img class="pic w300" src="img/fr/suggest.jpg" alt=""><div class="caption">Le crossfeed a dépassé le niveau maximal sans Headroom</div></div></div>
   <h3>Les désactiver</h3>
-  <p>Cliquez de nouveau sur <b>Mono</b>, ou sur le nom à côté de <b>Crossfeed</b> ou <b>EQ</b>. Pour les retirer du menu, désactivez-les dans Réglages › Avancé. Leur effet s’arrête alors aussi, et vos égaliseurs et crossfeeds enregistrés sont conservés.</p>
+  <p>Cliquez de nouveau sur <b>Mono</b>, ou sur le nom à côté de <b>Crossfeed</b> ou <b>EQ</b>. Pour les retirer du menu, désactivez-les dans Réglages › Effets. Leur effet s’arrête alors aussi, et vos égaliseurs et crossfeeds enregistrés sont conservés.</p>
   <div class="tip"><b>Vos enregistrements ne changent pas.</b> Mono, le crossfeed et EQ ne modifient que ce que vous entendez. Les fichiers que vous exportez depuis votre STAN restent identiques.</div>
-  <div class="tip warn"><b>Bon à savoir.</b> Quand Mono, le crossfeed ou EQ est activé, le son arrive un peu plus tard, d’environ deux centièmes de seconde. Vous ne le remarquerez pas en écoutant ou en mixant. Désactivez-les quand vous jouez ou chantez avec votre STAN pendant un enregistrement.</div>
+  <div class="tip warn"><b>Bon à savoir.</b> Quand Mono, le crossfeed ou EQ est activé, le son arrive un peu plus tard (section 6). Vous ne le remarquerez pas en écoutant ou en mixant. Une fois désactivés, le retard prend fin dès que le son s’arrête quelques secondes. Avant de jouer ou chanter avec votre STAN, suivez les étapes de la section 7.</div>
+  <h3>L’ordre des opérations</h3>
+  <ol>
+    <li>macOS transmet le son à OpenAux et coupe l’original, pour que vous ne l’entendiez pas deux fois.</li>
+    <li>OpenAux rééchantillonne le son, si les appareils le demandent.</li>
+    <li>Mono ou crossfeed, puis EQ, puis headroom s’il est activé.</li>
+    <li>Le volume de l’app, puis son limiteur si vous l’avez amplifiée.</li>
+    <li>macOS additionne toutes les apps et les joue au volume de l’appareil.</li>
+  </ol>
+  <h3>La saturation qu’OpenAux n’évite pas</h3>
+  <ul>
+    <li><b>Plusieurs apps fortes à la fois.</b> macOS les additionne, avec ou sans OpenAux.</li>
+    <li><b>Le rééchantillonnage.</b> Il peut monter les crêtes de 1 à 2 dB sur un mixage fort.</li>
+    <li><b>Les crêtes entre les échantillons.</b> Le limiteur et l’indicateur de niveau mesurent les échantillons, pas les crêtes vraies (true peak).</li>
+  </ul>
+  <p>Pour laisser de la place vous-même, baissez le curseur de l’app. 80 % correspond à environ −2 dB.</p>
 </section>
 
 <section>
@@ -308,7 +381,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <div class="row">
     <div class="text">
       <ul>
-        <li><b>Réinitialiser l’audio</b>, dans Général, redémarre le système audio de macOS quand le son est bloqué. macOS demande votre mot de passe.</li>
+        <li><b>Réinitialiser l’audio</b>, dans Général, redémarre le système audio de macOS quand le son est bloqué. macOS demande votre mot de passe. Le son s’arrête quelques secondes dans toutes les apps : arrêtez d’abord tout enregistrement et sauvegardez votre travail.</li>
         <li><b>Réglages Son du Mac</b>, dans Général, ouvre Son dans Réglages Système.</li>
         <li><b>Mises à jour</b>, dans À propos, recherche une version plus récente quand vous cliquez sur <b>Vérifier</b>. OpenAux vérifie aussi une fois par jour. S’il y en a une, un point bleu apparaît sur la roue dentée. Cliquez ici sur <b>Installer</b> : OpenAux se met à jour et se rouvre. Rien n’est jamais installé sans ce clic. <b>Nouveautés</b> montre les changements, ici et, après une mise à jour, depuis une ligne du menu.</li>
         <li><b>Guide de l’utilisateur</b>, dans À propos, ouvre ce guide.</li>
@@ -330,8 +403,13 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Certains appareils, dont de nombreux moniteurs, ne laissent pas le Mac régler leur volume. Utilisez les commandes de l’appareil ou les curseurs de la section Apps.</p>
   <h3>Le volume ou la sortie d’une app ne change pas, ou Mono, le crossfeed et EQ ne s’activent pas</h3>
   <p>Ouvrez <b>Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et des sons du système</b> et vérifiez qu’OpenAux est autorisée.</p>
+  <h3>L’icône de la barre des menus est orange ou rouge</h3>
+  <p><b>Orange</b> : une app est tellement amplifiée que ses crêtes doivent être limitées. Baissez-la un peu sous Apps. <b>Rouge</b> : le crossfeed ou l’EQ pousse les crêtes d’au moins 0,5 dB au-delà du niveau maximal. Activez <b>Headroom pour crossfeed et EQ</b> dans Réglages › Effets. Les deux s’éteignent 2 secondes après la dernière crête. Quand le son du Mac est coupé, l’icône garde sa couleur normale. Les dépassements plus faibles n’apparaissent que dans le menu (section 9).</p>
+  <h3>Vous entendez des clics ou de courtes coupures</h3>
+  <p>Si cela arrive dans un son qui passe par OpenAux et cesse quand vous réglez l’app sur <b>Définie par l’app</b>, votre Mac est peut-être trop occupé pour remplir les tampons à temps. Dans Réglages › Avancé, réglez <b>Taille du tampon</b> sur <b>Grand</b>, ou sur <b>Maximal</b> si cela ne suffit pas. Des tampons plus grands ajoutent plus de retard, en plus de celui de l’appareil : environ 22 ms avec Standard (256 échantillons), 42 ms avec Grand (512) et 82 ms avec Maximal (1024), mesurés à 48 kHz. Le niveau et le timbre ne changent pas. Cela ne corrige pas les clics qui naissent dans la STAN elle-même. Si votre STAN affiche une alerte de processeur ou de tampon, augmentez plutôt le tampon dans la STAN.</p>
+  <p>Les tailles valent pour 44,1 et 48 kHz. Les fréquences plus élevées utilisent plus d’échantillons, par exemple le double à 96 kHz : la durée reste donc à peu près la même. Certains appareils n’acceptent pas toutes les tailles. OpenAux garde aussi 192, 384 ou 768 échantillons en réserve. Après une coupure, il ajoute 2 ms, jusqu’à 20 ms au total.</p>
   <h3>EQ n’apparaît pas dans le menu</h3>
-  <p>Dans Réglages › Avancé, vérifiez que <b>EQ</b> est activé et que l’appareil utilisé a au moins un égaliseur enregistré.</p>
+  <p>Dans Réglages › Effets, vérifiez que <b>EQ</b> est activé et que l’appareil utilisé a au moins un égaliseur enregistré.</p>
   <h3>Le casque sonne comme un appel téléphonique</h3>
   <p>Désactivez <b>Garder le micro de … activé</b> ou choisissez un micro qui n’est pas celui du casque.</p>
   <h3>Un appareil Bluetooth ne se connecte pas</h3>
@@ -342,7 +420,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Ouvrez l’app Terminal, tapez <code>sudo killall coreaudiod</code>, appuyez sur Retour et saisissez votre mot de passe. L’effet est le même que « Réinitialiser l’audio ».</p>
 </section>
 
-<section>
+<section class="cont">
   <h2 id="s12"><span class="num">12</span>Confidentialité, désinstallation et licence</h2>
   <h3>Confidentialité</h3>
   <p>OpenAux n’a ni compte, ni publicité, ni suivi. Elle ne se connecte d’elle-même à Internet que pour rechercher des mises à jour sur GitHub. Votre audio reste sur votre Mac et n’est jamais conservé. Elle n’utilise le Bluetooth que pour connecter les appareils que vous choisissez de garder dans la liste.</p>

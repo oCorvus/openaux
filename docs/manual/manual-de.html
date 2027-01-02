@@ -25,7 +25,7 @@
     <li><span>6</span><a href="#s6">Apps: Lautstärke, Stummschalten und Ausgabe</a></li>
     <li><span>7</span><a href="#s7">Mit einer DAW arbeiten</a></li>
     <li><span>8</span><a href="#s8">Einstellungen und Gerätepriorität</a></li>
-    <li><span>9</span><a href="#s9">Erweitert: Mono, Crossfeed und Kopfhörer-EQ</a></li>
+    <li><span>9</span><a href="#s9">Effekte: Mono, Crossfeed und Kopfhörer-EQ</a></li>
     <li><span>10</span><a href="#s10">Werkzeuge und Updates</a></li>
     <li><span>11</span><a href="#s11">Fehlerbehebung</a></li>
     <li><span>12</span><a href="#s12">Datenschutz, Deinstallation und Lizenz</a></li>
@@ -42,6 +42,7 @@
     <li>Die Lautstärke jeder App einstellen (bis 200 %), sie stummschalten oder an ein anderes Gerät senden.</li>
     <li>Deine DAW (Musik- und Aufnahme-App) auf jedem Gerät hören, sogar auf AirPods, und während der Arbeit wechseln.</li>
     <li>Jedes Gerät in Mono hören, Kopfhörer mit Crossfeed mehr wie Lautsprecher klingen lassen oder sie mit einem gespeicherten EQ korrigieren.</li>
+    <li>Sehen, wie laut dein Ton ist, und erfahren, wenn Crossfeed oder EQ ihn übersteuert.</li>
     <li>Die meisten „Kein Ton“-Probleme ohne Neustart des Mac beheben.</li>
   </ul>
   <p class="ai-note">Dieses Handbuch und die Texte der App wurden mit KI übersetzt und können Fehler enthalten. Im Zweifel gilt die englische Version.</p>
@@ -54,7 +55,7 @@
     <li>Lade <b>OpenAux.zip</b> von der Releases-Seite des Projekts auf GitHub und doppelklicke darauf, um die Datei zu entpacken.</li>
     <li>Ziehe <b>OpenAux</b> in den Ordner <b>Programme</b> und öffne es dort.</li>
     <li>macOS blockiert OpenAux beim ersten Mal, weil es nicht über Apples kostenpflichtiges Entwicklerprogramm registriert ist. Klicke auf <b>Fertig</b>. Öffne dann <b>Systemeinstellungen › Datenschutz &amp; Sicherheit</b>, scrolle nach unten, klicke auf <b>Dennoch öffnen</b> und gib dein Passwort ein. Das ist nur einmal nötig.</li>
-    <li>Wenn du zum ersten Mal Lautstärke oder Ausgabe einer App änderst oder Mono, Crossfeed oder EQ einschaltest, fragt macOS, ob OpenAux dein Systemaudio aufnehmen darf. Klicke auf <b>Erlauben</b>. OpenAux braucht das, um den Ton einer App anzupassen oder umzuleiten. Dein Ton wird nie gespeichert oder irgendwohin gesendet.</li>
+    <li>Wenn du zum ersten Mal Lautstärke oder Ausgabe einer App änderst oder Mono, Crossfeed, EQ oder die Pegelanzeige einschaltest, fragt macOS, ob OpenAux dein Systemaudio aufnehmen darf. Klicke auf <b>Erlauben</b>. OpenAux braucht das, um den Ton einer App anzupassen oder umzuleiten. Dein Ton wird nie gespeichert oder irgendwohin gesendet.</li>
   </ol>
   <div class="tip"><b>Tipp.</b> Aktiviere <b>Bei der Anmeldung öffnen</b> in den Einstellungen von OpenAux, damit es immer bereit ist.</div>
   <div class="tip"><b>Kein Symbol zu sehen?</b> Wenn die Menüleiste voll ist, blendet macOS einige Symbole aus. Öffne OpenAux noch einmal aus dem Ordner „Programme“, dann erscheinen dieselben Regler in einem Fenster.</div>
@@ -70,7 +71,7 @@
     <div class="text">
       <p>Klicke in der Menüleiste auf das <b>Fader-Symbol</b>, um OpenAux zu öffnen. Von oben nach unten:</p>
       <ul>
-        <li><b>Lautstärke</b> der aktuellen Ausgabe. Klicke auf den Lautsprecher, um sie stummzuschalten.</li>
+        <li><b>Lautstärke</b> der aktuellen Ausgabe. Klicke auf den Lautsprecher, um sie stummzuschalten. Solange sie stumm ist, steht der Regler auf 0 und daneben <b>Stummgeschaltet</b>, wie im Kontrollzentrum. Ein weiterer Klick auf den Lautsprecher stellt die vorherige Lautstärke wieder her.</li>
         <li><b>Ausgabe</b>: wo der Ton deines Mac zu hören ist.</li>
         <li><b>Eingabe</b>: welches Mikrofon dein Mac verwendet.</li>
         <li><b>Apps</b>: die Apps, die gerade Ton abspielen.</li>
@@ -79,7 +80,7 @@
       </ul>
       <p>Auf einem kleinen Bildschirm lassen sich die Listen scrollen. Lautstärke, Zahnrad und „Beenden“ bleiben immer sichtbar.</p>
       <h3>Abschnitte auf- und zuklappen</h3>
-      <p>Klicke auf den Titel eines Abschnitts, um ihn auf- oder zuzuklappen. OpenAux merkt sich den Zustand. Sind Ausgabe oder Eingabe zugeklappt, steht das verwendete Gerät weiterhin neben dem Titel. Ist Apps zugeklappt, siehst du dort die Symbole der Apps aus der Liste.</p>
+      <p>Klicke auf den Titel eines Abschnitts, um ihn auf- oder zuzuklappen. OpenAux merkt sich den Zustand. Sind Ausgabe oder Eingabe zugeklappt, steht das verwendete Gerät weiterhin neben dem Titel, dazu eine Warnung, wenn der Ton übersteuert (Abschnitt 9). Ist Apps zugeklappt, siehst du dort die Symbole der Apps aus der Liste.</p>
       <img class="shot small" src="img/de/menu-collapsed.jpg" alt="">
       <div class="caption">Alle Bereiche geschlossen</div>
       <h3>Praktische Kniffe</h3>
@@ -166,9 +167,21 @@
   <h3>Alle angleichen</h3>
   <p>Wenn Apps über verschiedene Geräte spielen, erscheint neben dem Titel Apps die Taste <span class="pill">Alle angleichen</span>. Sie sendet alle Apps an die Hauptausgabe. Das löscht auch die Auswahl für nicht geöffnete Apps.</p>
   <div class="pics"><img class="pic w300" src="img/de/sync.jpg" alt=""></div>
+  <h3>Was das mit dem Ton macht</h3>
+  <p>OpenAux lässt den Ton einer App unberührt, solange sie auf <b>Von der App festgelegt</b> steht, bei 100 % und nicht stummgeschaltet ist und Mono, Crossfeed und EQ für ihr Gerät aus sind. Sonst läuft ihr Ton durch OpenAux:</p>
+  <ul>
+    <li><b>Verzögerung (Latenz)</b>: Er kommt mit der Puffergröße Standard etwa 22 ms später an, zusätzlich zur Latenz des Geräts.</li>
+    <li><b>Kanäle</b>: Er spielt in Stereo auf den Ausgängen 1 und 2 des Geräts.</li>
+    <li><b>Pegel</b>: Der Regler macht den Ton nur lauter oder leiser. 50 % sind −6 dB, 25 % sind −12 dB und 200 % sind +6 dB.</li>
+    <li><b>Umrechnung</b>: Laufen das Gerät der App und das, auf dem du hörst, mit unterschiedlichen Taktgebern oder Abtastraten, wird der Ton umgerechnet, damit sie zusammenbleiben. Nach unserer Berechnung bleibt der Pegel bis 18 kHz gleich.</li>
+    <li><b>Zurück bei 100 %</b>: Der Ton läuft weiter durch, bis die App nicht mehr spielt, damit keine Lücke entsteht. Um das sofort zu beenden, klicke auf die Ausgabetaste und wähle <b>Von der App festgelegt</b>.</li>
+  </ul>
+  <h3>Ausgeschlossene Apps</h3>
+  <p>Unter „Einstellungen“ › „Erweitert“ stehen bei <b>Ausgeschlossene Apps</b> Apps, die OpenAux immer umgehen. Die Liste ist anfangs leer. Füge eine App hinzu, wenn die Verzögerung stört, etwa bei einem Spiel, Videoanruf, Software-Instrument oder Videoschnitt, oder wenn dein EQ nie auf sie wirken soll. OpenAux kann sie dann nicht leiser oder stumm stellen, ihre Ausgabe nicht wählen und Mono, Crossfeed oder EQ nicht anwenden. Eine App, bei der du nichts geändert hast, braucht das meist nicht: Sie umgeht OpenAux schon, außer Mono, Crossfeed oder EQ ist für ihr Gerät an.</p>
+  <p>Im Menü ist eine ausgeschlossene App blass, und daneben steht <b>Ausgeschlossen</b>. Klicke darauf, um das in den Einstellungen zu ändern. Wenn du in einer DAW auch mischst, schließe sie nicht aus, sondern nutze <b>DAW-Bypass</b> (Abschnitt 7). Wird deine Aufnahme-App nicht als DAW erkannt, füge sie der Liste hinzu und wähle <b>Mit DAW-Bypass</b>. Die Taste wirkt dann auch für sie.</p>
 </section>
 
-<section class="cont">
+<section>
   <h2 id="s7"><span class="num">7</span>Mit einer DAW arbeiten</h2>
   <p class="lede">Eine DAW (Musik- und Aufnahme-App) kann anhalten oder abstürzen, wenn ihr Audiogerät getrennt wird. Kabellose Kopfhörer sind deshalb riskant. OpenAux umgeht das Problem.</p>
   <ol>
@@ -179,17 +192,30 @@
   <div class="pics"><div><img class="pic w300" src="img/de/daw.jpg" alt=""><div class="caption">Eine DAW, an Kopfhörer gesendet</div></div></div>
   <p>Ist in deiner DAW ein Gerät eingestellt, das getrennt werden kann, zeigt OpenAux darunter einen Hinweis.</p>
   <div class="tip"><b>Tipp.</b> Wähle für deine DAW <b>Hauptausgabe folgen</b>, dann folgt sie dem Gerät, das du unter Ausgabe auswählst.</div>
+  <h3>Aufnehmen ohne zusätzliche Verzögerung: DAW-Bypass</h3>
+  <p>Ton, der durch OpenAux läuft, kommt etwas später an, zusätzlich zur Verzögerung deiner DAW und deines Interface. Beim reinen Hören macht das nichts. Hörst du dich aber beim Spielen oder Singen über die DAW, reicht es, um dein Timing zu stören, und die DAW kann es nicht ausgleichen. <b>DAW-Bypass</b> nimmt den Ton der DAW ganz aus OpenAux heraus, sodass OpenAux ihn nicht verzögert. Deine anderen Apps behalten Lautstärke, EQ und Ausgabe.</p>
+  <ul>
+    <li><b>Einschalten, wenn</b> du aufnimmst und dich dabei über die DAW hörst, ein Software-Instrument spielst oder Ton zu einem Video schneidest.</li>
+    <li><b>Auslassen, wenn</b> du mischst oder abhörst und dabei Ausgabe, EQ, Crossfeed oder Mono aus OpenAux nutzen willst.</li>
+    <li><b>Du brauchst es nicht, wenn</b> du dich direkt über dein Interface hörst oder die DAW auf <b>Von der App festgelegt</b> bei 100 % steht und Mono, Crossfeed und EQ aus sind. Dann umgeht sie OpenAux schon.</li>
+  </ul>
+  <ol>
+    <li>Schalte unter „Einstellungen“ › „Erweitert“ <b>DAW-Bypass</b> ein. Das fügt nur die Taste zum Menü hinzu.</li>
+    <li>Wähle in den Audioeinstellungen deiner DAW das Gerät, auf dem du beim Aufnehmen hörst.</li>
+    <li>Klicke zwischen den Takes unten im Menü auf <b>DAW-Bypass</b>. Die Taste wird blau, und neben deiner DAW steht <b>Im Bypass</b> mit dem Gerät, über das sie jetzt spielt.</li>
+    <li>Klicke zum Mischen noch einmal darauf. Ausgabe, Lautstärke und Effekte deiner DAW in OpenAux kommen zurück. Es schaltet sich auch aus, wenn du die DAW beendest.</li>
+  </ol>
+  <div class="pics"><div><img class="pic w300" src="img/de/bypass.jpg" alt=""><div class="caption">Die DAW umgeht OpenAux</div></div><div><img class="pic w300" src="img/de/bypass-asks.jpg" alt=""><div class="caption">OpenAux fragt, bevor sie zu den Lautsprechern wechselt</div></div></div>
+  <div class="tip warn"><b>Prüfe zuerst die Lautstärke.</b> Die DAW spielt über das Gerät aus ihren eigenen Einstellungen. Lautstärke und Stummschaltung in OpenAux gelten nicht, sie kann also lauter werden. Bei eingeschaltetem Mikrofon können Lautsprecher eine Rückkopplung auslösen. Würde die DAW von deinen Kopfhörern zu den Lautsprechern wechseln, fragt OpenAux vorher. Beim Umschalten kann es knacken oder bis etwa 0,1 Sekunden aussetzen, also schalte nicht während eines Takes um.</div>
 </section>
 
 <section>
   <h2 id="s8"><span class="num">8</span>Einstellungen und Gerätepriorität</h2>
-  <p class="lede">Klicke unten im Menü auf das Zahnrad, um die Einstellungen zu öffnen. In diesem Abschnitt geht es um <b>Allgemein</b> und <b>Geräte</b>.</p>
+  <p class="lede">Klicke unten im Menü auf das Zahnrad, um die Einstellungen zu öffnen. In diesem Abschnitt geht es um <b>Allgemein</b>, <b>Geräte</b> und <b>Erweitert</b>. <b>Effekte</b> findest du in Abschnitt 9.</p>
   <div class="row keep">
     <div class="text">
       <h3>Bei der Anmeldung öffnen</h3>
       <p>Öffnet OpenAux, wenn du dich an deinem Mac anmeldest. Lass OpenAux dafür im Ordner „Programme“.</p>
-      <h3>Virtuelle Geräte ausblenden</h3>
-      <p>Blendet Softwaregeräte wie BlackHole und Teams Audio aus.</p>
       <h3>Audio zurücksetzen und Toneinstellungen des Mac</h3>
       <p>Siehe Abschnitt 10.</p>
     </div>
@@ -199,10 +225,27 @@
     <div class="text">
       <h3>Lautstärkeanhebung erlauben</h3>
       <p>Lässt die Regler unter Apps bis 200 % gehen, mit 100 % in der Mitte. Über 100 % werden sie orange. Eine kleine Marke zeigt 100 %, dort rastet der Regler ein. Klicke auf die Marke oder doppelklicke auf den Regler, um zu 100 % zurückzukehren.</p>
-      <p>Wird der verstärkte Ton zu laut, senkt OpenAux die lautesten Stellen ab, um Verzerrungen zu vermeiden. Anfangs ist die Option aus, damit du keine App versehentlich verstärkst. Beim Ausschalten kehren verstärkte Apps zu 100 % zurück.</p>
+      <p>200 % sind +6 dB, deshalb könnten Spitzen über Vollaussteuerung gehen und abgeschnitten werden. Ein Limiter ist nur dazu da, das zu verhindern. Er senkt die App in Momenten ab, in denen eine Spitze −0,3 dBFS überschreiten würde. Look-ahead 1,5 ms, Release etwa 0,1 Sekunden; links und rechts werden gemeinsam abgesenkt. Bei 100 % oder darunter begrenzt er nie.</p>
+      <p>Du siehst, wenn es passiert: Das Symbol in der Menüleiste wird orange, neben „Apps“ steht <b>Limiter aktiv</b>, und das App-Symbol bekommt einen orangen Punkt. Halte den Zeiger darüber, um zu sehen, um wie viele dB. Um das zu vermeiden, stelle die App etwas leiser.</p>
+      <p>Anfangs ist die Option aus, damit du keine App versehentlich verstärkst. Beim Ausschalten kehren verstärkte Apps zu 100 % zurück.</p>
     </div>
     <img class="pic w300" src="img/de/boost.jpg" alt="">
   </div>
+  <div class="row keep">
+    <div class="text">
+      <h3>Pegelanzeige</h3>
+      <p>Zeigt unter dem Lautstärkeregler, wie laut der Ton ist.</p>
+    </div>
+    <img class="pic w300" src="img/de/meter.jpg" alt="">
+  </div>
+  <ul>
+    <li><b>Pegel.</b> Wie laut der Ton deines Mac vor der Lautstärkeregelung ist. Die Anzeige bewegt sich also nicht mit dem Lautstärkeregler. App-Lautstärken, Mono, Crossfeed, EQ und Headroom sind enthalten. 0 dB ist digitale Vollaussteuerung.</li>
+    <li><b>Balken und Marken.</b> Links ist oben, rechts darunter. Beide werden über −2 dB gelb und über 0 dB rot. Die dünnen Marken halten die höchste Spitze 2 Sekunden lang, und die Zahl ist die höhere der beiden. Die feine Linie ist 0 dB.</li>
+    <li><b>Rot heißt Übersteuerung.</b> Über 0 dB kann der Ton verzerren, und leiser stellen macht das möglicherweise nicht rückgängig. Mehrere laute Apps gleichzeitig, EQ oder Crossfeed können die Ursache sein.</li>
+    <li><b>Das Symbol in der Menüleiste ist weniger streng.</b> Es wird nur rot, wenn Crossfeed oder EQ den Ton um 0,5 dB oder mehr übersteuert. Kleinere Übersteuerungen sind bei lauter Musik häufig und sehr kurz, das Symbol wäre also fast immer rot. Sie stehen nur im Menü, unter der verwendeten Ausgabe. Deshalb kann die Anzeige rot sein und das Symbol nicht.</li>
+    <li><b>Was sie misst.</b> Alles, was am Ausgang des Mac spielt, als Sample-Spitzen, nicht als True Peaks. Zwischen den Samples kann das echte Signal etwas höher sein.</li>
+    <li><b>Sie ändert den Ton nicht.</b> Sie hört eine Kopie ab, nur solange das Menü offen ist, und fügt keine Verzögerung hinzu. Nichts wird aufgenommen.</li>
+  </ul>
   <div class="row keep">
     <div class="text">
       <h3>Meine Geräte beibehalten</h3>
@@ -211,7 +254,7 @@
         <li>Wenn du ein Gerät auswählst, rückt es an den Anfang der Liste. Die integrierten Lautsprecher deines Mac bleiben unter den anderen Geräten, damit Kopfhörer übernehmen können.</li>
         <li>Wird ein Gerät verbunden, das weiter oben in der Liste steht, wechselt OpenAux dorthin.</li>
         <li>Wird das verwendete Gerät getrennt, wechselt OpenAux zum nächsten verbundenen Gerät.</li>
-        <li>Ändert macOS die Ausgabe oder das Mikrofon von selbst, macht OpenAux das rückgängig.</li>
+        <li>Ändert macOS die Ausgabe oder das Mikrofon von selbst, macht OpenAux das rückgängig. Nach zwei Versuchen innerhalb einer Minute übernimmt es die Wahl von macOS.</li>
       </ul>
     </div>
     <img class="pic win" src="img/de/settings-devices.jpg" alt="">
@@ -220,6 +263,15 @@
   <h3>In Liste behalten, wenn getrennt</h3>
   <p>Zeigt einen Schalter für jeden Bluetooth-Kopfhörer und -Lautsprecher, der mit deinem Mac gekoppelt ist. Eingeschaltete Geräte bleiben auch getrennt in der Liste und lassen sich mit einem Klick verbinden (siehe Abschnitt 4). Du kannst die Option auch per Rechtsklick auf ein verbundenes Gerät ein- oder ausschalten.</p>
   <p>Du hast ein Gerät nicht mehr? Entferne es unter <b>Systemeinstellungen › Bluetooth</b>, dann verschwindet es auch aus OpenAux. Koppelst du es erneut, gilt deine Auswahl wieder.</p>
+  <h3>Virtuelle Geräte ausblenden</h3>
+  <p>Blendet Softwaregeräte wie BlackHole und Teams Audio aus.</p>
+  <div class="row keep">
+    <div class="text">
+      <h3>Erweitert</h3>
+      <p>Für Aufnahmen und für einen ausgelasteten Mac: <b>DAW-Bypass</b> (Abschnitt 7), <b>Ausgeschlossene Apps</b> (Abschnitt 6) und <b>Puffergröße</b> (Abschnitt 11). Die Tasten mit dem <b>?</b> in den Einstellungen erklären genau, was jede Einstellung mit dem Ton macht.</p>
+    </div>
+    <img class="pic win" src="img/de/settings-advanced.jpg" alt="">
+  </div>
   <h3>Gut zu wissen</h3>
   <ul>
     <li><b>Lautstärke</b>: Jede Ausgabe kehrt zu der Lautstärke zurück, die du zuletzt damit verwendet hast.</li>
@@ -228,27 +280,27 @@
 </section>
 
 <section>
-  <h2 id="s9"><span class="num">9</span>Erweitert: Mono, Crossfeed und Kopfhörer-EQ</h2>
+  <h2 id="s9"><span class="num">9</span>Effekte: Mono, Crossfeed und Kopfhörer-EQ</h2>
   <p class="lede">Drei Extras, um einen Mix zu prüfen und mit Kopfhörern zu arbeiten. Sie sind aus, bis du sie hinzufügst. Die meisten sehen sie also nie.</p>
   <div class="row keep">
     <div class="text">
       <h3>Zum Menü hinzufügen</h3>
-      <p>Klicke auf das Zahnrad, wähle <b>Erweitert</b> und aktiviere <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> oder alle. Das fügt sie nur zum Menü hinzu. Der Ton ändert sich erst, wenn du sie dort einschaltest.</p>
-      <p>Mono ist unten im Menü. Crossfeed und EQ sind unter der verwendeten Ausgabe: Klicke auf den kleinen Pfeil links neben ihrem Symbol, um sie zu öffnen. Unter dem Namen des Geräts steht, was an ist. Ist „Ausgabe“ geschlossen, zeigen es zwei kleine Symbole.</p>
+      <p>Klicke auf das Zahnrad, wähle <b>Effekte</b> und aktiviere <b>Mono</b>, <b>Crossfeed</b>, <b>EQ</b> oder alle. Das fügt sie nur zum Menü hinzu. Der Ton ändert sich erst, wenn du sie dort einschaltest.</p>
+      <p>Mono ist unten im Menü. Crossfeed und EQ sind unter der verwendeten Ausgabe: Klicke auf den kleinen Pfeil links neben ihrem Symbol, um sie zu öffnen. Unter dem Namen des Geräts steht, was an ist. Ist „Ausgabe“ geschlossen, zeigen es zwei kleine Symbole. Wenn du Crossfeed oder EQ in den Einstellungen aktivierst, ist dieser Pfeil beim nächsten Öffnen des Menüs schon aufgeklappt.</p>
       <p>EQ erscheint, sobald das verwendete Gerät mindestens einen gespeicherten EQ hat. Crossfeed ist bei den Lautsprechern des Mac, Bildschirmen und AirPlay ausgeblendet.</p>
       <img class="pic w300" src="img/de/buttons.jpg" alt="">
       <div class="caption">Crossfeed und EQ sind an</div>
       <h3>Was sie bewirken</h3>
       <ul>
-        <li><b>Mono</b> spielt den linken und rechten Kanal zusammen ab, auf beiden Seiten gleich. So hörst du, wie ein Mix auf einem einzelnen Lautsprecher klingt.</li>
+        <li><b>Mono</b> addiert links und rechts und gibt die Summe auf beiden Seiten aus, um 6 dB abgesenkt, damit die Mitte ihren Pegel behält. Einseitiger oder breiter Ton wird leiser. So hörst du einen Mix wie auf einem einzelnen Lautsprecher und findest Ton, der sich auslöscht.</li>
         <li><b>Crossfeed</b> gibt etwas von jeder Seite auf das andere Ohr, wie es Lautsprecher tun.</li>
         <li><b>EQ</b> wendet eine gespeicherte Korrektur an, zum Beispiel eine, mit der deine Kopfhörer neutraler klingen.</li>
       </ul>
     </div>
-    <img class="pic win" src="img/de/settings-advanced.jpg" alt="">
+    <img class="pic win" src="img/de/settings-effects.jpg" alt="">
   </div>
   <h3>Jedes Gerät hat seine eigenen Einstellungen</h3>
-  <p>Sie ändern den Ton des Geräts, das du gerade verwendest, und OpenAux merkt sich die Einstellung für jedes Gerät. Ein EQ für deine Kopfhörer wird nie auf deinen Lautsprechern verwendet. Alles, was auf dem Gerät spielt, läuft hindurch, auch deine DAW.</p>
+  <p>Sie ändern den Ton des Geräts, das du gerade verwendest, und OpenAux merkt sich die Einstellung für jedes Gerät. Ein EQ für deine Kopfhörer wird nie auf deinen Lautsprechern verwendet. Alles, was auf dem Gerät spielt, läuft hindurch, auch deine DAW. Sie wirken auf die Ausgänge 1 und 2 des Geräts.</p>
   <div class="row keep">
     <div class="text">
       <h3>Crossfeed</h3>
@@ -256,22 +308,22 @@
     </div>
     <img class="pic scaled" src="img/de/crossfeed.jpg" alt="">
   </div>
-  <p>Klicke auf den Pfeil neben der verwendeten Ausgabe. Klicke neben <b>Crossfeed</b> auf die Stärke, um es ein- oder auszuschalten, und auf den Pfeil daneben, um eine andere zu wählen.</p>
+  <p>Wird Crossfeed unter der verwendeten Ausgabe nicht angezeigt, klicke dort auf den Pfeil. Klicke neben <b>Crossfeed</b> auf die Stärke, um es ein- oder auszuschalten, und auf den Pfeil daneben, um eine andere zu wählen.</p>
   <ul>
     <li><b>Leicht</b> (650 Hz, 9,5 dB) ähnelt dem Crossfeed von Jan Meier.</li>
     <li><b>Mittel</b> (700 Hz, 6 dB) ähnelt dem von Chu Moy.</li>
     <li><b>Stark</b> (700 Hz, 4,5 dB) ähnelt Lautsprechern, die 30° zu jeder Seite in 3 Metern Entfernung stehen.</li>
   </ul>
-  <p>Alle drei verwenden die Methode von Bauer, bekannt als bs2b. Die erste Zahl ist die Grenzfrequenz: Darüber geht immer weniger auf die andere Seite. Die zweite gibt an, wie viel leiser der übertragene Ton im Bass ist als der direkte. Eine kleinere Zahl ist also stärker. Ton in der Mitte verliert 1 bis 2 dB Höhen.</p>
-  <p>Für ein eigenes Crossfeed wähle <b>Eigenes hinzufügen …</b> in derselben Liste oder in „Einstellungen“ › „Erweitert“. Stelle Grenzfrequenz und Pegel ein, du hörst die Änderung beim Ziehen. Deine eigenen Crossfeeds stehen für jedes Gerät bereit.</p>
+  <p>Alle drei verwenden die Methode von Bauer, bekannt als bs2b. Die erste Zahl ist die Grenzfrequenz: Darüber geht immer weniger auf die andere Seite. Die zweite gibt an, wie viel leiser der übertragene Ton im Bass ist als der direkte. Eine kleinere Zahl ist also stärker. Ton in der Mitte verliert 1 bis 2 dB Höhen. Gleichmäßiger Ton wird nie lauter, Spitzen schon: mit „Stark“ im schlimmsten Fall um bis zu 2,7 dB.</p>
+  <p>Für ein eigenes Crossfeed wähle <b>Eigenes hinzufügen …</b> in derselben Liste oder in „Einstellungen“ › „Effekte“. Stelle Grenzfrequenz und Pegel ein, du hörst die Änderung beim Ziehen. Deine eigenen Crossfeeds stehen für jedes Gerät bereit.</p>
   <p>Solange Mono an ist, pausiert Crossfeed, weil beide Seiten gleich sind. Hat dein DAC oder Kopfhörerverstärker ein eigenes Crossfeed, verwende nur eines davon, und schalte 3D-Audio im Kontrollzentrum aus.</p>
   <h3>Einen EQ hinzufügen</h3>
   <p>OpenAux kann <b>ParametricEQ.txt</b>-Dateien aus jeder Quelle verwenden. Wir empfehlen <a href="https://autoeq.app">autoeq.app</a>, ein tolles kostenloses Angebot. So geht es mit autoeq.app:</p>
   <ol>
     <li>Wähle auf <a href="https://autoeq.app">autoeq.app</a> oben deine Kopfhörer aus.</li>
     <li>Wähle unter <b>Select equalizer app</b> die Option <b>EqualizerAPO ParametricEq</b>. Für <b>Sample rate</b> empfehlen wir zum Einstieg 48000. Arbeitest du mit einer höheren Rate, etwa 96 kHz, gib stattdessen diese ein (96000). Drücke die Eingabetaste. Klicke dann auf den Download-Pfeil unter der Tabelle.</li>
-    <li>Klicke in „Einstellungen“ › „Erweitert“ neben deinen Kopfhörern auf <b>Importieren …</b> und wähle die Datei aus. Du kannst auch mehrere auf einmal auswählen.</li>
-    <li>Klicke im Menü auf den Pfeil neben diesen Kopfhörern und wähle ihn neben <b>EQ</b> aus.</li>
+    <li>Klicke in „Einstellungen“ › „Effekte“ neben deinen Kopfhörern auf <b>Importieren …</b> und wähle die Datei aus. Du kannst auch mehrere auf einmal auswählen.</li>
+    <li>Wähle ihn im Menü unter diesen Kopfhörern neben <b>EQ</b> aus.</li>
   </ol>
   <p>OpenAux behält eine eigene Kopie, du kannst die Datei also löschen. Gefällt dir autoeq.app, gib dem Projekt einen Stern auf <a href="https://github.com/jaakkopasanen/AutoEq">GitHub</a>. Es gehört nicht zu OpenAux.</p>
   <div class="row keep">
@@ -290,17 +342,38 @@ Filter 2: ON PK Fc 3000 Hz Gain -3 dB Q 1.4
 Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   </div>
   <ul>
-    <li><b>Preamp</b> senkt alles ab, um Platz für Anhebungen zu schaffen. Nimm deine größte Anhebung mit einem Minus davor. Reicht das nicht, senkt OpenAux weiter ab, damit nichts verzerrt.</li>
+    <li><b>Preamp</b> senkt alles ab, um Platz für Anhebungen zu schaffen. Nimm deine größte Anhebung mit einem Minus davor. Reicht das nicht, senkt OpenAux weiter ab, damit keine Frequenz lauter wird, als sie war.</li>
     <li><b>LSC</b> ändert den Bass unter einer Frequenz, <b>HSC</b> die Höhen darüber und <b>PK</b> den Bereich darum.</li>
     <li><b>Fc</b> ist die Frequenz, <b>Gain</b> gibt an, wie viel lauter oder leiser, und <b>Q</b>, wie schmal die Änderung ist. Ein höherer Q-Wert ist schmaler.</li>
   </ul>
   <p>Bis zu 64 Filter sind möglich, einer pro Zeile. Kann OpenAux eine Zeile nicht lesen, sagt es dir, welche.</p>
   <h3>Umbenennen und entfernen</h3>
-  <p>Klicke in „Einstellungen“ › „Erweitert“ auf die runde Taste mit den drei Punkten neben einem EQ und dann auf <b>Umbenennen …</b> oder <b>Entfernen</b>. Entfernst du den verwendeten, geht EQ dort aus.</p>
+  <p>Klicke in „Einstellungen“ › „Effekte“ auf die runde Taste mit den drei Punkten neben einem EQ und dann auf <b>Umbenennen …</b> oder <b>Entfernen</b>. Entfernst du den verwendeten, geht EQ dort aus.</p>
+  <h3>Headroom für Crossfeed und EQ</h3>
+  <p>Crossfeed und EQ können Spitzen über Vollaussteuerung heben, wo sie abgeschnitten werden können. Das kann sogar ein EQ, der nur absenkt, weil Filter auch die Phase verschieben. <b>Headroom für Crossfeed und EQ</b> in „Einstellungen“ › „Effekte“ verhindert das. Anfangs ist es aus, damit dein Ton den vollen Pegel behält, solange du nichts anderes wählst. Schaltest du es ein, spielt der Ton 3 dB leiser, solange Crossfeed oder EQ an ist. Könnte dein EQ mehr brauchen, berechnet OpenAux, wie viel, und verwendet das. Es ändert nur den Pegel: kein Limiter, keine zusätzliche Verzögerung.</p>
+  <p><b>Es hilft auch bei</b> Spitzen zwischen den Samples, die die Pegelanzeige nicht zeigt. Der niedrigere Pegel lässt auch dafür etwas Platz.</p>
+  <p>Wenn du Crossfeed und EQ ausschaltest, ist der volle Pegel sofort wieder da. Ohne sie klingt es also lauter und wirkt dadurch leicht besser. Gleiche die Lautstärke an, bevor du vergleichst.</p>
+  <p>Solange Headroom aus ist, fängt nichts diese Übersteuerung ab, aber das Menü meldet jede, auch die kleinste. Eine orange Zeile unter der verwendeten Ausgabe zeigt, wie weit übersteuert wurde, mit der Taste <b>Headroom einschalten</b>. Ist „Ausgabe“ geschlossen, erscheint ein oranges Zeichen neben dem Titel. <b>Schließen</b> blendet die Zeile für diese Ausgabe aus, bis OpenAux neu startet. Ab 0,5 dB wird auch das Symbol in der Menüleiste rot, und neben „Ausgabe“ steht <b>Übersteuert</b>. Übersteuerung, die schon in der Musik war, zählt nicht.</p>
+  <div class="pics"><div><img class="pic w300" src="img/de/suggest.jpg" alt=""><div class="caption">Crossfeed hat ohne Headroom übersteuert</div></div></div>
   <h3>Ausschalten</h3>
-  <p>Klicke noch einmal auf <b>Mono</b> oder auf den Namen neben <b>Crossfeed</b> oder <b>EQ</b>. Um sie aus dem Menü zu entfernen, deaktiviere sie in „Einstellungen“ › „Erweitert“. Das beendet auch ihre Wirkung, deine gespeicherten EQs und Crossfeeds bleiben erhalten.</p>
+  <p>Klicke noch einmal auf <b>Mono</b> oder auf den Namen neben <b>Crossfeed</b> oder <b>EQ</b>. Um sie aus dem Menü zu entfernen, deaktiviere sie in „Einstellungen“ › „Effekte“. Das beendet auch ihre Wirkung, deine gespeicherten EQs und Crossfeeds bleiben erhalten.</p>
   <div class="tip"><b>Deine Aufnahmen bleiben unverändert.</b> Mono, Crossfeed und EQ ändern nur, was du hörst. Dateien, die du aus deiner DAW exportierst, bleiben gleich.</div>
-  <div class="tip warn"><b>Gut zu wissen.</b> Solange Mono, Crossfeed oder EQ an ist, kommt der Ton etwas später an, um etwa zwei Hundertstelsekunden. Beim Hören oder Mischen merkst du das nicht. Schalte alles aus, wenn du bei der Aufnahme zu deiner DAW spielst oder singst.</div>
+  <div class="tip warn"><b>Gut zu wissen.</b> Solange Mono, Crossfeed oder EQ an ist, kommt der Ton etwas später an (Abschnitt 6). Beim Hören oder Mischen merkst du das nicht. Nach dem Ausschalten endet die Verzögerung, sobald der Ton ein paar Sekunden pausiert. Bevor du zu deiner DAW spielst oder singst, folge den Schritten in Abschnitt 7.</div>
+  <h3>In welcher Reihenfolge es geschieht</h3>
+  <ol>
+    <li>macOS übergibt OpenAux den Ton und schaltet das Original stumm, damit du es nicht doppelt hörst.</li>
+    <li>OpenAux rechnet den Ton um, falls die Geräte das brauchen.</li>
+    <li>Mono oder Crossfeed, dann EQ, dann Headroom, falls eingeschaltet.</li>
+    <li>Die Lautstärke der App, dann ihr Limiter, falls du sie angehoben hast.</li>
+    <li>macOS mischt alle Apps zusammen und gibt sie mit der Lautstärke des Geräts aus.</li>
+  </ol>
+  <h3>Übersteuerung, die OpenAux nicht verhindert</h3>
+  <ul>
+    <li><b>Mehrere laute Apps zugleich.</b> macOS mischt sie zusammen, mit oder ohne OpenAux.</li>
+    <li><b>Umrechnung der Abtastrate.</b> Sie kann Spitzen bei einem lauten Mix um 1 bis 2 dB anheben.</li>
+    <li><b>Spitzen zwischen den Samples.</b> Der Limiter und die Pegelanzeige messen Samples, keine True Peaks.</li>
+  </ul>
+  <p>Um selbst Platz zu schaffen, stelle den Regler der App niedriger. 80 % sind etwa −2 dB.</p>
 </section>
 
 <section>
@@ -308,7 +381,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <div class="row">
     <div class="text">
       <ul>
-        <li><b>Audio zurücksetzen</b> (unter „Allgemein“) startet das Audiosystem von macOS neu, wenn der Ton hängt. macOS fragt nach deinem Passwort.</li>
+        <li><b>Audio zurücksetzen</b> (unter „Allgemein“) startet das Audiosystem von macOS neu, wenn der Ton hängt. macOS fragt nach deinem Passwort. Der Ton stoppt für einige Sekunden in jeder App. Beende also vorher Aufnahmen und sichere deine Arbeit.</li>
         <li><b>Toneinstellungen des Mac</b> (unter „Allgemein“) öffnet „Ton“ in den Systemeinstellungen.</li>
         <li><b>Updates</b> (unter „Über“) sucht nach einer neueren Version, wenn du auf <b>Jetzt prüfen</b> klickst. OpenAux prüft das auch täglich. Gibt es eine, erscheint ein blauer Punkt auf dem Zahnrad. Klicke hier auf <b>Installieren</b>, und OpenAux aktualisiert sich selbst und öffnet sich wieder. Ohne diesen Klick wird nie etwas installiert. <b>Neue Funktionen</b> zeigt die Änderungen, nach einem Update auch per Zeile im Menü.</li>
         <li><b>Benutzerhandbuch</b> (unter „Über“) öffnet diese Anleitung.</li>
@@ -330,8 +403,13 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Bei manchen Geräten, darunter vielen Monitoren, kann der Mac die Lautstärke nicht ändern. Verwende die Regler am Gerät oder die Regler unter Apps.</p>
   <h3>Lautstärke oder Ausgabe einer App ändert sich nicht, oder Mono, Crossfeed und EQ gehen nicht an</h3>
   <p>Öffne <b>Systemeinstellungen › Datenschutz &amp; Sicherheit › Aufnahme von Bildschirm &amp; Systemaudio</b> und prüfe, ob OpenAux erlaubt ist.</p>
+  <h3>Das Symbol in der Menüleiste ist orange oder rot</h3>
+  <p><b>Orange</b>: Eine App ist so weit angehoben, dass ihre Spitzen begrenzt werden müssen. Stelle sie unter „Apps“ etwas leiser. <b>Rot</b>: Crossfeed oder EQ hebt Spitzen um 0,5 dB oder mehr über Vollaussteuerung. Aktiviere <b>Headroom für Crossfeed und EQ</b> in „Einstellungen“ › „Effekte“. Beides erlischt 2 Sekunden nach der letzten Spitze. Ist dein Mac stummgeschaltet, behält das Symbol seine normale Farbe. Kleinere Übersteuerungen stehen nur im Menü (Abschnitt 9).</p>
+  <h3>Es knackt, oder es gibt kurze Lücken</h3>
+  <p>Passiert das bei Ton, der durch OpenAux läuft, und hört es auf, wenn du die App auf <b>Von der App festgelegt</b> stellst, ist dein Mac vielleicht zu beschäftigt, um die Puffer rechtzeitig zu füllen. Stelle in „Einstellungen“ › „Erweitert“ die <b>Puffergröße</b> auf <b>Groß</b> oder, wenn das nicht reicht, auf <b>Maximal</b>. Größere Puffer verzögern den Ton stärker, zusätzlich zur Latenz des Geräts: etwa 22 ms bei Standard (256 Samples), 42 ms bei Groß (512) und 82 ms bei Maximal (1024), gemessen bei 48 kHz. Pegel und Klang ändern sich nicht. Knacken, das in der DAW selbst entsteht, behebt das nicht. Zeigt deine DAW eine CPU- oder Pufferwarnung, erhöhe stattdessen den Puffer in der DAW.</p>
+  <p>Die Größen gelten für 44,1 und 48 kHz. Höhere Raten verwenden mehr Samples, zum Beispiel doppelt so viele bei 96 kHz, die Zeit bleibt also etwa gleich. Manche Geräte erlauben nicht jede Größe. OpenAux hält außerdem 192, 384 oder 768 Samples in Reserve. Nach einem Aussetzer kommen 2 ms dazu, bis insgesamt 20 ms.</p>
   <h3>EQ fehlt im Menü</h3>
-  <p>Prüfe in „Einstellungen“ › „Erweitert“, ob <b>EQ</b> aktiviert ist und das verwendete Gerät mindestens einen gespeicherten EQ hat.</p>
+  <p>Prüfe in „Einstellungen“ › „Effekte“, ob <b>EQ</b> aktiviert ist und das verwendete Gerät mindestens einen gespeicherten EQ hat.</p>
   <h3>Kopfhörer klingen wie ein Telefonanruf</h3>
   <p>Schalte <b>Mikrofon von … aktiv halten</b> aus oder wähle ein Mikrofon, das nicht zum Kopfhörer gehört.</p>
   <h3>Ein Bluetooth-Gerät lässt sich nicht verbinden</h3>
@@ -342,7 +420,7 @@ Filter 3: ON HSC Fc 8000 Hz Gain -2 dB Q 0.7</pre>
   <p>Öffne die App „Terminal“, gib <code>sudo killall coreaudiod</code> ein, drücke die Eingabetaste und gib dein Passwort ein. Das bewirkt dasselbe wie „Audio zurücksetzen“.</p>
 </section>
 
-<section>
+<section class="cont">
   <h2 id="s12"><span class="num">12</span>Datenschutz, Deinstallation und Lizenz</h2>
   <h3>Datenschutz</h3>
   <p>OpenAux hat keine Konten, keine Werbung und kein Tracking. Von selbst geht es nur online, um auf GitHub nach Updates zu suchen. Dein Ton bleibt auf deinem Mac und wird nie gespeichert. Bluetooth verwendet es nur, um die Geräte zu verbinden, die du in der Liste behältst.</p>

@@ -7,6 +7,8 @@ struct MenuView: View {
     @ObservedObject private var routing = RoutingManager.shared
     @ObservedObject private var side = SideOutputs.shared
     @ObservedObject private var effects = DeviceEffects.shared
+    @ObservedObject private var warnings = LevelWarnings.shared
+    @AppStorage("levelMeter") private var savedMeter = false
     /// True in the menu bar panel (draws its own rounded glass), false in the regular window.
     var isPanel = true
     /// How tall the menu may get: the room on the screen it opens on.
@@ -23,23 +25,42 @@ struct MenuView: View {
 
     /// Quit only asks at first, so that a missed click on the button next to it can't quit.
     @State private var asksToQuit = false
+    /// Set while Bypass DAW asks first, because the DAW would move to the speakers.
+    @State private var speakerMove = Demo.asksToBypass ? RoutingManager.shared.speakerMoveOnBypass : nil
+    @State private var warningHeight: CGFloat = 0
 
     /// The volume and the footer always stay visible; the lists between them scroll when they don't fit.
     static let barHeight: CGFloat = 50
+    /// The meter adds a line under the slider.
+    private var showsMeter: Bool { Demo.isOn ? Demo.showsMeter : savedMeter }
+    private var topHeight: CGFloat { Self.barHeight + (showsMeter ? LevelMeterRow.height + 3 : 0) }
 
     var body: some View {
         VStack(spacing: 0) {
-            volumeRow
-                .padding(.horizontal, 20)
-                .frame(height: Self.barHeight)
+            VStack(spacing: 4) {
+                volumeRow
+                if showsMeter { LevelMeterRow() }
+            }
+            .padding(.horizontal, 20)
+            .frame(height: topHeight)
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
-            FittingScroll(maxHeight: room.height - Self.barHeight * 2 - 2 - (showsWhatsNew ? WhatsNewRow.height + 1 : 0),
+            FittingScroll(maxHeight: room.height - topHeight - Self.barHeight - 2 - (showsWhatsNew ? WhatsNewRow.height + 1 : 0)
+                              - (speakerMove == nil ? 0 : warningHeight),
                           flash: room.openings) { sections }
             Divider().padding(.horizontal, 20) // as wide as the text and icons, like macOS's menus
             if showsWhatsNew {
                 WhatsNewRow(open: { SettingsWindow.shared.show(.about, whatsNew: true) }, close: whatsNew.markRead)
                     .padding(.horizontal, 14)
                 Divider().padding(.horizontal, 20)
+            }
+            if let speakerMove {
+                SpeakerMoveWarning(move: speakerMove)
+                    .padding(.horizontal, 20).padding(.top, 12)
+                    .background {
+                        GeometryReader { warning in
+                            Color.clear.onChange(of: warning.size.height, initial: true) { warningHeight = warning.size.height }
+                        }
+                    }
             }
             footer
                 .padding(.horizontal, 20)
@@ -59,7 +80,7 @@ struct MenuView: View {
             inputSection.modifier(SectionSpacing())
             Divider().padding(.horizontal, 6)
             AppsSection(routing: routing, outputs: audio.devices.filter { !$0.isVirtual && !audio.isHidden($0) },
-                        allOutputs: audio.devices,
+                        allOutputs: audio.devices, mainOutput: audio.defaultDevice,
                         isExpanded: $appsOpen)
                 .modifier(SectionSpacing())
         }
@@ -68,9 +89,9 @@ struct MenuView: View {
 
     /// Settings on the left, Quit on the right, lined up with the circles and pills in the lists.
     private var footer: some View {
-        Group { if asksToQuit { quitQuestion } else { mainButtons } }
+        Group { if asksToQuit { quitQuestion } else if speakerMove != nil { bypassQuestion } else { mainButtons } }
             .frame(height: Self.barHeight)
-            .onChange(of: room.openings) { asksToQuit = false }
+            .onChange(of: room.openings) { asksToQuit = false; speakerMove = nil }
             .task(id: asksToQuit) {
                 // The buttons come back by themselves, but VoiceOver needs time to read the question.
                 guard asksToQuit, !NSWorkspace.shared.isVoiceOverEnabled else { return }
@@ -92,9 +113,47 @@ struct MenuView: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 Spacer(minLength: 6)
             }
+            if routing.showsBypass {
+                bypassButton
+                Spacer(minLength: 6)
+            }
             FooterButton(help: L("Quit %@", AppInfo.name)) { asksToQuit = true } label: {
                 Text(L("Quit")).font(.system(size: 12, weight: .medium)).fixedSize()
                     .padding(.horizontal, 12).frame(height: 26)
+            }
+        }
+    }
+
+    private var bypassButton: some View {
+        let isOn = routing.skipping.isBypassing, canBypass = isOn || routing.canBypass
+        let help = isOn ? L("Your DAW skips %@. Click to bring it back.", AppInfo.name)
+            : canBypass ? L("Lets your DAW skip %@ while you record, for low latency.", AppInfo.name) : L("Open your DAW first.")
+        return FooterButton(help: help, isOn: isOn) {
+            if !isOn, let move = routing.speakerMoveOnBypass { speakerMove = move } else { routing.setBypass(!isOn) }
+        } label: {
+            Text(L("Bypass DAW")).font(.system(size: 12, weight: .medium)).fixedSize()
+                .padding(.horizontal, 12).frame(height: 26)
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .disabled(!canBypass)
+        .opacity(canBypass ? 1 : 0.4)
+    }
+
+    /// Below the speaker warning. Cancel covers the spot where Quit was, as in `quitQuestion`.
+    private var bypassQuestion: some View {
+        HStack(spacing: 0) {
+            FooterButton(help: L("Bypass Anyway")) { speakerMove = nil; routing.setBypass(true) } label: {
+                Text(L("Bypass Anyway")).font(.system(size: 12, weight: .medium)).fixedSize()
+                    .padding(.horizontal, 12).frame(height: 26)
+            }
+            Spacer(minLength: 6)
+            FooterButton(help: L("Cancel")) { speakerMove = nil } label: {
+                ZStack {
+                    Text(L("Quit")).hidden() // never narrower than Quit
+                    Text(L("Cancel"))
+                }
+                .font(.system(size: 12, weight: .medium)).fixedSize()
+                .padding(.horizontal, 12).frame(height: 26)
             }
         }
     }
@@ -138,8 +197,22 @@ struct MenuView: View {
         }
     }
 
+    /// How far crossfeed or EQ went over, if it did; 0 is less than 0.1 dB.
+    private func headroomSuggestion(for device: AudioDevice) -> Double? {
+        guard !warnings.dismissed.contains(device.uid), !effects.hasHeadroom, effects.effect(for: device.uid)?.raisesPeaks == true else { return nil }
+        return warnings.suggestions[device.uid]
+    }
+    private var suggestionText: String? {
+        audio.defaultDevice.flatMap { device in
+            headroomSuggestion(for: device).map { HeadroomSuggestion.text(device, over: $0, effects) }
+        }
+    }
+
     @ViewBuilder private var outputSection: some View {
-        SectionHeader(L("Output"), isExpanded: $outputOpen, summary: audio.defaultDevice?.name,
+        SectionHeader(L("Output"), isExpanded: $outputOpen,
+                      warning: audio.defaultDevice.flatMap { warnings.over(on: $0.uid) },
+                      sign: suggestionText,
+                      summary: audio.defaultDevice?.name,
                       summaryView: audio.defaultDevice.flatMap { device in
                           let status = EffectStatus(device, effects)
                           return status.isEmpty ? nil : AnyView(EffectSummary(name: device.name, status: status))
@@ -159,6 +232,7 @@ struct MenuView: View {
                         if !status.isEmpty { EffectsArrow(isOpen: $effectsOpen, isOn: status.isOn, name: device.name).offset(x: -12) }
                     }
                 if !status.isEmpty, effectsOpen { EffectRows(device: device, status: status, effects: effects) }
+                if isSelected, let over = headroomSuggestion(for: device) { HeadroomSuggestion(device: device, over: over, effects: effects) }
             }
             disconnectedRows(audio.disconnectedOutputs, asInput: false)
             if !audio.hiddenDevices.isEmpty {
@@ -187,8 +261,7 @@ struct MenuView: View {
         }
         if let status = audio.status {
             HStack(alignment: .center, spacing: 8) {
-                Text(status).font(.caption).foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+                Notice(status)
                 if audio.offerReset {
                     Spacer(minLength: 0)
                     Button(L("Reset Audio")) { audio.resetAudio() }
@@ -200,8 +273,7 @@ struct MenuView: View {
             .padding(.horizontal, 6)
         }
         if let device = audio.defaultDevice, let error = effects.problem(for: device.uid) {
-            Text(error).font(.caption).foregroundStyle(.orange)
-                .fixedSize(horizontal: false, vertical: true)
+            Notice(error)
                 .padding(.horizontal, 6)
         }
     }
@@ -255,7 +327,7 @@ struct MenuView: View {
 
     /// Changes whenever the content height can change, so the window re-fits.
     private var fitTrigger: String {
-        "\(showsWhatsNew)\(outputOpen)\(effectsOpen)\(audio.defaultDevice.map { EffectStatus($0, effects).count } ?? 0)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors.count)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
+        "\(showsMeter)\(suggestionText ?? "")\(speakerMove == nil ? 0 : warningHeight)\(routing.skipping)\(showsWhatsNew)\(outputOpen)\(effectsOpen)\(audio.defaultDevice.map { EffectStatus($0, effects).count } ?? 0)\(inputOpen)\(appsOpen)\(room.height)-\(audio.showHiddenDevices)-\(audio.visibleDevices.count)-\(audio.hiddenDevices.count)-\(audio.status ?? "")\(audio.offerReset)\(audio.defaultDevice.flatMap { effects.problem(for: $0.uid) } ?? "")-\(side.outputs.map(\.id))-\(routing.listedApps.count)-\(routing.listedApps.filter(\.isDAW).map(\.outputDeviceIDs))-\(routing.errors)-\(routing.targets.count)-\(routing.muted.count)-\(audio.visibleInputDevices.count)-\(audio.keepMicOnUIDs.count)-\(routing.allowBoost)-\(audio.defaultInputID ?? 0)-\(audio.disconnectedOutputs.count)-\(audio.disconnectedInputs.count)"
     }
 
     /// One wave for each third of the slider and none at zero. The slash is only for mute.
@@ -287,11 +359,13 @@ struct MenuView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .help(audio.defaultDevice.map { audio.isMuted ? L("%@ (muted). Click to unmute.", $0.name) : L("%@. Click to mute.", $0.name) } ?? "")
             Slider(
-                value: Binding(get: { Double(audio.volume) }, set: { audio.setVolume(Float($0)) }),
+                value: Binding(get: { Double(audio.shownVolume) }, set: { audio.setVolume(Float($0)) }),
                 in: 0...1
             )
             .disabled(!audio.canSetVolume)
+            if audio.isMuted { MutedLabel() }
         }
     }
 }
@@ -381,7 +455,7 @@ private struct OverlayScroller: NSViewRepresentable {
     func updateNSView(_ view: Finder, context: Context) { view.apply() }
 }
 
-private extension Image {
+extension Image {
     /// One colour as a picture, because glass blends plain colours with what's behind it: orange turned pale yellow
     /// in Dark Mode, and red coral.
     static func swatch(_ color: NSColor) -> Image {
@@ -425,7 +499,7 @@ private struct FooterButton<Label: View>: View {
     }
 }
 
-/// Whether crossfeed and EQ are on for a device. Each is there only if it was added in Settings › Advanced, crossfeed
+/// Whether crossfeed and EQ are on for a device. Each is there only if it was added in Settings › Effects, crossfeed
 /// only for a device that can be headphones, and EQ only for one with a profile.
 private struct EffectStatus {
     enum State { case on, off, paused }
@@ -530,7 +604,7 @@ private struct EffectRows: View {
                     if crossfeed == .paused { Section(L("Crossfeed is paused while Mono is on.")) { crossfeedChoices } } else { crossfeedChoices }
                     Divider()
                     Button(L("Add Your Own…")) {
-                        SettingsWindow.shared.show(.advanced)
+                        SettingsWindow.shared.show(.effects)
                         effects.editCrossfeed()
                     }
                 }
@@ -567,6 +641,56 @@ private struct EffectRows: View {
 
     private func choice(_ title: String, isChosen: Bool, choose: @escaping () -> Void) -> some View {
         Toggle(title, isOn: Binding(get: { isChosen }, set: { _ in choose() }))
+    }
+}
+
+/// Under the output in use, once crossfeed or EQ has gone over. Also while their rows are closed.
+private struct HeadroomSuggestion: View {
+    let device: AudioDevice
+    let over: Double
+    @ObservedObject var effects: DeviceEffects
+    @State private var overButton = false
+    @State private var overHide = false
+
+    static func text(_ device: AudioDevice, over: Double, _ effects: DeviceEffects) -> String {
+        let effect = effects.effect(for: device.uid), decibels = LevelWarnings.text(over), isTiny = over < 0.1
+        if effect?.eq == nil {
+            return isTiny ? L("Crossfeed pushed peaks less than 0.1 dB over.") : L("Crossfeed pushed peaks up to %@ dB over.", decibels)
+        }
+        if effect?.crossfeed == nil {
+            return isTiny ? L("EQ pushed peaks less than 0.1 dB over.") : L("EQ pushed peaks up to %@ dB over.", decibels)
+        }
+        return isTiny ? L("Crossfeed and EQ pushed peaks less than 0.1 dB over.") : L("Crossfeed and EQ pushed peaks up to %@ dB over.", decibels)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                WarningSign().accessibilityHidden(true)
+                Notice(Self.text(device, over: over, effects))
+            }
+            HStack(spacing: 10) {
+                Button { effects.hasHeadroom = true } label: {
+                    Text(L("Turn On Headroom")).font(.caption.weight(.medium)).fixedSize()
+                        .foregroundStyle(overButton ? Color.white : .primary)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Capsule().fill(overButton ? Color.accentColor : Color.primary.opacity(0.1)))
+                        .contentShape(Capsule())
+                }
+                .onHover { overButton = $0 }
+                .help(L("Plays at least 3 dB quieter while either is on, so they can't cause overs."))
+                Button { LevelWarnings.shared.dismissSuggestion(for: device.uid) } label: {
+                    Text(L("Dismiss")).font(.caption).fixedSize()
+                        .foregroundStyle(overHide ? .primary : .secondary)
+                        .contentShape(Rectangle())
+                }
+                .onHover { overHide = $0 }
+                .help(L("Hides this for %@ until %@ restarts.", device.name, AppInfo.name))
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, 40).padding(.trailing, 6).padding(.top, 2).padding(.bottom, 6)
     }
 }
 
@@ -655,6 +779,7 @@ struct CrossfeedIcon: View {
 /// The system volume of an output that apps play to besides the Mac's own.
 private struct SideOutputRow: View {
     let output: SideOutputs.Output
+    @ObservedObject private var warnings = LevelWarnings.shared
 
     var body: some View {
         let name = output.device.name
@@ -662,8 +787,9 @@ private struct SideOutputRow: View {
             HStack(spacing: 8) {
                 Text(name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
+                if let over = warnings.over(on: output.device.uid) { SolidText(text: over.text, color: over.color).help(over.help) }
                 if output.isMuted { Text(L("Muted")).foregroundStyle(.secondary).fixedSize() }
-                else if output.isAtZero { Text(L("Volume is at zero")).foregroundStyle(.orange).fixedSize() }
+                else if output.isAtZero { Notice(L("Volume is at zero")).fixedSize() }
             }
             .font(.caption)
             HStack(spacing: 8) { // lined up with the app sliders
@@ -898,9 +1024,13 @@ private struct DisconnectedRow: View {
 private struct AppsSection: View {
     @ObservedObject var routing: RoutingManager
     @ObservedObject private var side = SideOutputs.shared
+    @ObservedObject private var warnings = LevelWarnings.shared
     let outputs: [AudioDevice]
     /// Including hidden and virtual ones: an app can still be routed to a device hidden later.
     let allOutputs: [AudioDevice]
+    /// Passed in, so the icons are redrawn once macOS has really switched. Asking macOS for it here isn't enough:
+    /// the routes change just before the switch, and nothing else in this section does after it.
+    let mainOutput: AudioDevice?
     @Binding var isExpanded: Bool
 
     /// DAWs stop or crash if their own device disappears, so it should sit on a device that
@@ -923,17 +1053,20 @@ private struct AppsSection: View {
     /// Same, for the icon, which always needs something to show: else the main output.
     private func ownDevice(for app: AudioApp) -> AudioDevice? {
         knownOwnDevice(for: app) ?? app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first
-            ?? AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0) }
+            ?? mainOutput
     }
 
-    private func macOutput() -> AudioDevice? { AudioDevice.defaultOutputID().flatMap { AudioDevice(id: $0) } }
+    /// The device an app that skips OpenAux plays to.
+    private func skippingOutput(of app: AudioApp) -> AudioDevice? {
+        app.outputDeviceIDs.lazy.compactMap { AudioDevice(id: $0) }.first ?? mainOutput
+    }
 
     private func destinationName(for app: AudioApp) -> String {
         switch routing.target(for: app) {
         case .none:
             return knownOwnDevice(for: app).map { L("Set by the app (%@). Click to send it elsewhere.", $0.name) }
                 ?? L("Set by the app. Click to send it elsewhere.")
-        case .systemOutput: return macOutput().map { L("Follows the main output (%@)", $0.name) } ?? L("Follows the main output")
+        case .systemOutput: return mainOutput.map { L("Follows the main output (%@)", $0.name) } ?? L("Follows the main output")
         case .device(let uid):
             return allOutputs.first { $0.uid == uid }.map { L("Sent to %@", $0.name) } ?? L("Sent to a disconnected device")
         }
@@ -944,7 +1077,7 @@ private struct AppsSection: View {
     private func destinationSymbol(for app: AudioApp) -> String {
         switch routing.target(for: app) {
         case .none: return ownDevice(for: app)?.symbolName ?? "speaker.wave.2"
-        case .systemOutput: return macOutput()?.symbolName ?? "speaker.wave.2"
+        case .systemOutput: return mainOutput?.symbolName ?? "speaker.wave.2"
         case .device(let uid): return allOutputs.first { $0.uid == uid }?.symbolName ?? "exclamationmark.triangle"
         }
     }
@@ -958,7 +1091,7 @@ private struct AppsSection: View {
                 .background(Capsule().fill(Color.primary.opacity(0.1)))
         }
         .buttonStyle(.plain)
-        .help(macOutput().map { L("Send every app to %@", $0.name) } ?? L("Send every app to the main output"))
+        .help(mainOutput.map { L("Send every app to %@", $0.name) } ?? L("Send every app to the main output"))
     }
 
     private func volumeHelp(for app: AudioApp) -> String {
@@ -971,7 +1104,7 @@ private struct AppsSection: View {
     /// Compact output picker: shows the destination's icon; full name on hover and in the menu.
     private func destinationMenu(for app: AudioApp) -> some View {
         let current = routing.target(for: app)
-        let own = knownOwnDevice(for: app)?.name, main = macOutput()?.name
+        let own = knownOwnDevice(for: app)?.name, main = mainOutput?.name
         let short = ShortName.map(outputs.map(\.name) + [own, main].compactMap { $0 })
         let byApp = own.map { L("Set by the app (%@)", short[$0] ?? $0) } ?? L("Set by the app")
         let followMain = main.map { L("Follow main output (%@)", short[$0] ?? $0) } ?? L("Follow main output")
@@ -1009,7 +1142,7 @@ private struct AppsSection: View {
     }
 
     var body: some View {
-        SectionHeader(L("Apps"), isExpanded: $isExpanded,
+        SectionHeader(L("Apps"), isExpanded: $isExpanded, warning: limitedApps,
                       summary: routing.listedApps.isEmpty ? L("Nothing playing") : nil,
                       accessory: routing.isSyncedToMacOutput ? nil : AnyView(syncButton),
                       summaryView: routing.listedApps.isEmpty ? nil : AnyView(collapsedIcons))
@@ -1021,7 +1154,10 @@ private struct AppsSection: View {
             }
             VStack(spacing: 4) {
                 ForEach(routing.listedApps) { app in
-                    VStack(alignment: .leading, spacing: 2) {
+                    if routing.skipState(of: app) != .none {
+                        SkippingAppRow(app: app, isExcluded: routing.skipState(of: app) == .excluded, output: skippingOutput(of: app))
+                            .padding(.horizontal, 6)
+                    } else { VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 8) {
                             let isMuted = routing.isMuted(app)
                             Button { routing.toggleMute(for: app) } label: {
@@ -1043,10 +1179,12 @@ private struct AppsSection: View {
                                             .offset(x: 3, y: 3)
                                     }
                                 }
+                                .overlay(alignment: .topTrailing) { if warnings.limited[app.bundleID] != nil { WarningDot().offset(x: 3, y: -3) } }
                             }
                             .buttonStyle(.plain)
                             // Name on hover keeps the row compact.
-                            .help(isMuted ? L("%@ (muted). Click to unmute.", app.name) : L("%@. Click to mute.", app.name))
+                            .help((isMuted ? L("%@ (muted). Click to unmute.", app.name) : L("%@. Click to mute.", app.name))
+                                  + (warnings.limiting(app.bundleID).map { "\n" + $0 } ?? ""))
                             AppVolumeSlider(volume: routing.volume(for: app), boost: routing.allowBoost,
                                             set: { routing.setVolume($0, for: app) })
                             .opacity(routing.isMuted(app) ? 0.5 : 1)
@@ -1058,16 +1196,30 @@ private struct AppsSection: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if let error = routing.errors[app.bundleID] {
-                            Text(error).font(.caption).foregroundStyle(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
+                            Notice(error)
                         }
                     }
                     .padding(.horizontal, 6)
+                    }
                 }
             }
         }
         // Also with the section collapsed: this may be why an app is silent.
         ForEach(side.outputs) { SideOutputRow(output: $0) }
+    }
+
+    /// Which apps are being limited, and by how much.
+    private var limitedApps: SectionHeader.Warning? {
+        let lines = routing.listedApps.compactMap { app in warnings.limiting(app.bundleID).map { "\(app.name): \($0)" } }
+        return lines.isEmpty ? nil : .init(text: L("Limiting"), color: .systemOrange, help: lines.joined(separator: "\n"))
+    }
+
+    private func isFaded(_ app: AudioApp) -> Bool {
+        switch routing.skipState(of: app) {
+        case .none: return routing.isMuted(app)
+        case .bypassed: return false
+        case .excluded: return true
+        }
     }
 
     /// Small icons of the listed apps, shown in the header while the section is collapsed.
@@ -1083,13 +1235,88 @@ private struct AppsSection: View {
                         Image(systemName: "app").font(.system(size: 12)).frame(width: 16, height: 16)
                     }
                 }
-                .opacity(routing.isMuted(app) ? 0.35 : 1)
+                .opacity(isFaded(app) ? 0.35 : 1)
+                .overlay(alignment: .topTrailing) { if warnings.limited[app.bundleID] != nil { WarningDot(size: 6).offset(x: 2, y: -2) } }
             }
             if apps.count > shown.count {
                 Text("+\(apps.count - shown.count)").font(.caption).foregroundStyle(.secondary)
             }
         }
         .help(apps.map(\.name).joined(separator: ", "))
+    }
+}
+
+/// An app that skips OpenAux, so it has no slider and no output to pick. Blue is for now, while Bypass DAW is on.
+/// Faded is until it's taken off the list in Settings; a click opens that.
+private struct SkippingAppRow: View {
+    let app: AudioApp
+    let isExcluded: Bool
+    let output: AudioDevice?
+
+    var body: some View {
+        if isExcluded {
+            Button { SettingsWindow.shared.show(.advanced) } label: { row.opacity(0.5).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .help(L("%1$@ always skips %2$@. Click to change that in Settings.", app.name, AppInfo.name))
+        } else {
+            row.help(output.map { L("%1$@ skips %2$@ and plays to %3$@.", app.name, AppInfo.name, $0.name) }
+                     ?? L("Your DAW skips %@. Click to bring it back.", AppInfo.name))
+        }
+    }
+
+    private var row: some View {
+        HStack(spacing: 8) {
+            Group {
+                if let icon = app.icon {
+                    Image(nsImage: icon).resizable().frame(width: 22, height: 22)
+                } else {
+                    Image(systemName: "app").frame(width: 22)
+                }
+            }
+            HStack(spacing: 4) {
+                if isExcluded { Text(L("Excluded")) } else {
+                    Text(L("Bypassed")).fontWeight(.medium).foregroundStyle(Color.accentColor).fixedSize()
+                    if let output {
+                        Text(verbatim: "·").foregroundStyle(.secondary)
+                        Text(output.name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    }
+                }
+            }
+            .font(.system(size: 12))
+            Spacer(minLength: 0)
+            Image(systemName: output?.symbolName ?? "speaker.wave.2")
+                .font(.system(size: 11, weight: .medium))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Color.primary.opacity(0.1)))
+        }
+        .frame(height: 22)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(app.name), \(isExcluded ? L("Excluded") : L("Bypassed"))")
+    }
+}
+
+/// Why Bypass DAW asks first.
+private struct SpeakerMoveWarning: View {
+    let move: RoutingManager.SpeakerMove
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "exclamationmark.triangle")
+                Text(L("Your DAW will play from the speakers"))
+            }
+            .font(.system(size: 13, weight: .semibold))
+            Text(move.text).font(.system(size: 12)).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension RoutingManager.SpeakerMove {
+    var text: String {
+        L("By itself, it plays to %1$@. With a mic on, that can cause feedback. To stay on %2$@, choose it in the app's own settings first.", speakers, now)
     }
 }
 
@@ -1321,20 +1548,87 @@ struct PanelBackground: ViewModifier {
     }
 }
 
+/// A few words in a colour that glass can't change: see `Image.swatch`.
+private struct SolidText: View {
+    let text: String
+    let color: NSColor
+
+    var body: some View {
+        let label = Text(text).font(.system(size: 11, weight: .semibold))
+        label.hidden().overlay { Image.swatch(color).mask { label } }
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
+    }
+}
+
+/// Orange that stays readable: Apple's is too pale for small text on a light menu.
+private func noticeColor(_ scheme: ColorScheme) -> NSColor {
+    scheme == .dark ? .systemOrange : NSColor(srgbRed: 0.76, green: 0.34, blue: 0, alpha: 1)
+}
+
+/// A line that something needs attention, in an orange that glass can't change. Wraps if it has to.
+private struct Notice: View {
+    let text: String
+    @Environment(\.colorScheme) private var scheme
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        let label = Text(text).font(.caption.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+        label.hidden().overlay { Image.swatch(noticeColor(scheme)).mask { label } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
+    }
+}
+
+/// Before a notice, and next to the title of a closed section that has one.
+private struct WarningSign: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let sign = Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 10, weight: .medium))
+        sign.hidden().overlay { Image.swatch(noticeColor(scheme)).mask { sign } }
+    }
+}
+
+/// On the icon of an app that's being limited.
+private struct WarningDot: View {
+    var size: CGFloat = 8
+    var body: some View {
+        Image.swatch(.systemOrange).frame(width: size, height: size).clipShape(Circle()).accessibilityLabel(L("Limiting"))
+    }
+}
+
+private extension LevelWarnings {
+    func limiting(_ bundleID: String) -> String? {
+        limited[bundleID].map { L("Limiting: peaks turned down by up to %@ dB", Self.text($0)) }
+    }
+    func over(on uid: String) -> SectionHeader.Warning? {
+        overs[uid].map { .init(text: L("Over"), color: .systemRed,
+                               help: L("Crossfeed or EQ pushes peaks up to %@ dB past full scale. To prevent it, turn on Headroom in Settings › Effects.", Self.text($0))) }
+    }
+}
+
 /// Section title that collapses its section, like Control Center's disclosure rows.
 /// When collapsed it can show a short summary (e.g. the device in use).
 private struct SectionHeader: View {
+    /// A word next to the title, also while the section is closed.
+    struct Warning { let text: String, color: NSColor, help: String }
+
     let title: String
     @Binding var isExpanded: Bool
+    var warning: Warning?
+    /// What a notice inside the section says. A sign stands for it while the section is closed.
+    var sign: String? = nil
     var summary: String? = nil
     /// Optional small control shown before the chevron (e.g. Apps' "Sync all").
     var accessory: AnyView? = nil
     /// Optional custom summary for the collapsed state (e.g. Apps' row of playing-app icons).
     var summaryView: AnyView? = nil
     @State private var hovering = false
-    init(_ title: String, isExpanded: Binding<Bool>, summary: String? = nil, accessory: AnyView? = nil,
+    init(_ title: String, isExpanded: Binding<Bool>, warning: Warning? = nil, sign: String? = nil, summary: String? = nil, accessory: AnyView? = nil,
          summaryView: AnyView? = nil) {
-        self.title = title; _isExpanded = isExpanded; self.summary = summary; self.accessory = accessory
+        self.title = title; _isExpanded = isExpanded; self.warning = warning; self.sign = sign; self.summary = summary; self.accessory = accessory
         self.summaryView = summaryView
     }
     var body: some View {
@@ -1343,6 +1637,8 @@ private struct SectionHeader: View {
             toggleButton {
                 HStack(spacing: 6) {
                     Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                    if let warning { SolidText(text: warning.text, color: warning.color).help(warning.help) }
+                    else if !isExpanded, let sign { WarningSign().help(sign).accessibilityElement().accessibilityLabel(sign) }
                     Spacer(minLength: 8)
                     if !isExpanded, let summaryView {
                         summaryView
