@@ -6,6 +6,9 @@
 * { box-sizing: border-box; }
 body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: var(--ink);
        font-size: 10pt; line-height: 1.42; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* Slightly longer texts: a little tighter, so no page holds only a line or two. */
+body:is(:lang(de), :lang(fr), :lang(pt-BR)) { line-height: 1.36; }
+:is(:lang(de), :lang(fr), :lang(pt-BR)) li { margin-bottom: 2pt; }
 h1, h2, h3 { font-family: "Inter Display", Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
 /* Japanese and Chinese: Latin text stays in Inter, the rest uses the Mac's fonts or Noto. */
 body:lang(ja), :lang(ja) :is(h1,h2,h3) { font-family: Inter, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; line-break: strict; }
